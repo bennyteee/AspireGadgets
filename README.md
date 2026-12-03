@@ -16,9 +16,14 @@ Preview the three shaker operations in order: panel clearing, corner cleanup, an
 
 ## Modified Box Creator
 
-Build box panels with square tabs or dovetails, choose a flat or tabbed lid, and select a cutter from the Aspire tool database. This copy of Box Creator 1.3 has a distinct gadget name and includes the original notices, dialog artwork, and stylesheets.
+Build a box or drawer with square-tab or dovetail wall joints, then choose how the bottom fits.
 
-[Download Modified Box Creator](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/ModifiedBoxCreator.vgadget) · [Source and bundled licence](Modified%20Box%20Creator/)
+- **Joined bottom.** Cut the bottom from the same thickness of stock as the walls. The selected square tabs or dovetails join the bottom to the walls.
+- **Traditional grooved bottom.** Cut a separate panel from thinner stock. It fits into grooves in the front and both side walls and stops against the full-height back. Enter the actual panel thickness, the height of the groove above the wall’s bottom edge, the depth it cuts into the wall, and the fit allowance. Select **Make Bottom** to generate the panel outline.
+
+For a grooved bottom, use the vectors on **Drawer Bottom Dados** to set up the groove toolpath and the outline on **Drawer Bottom Panel** to cut the separate panel. The illustrated guide shows where to measure the box dimensions and joint width, with a cross-section of the groove and a top view of the panel fit.
+
+[Download Modified Box Creator](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/ModifiedBoxCreator.vgadget) · [Source](Modified%20Box%20Creator/)
 
 ## Cbuilder 4.0
 
