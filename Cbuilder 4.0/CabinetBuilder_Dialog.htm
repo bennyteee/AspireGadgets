@@ -1,0 +1,405 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+    "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<meta HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<style type="text/css">
+html { overflow: auto; }
+body { background-color:#F0F0F0; margin:0; padding:0; }
+body, td, th { font-family:Arial,Helvetica,sans-serif; font-size:12px; }
+
+/* ---- Tabs ---- */
+.tab-bar {
+  display:table; width:100%; border-collapse:collapse;
+  background:#ccc; border-bottom:2px solid #888;
+}
+.tab-btn {
+  display:table-cell; padding:6px 0; text-align:center;
+  cursor:pointer; font-weight:bold; font-size:12px;
+  border-right:1px solid #aaa; color:#555;
+  background:#ddd; width:33%;
+}
+.tab-btn.active { background:#F0F0F0; color:#222; border-bottom:2px solid #F0F0F0; margin-bottom:-2px; }
+.tab-btn:hover  { background:#e8e8e8; }
+.tab-pane { display:none; padding:4px 0 8px 0; }
+.tab-pane.active { display:block; }
+
+/* ---- Form elements ---- */
+.FormButton { font-weight:bold; width:100%; font-family:Arial,Helvetica,sans-serif; font-size:12px; }
+h3 { font-size:12px; font-weight:bold; color:#333; margin:8px 0 4px 0;
+     padding:3px 6px; background:#ddd; border-left:4px solid #777; }
+.row { display:table; width:100%; margin-bottom:4px; }
+.lbl { display:table-cell; width:56%; padding:2px 4px 2px 10px; vertical-align:middle; color:#444; }
+.fld { display:table-cell; width:44%; padding:2px 6px 2px 0; vertical-align:middle; }
+input[type=text] { width:86px; font-size:12px; padding:2px 4px; border:1px solid #aaa; }
+input[type=checkbox] { margin-right:4px; }
+select { width:140px; font-size:12px; padding:2px; border:1px solid #aaa; }
+.hint { color:#888; font-size:10px; padding:0 0 4px 10px; }
+.dimmed { opacity:0.4; pointer-events:none; }
+
+/* ---- Row builder ---- */
+#rowBuilder { margin:4px 10px; }
+.rb-row { display:table; width:100%; margin-bottom:3px; }
+.rb-type { display:table-cell; width:30%; }
+.rb-ht   { display:table-cell; width:40%; padding-left:6px; }
+.rb-del  { display:table-cell; width:30%; padding-left:6px; }
+.rb-type select { width:90px; }
+.rb-ht input    { width:60px; }
+.rb-del button  { font-size:11px; padding:1px 6px; }
+#addRowBtn { margin:4px 10px 0 10px; font-size:11px; padding:2px 10px; }
+.preset-section { margin-bottom:4px; }
+</style>
+
+<script type="text/javascript">
+
+function showTab(name) {
+  var panes = ["tabCabinet","tabInterior","tabHardware"];
+  var btns  = ["btnCabinet","btnInterior","btnHardware"];
+  for (var i=0; i<panes.length; i++) {
+    document.getElementById(panes[i]).className =
+      (panes[i] === "tab"+name) ? "tab-pane active" : "tab-pane";
+    document.getElementById(btns[i]).className =
+      (btns[i] === "btn"+name) ? "tab-btn active" : "tab-btn";
+  }
+}
+
+function onToeKickChange() {
+  var cb = document.getElementById("toeKickCheck");
+  document.getElementById("useToeKick").value = cb.checked ? "yes" : "no";
+  var cls = cb.checked ? "row" : "row dimmed";
+  document.getElementById("rowTKH").className = cls;
+  document.getElementById("rowTKD").className = cls;
+}
+
+function onPresetChange(sel) {
+  document.getElementById("preset").value = sel.value;
+  var isCustom = (sel.value === "custom");
+  document.getElementById("presetCountRow").className =
+    (!isCustom) ? "row" : "row dimmed";
+  document.getElementById("customBuilder").style.display =
+    isCustom ? "block" : "none";
+  if (!isCustom) syncRowString();
+}
+
+function onNumRowsChange() { syncRowString(); }
+
+var rowData = [];
+
+function addRow() {
+  rowData.push({type:"drawer", height:""});
+  renderRows();
+}
+
+function deleteRow(idx) {
+  rowData.splice(idx, 1);
+  renderRows();
+}
+
+function onRowTypeChange(idx, sel) {
+  rowData[idx].type = sel.value;
+  syncRowString();
+}
+
+function onRowHeightChange(idx, inp) {
+  rowData[idx].height = inp.value;
+  syncRowString();
+}
+
+function renderRows() {
+  var container = document.getElementById("rowBuilder");
+  container.innerHTML = "";
+
+  var hdr = document.createElement("div");
+  hdr.className = "rb-row";
+  hdr.innerHTML =
+    "<span class='rb-type' style='font-weight:bold'>Type</span>" +
+    "<span class='rb-ht'  style='font-weight:bold'>Height\" (blank=fill)</span>" +
+    "<span class='rb-del'></span>";
+  container.appendChild(hdr);
+
+  for (var i=0; i<rowData.length; i++) {
+    (function(idx) {
+      var row = document.createElement("div");
+      row.className = "rb-row";
+
+      var typeSel = "<span class='rb-type'><select onchange='onRowTypeChange(" + idx + ",this)'>" +
+        "<option value='drawer'" + (rowData[idx].type==="drawer"?" selected":"") + ">Drawer</option>" +
+        "<option value='shelf'"  + (rowData[idx].type==="shelf" ?" selected":"") + ">Shelf</option>" +
+        "</select></span>";
+
+      var htInp = "<span class='rb-ht'><input type='text' value='" + rowData[idx].height +
+        "' onchange='onRowHeightChange(" + idx + ",this)' /></span>";
+
+      var delBtn = "<span class='rb-del'><button onclick='deleteRow(" + idx + ")'>X</button></span>";
+
+      row.innerHTML = typeSel + htInp + delBtn;
+      container.appendChild(row);
+    })(i);
+  }
+
+  syncRowString();
+}
+
+function syncRowString() {
+  var preset = document.getElementById("presetSel").value;
+  var str = "";
+
+  if (preset === "custom") {
+    var parts = [];
+    for (var i=0; i<rowData.length; i++) {
+      var h = rowData[i].height.trim();
+      parts.push(rowData[i].type + (h ? ":"+h : ""));
+    }
+    str = parts.join(",");
+  } else {
+    var n = parseInt(document.getElementById("numRowsInput").value, 10) || 1;
+    var presetMap = {
+      "shelves"     : "shelf",
+      "equal"       : "drawer",
+      "1large2equal": "drawer,drawer,drawer",
+      "1large3equal": "drawer,drawer,drawer,drawer",
+      "2equal1large": "drawer,drawer,drawer"
+    };
+    if (presetMap[preset]) {
+      if (preset === "shelves" || preset === "equal") {
+        var parts = [];
+        for (var j=0; j<n; j++) parts.push(presetMap[preset]);
+        str = parts.join(",");
+      } else {
+        str = presetMap[preset];
+      }
+    } else {
+      str = "drawer";
+    }
+  }
+
+  document.getElementById("rowString").value = str;
+  document.getElementById("numRows").value = str.split(",").length.toString();
+}
+
+function setHidden(id, val) {
+  document.getElementById(id).value = val;
+}
+
+function init() {
+  showTab('Cabinet');
+  rowData = [{type:"drawer",height:""},{type:"drawer",height:""},{type:"drawer",height:""}];
+  renderRows();
+  onToeKickChange();
+  syncRowString();
+}
+
+</script>
+<title>Cabinet Builder</title>
+</head>
+<body bgcolor="#efefef" onload="init()">
+
+<input type="hidden" id="useToeKick" name="useToeKick" value="yes"/>
+<input type="hidden" id="jointType"  name="jointType"  value="dado"/>
+<input type="hidden" id="backType"   name="backType"   value="butt"/>
+<input type="hidden" id="topType"    name="topType"    value="stretchers"/>
+<input type="hidden" id="stretcherW" name="stretcherW" value="4.0"/>
+<input type="hidden" id="frameType"  name="frameType"  value="frameless"/>
+<input type="hidden" id="slideType"  name="slideType"  value="undermount"/>
+<input type="hidden" id="shelfType"  name="shelfType"  value="pins"/>
+<input type="hidden" id="preset"     name="preset"     value="equal"/>
+<input type="hidden" id="numRows"    name="numRows"    value="3"/>
+<input type="hidden" id="rowString"  name="rowString"  value="drawer,drawer,drawer"/>
+<input type="hidden" id="overcutAmt" name="overcutAmt" value="0.125"/>
+<input type="hidden" id="ffStileW"   name="ffStileW"   value="1.5"/>
+<input type="hidden" id="ffRailH"    name="ffRailH"    value="1.5"/>
+
+<div class="tab-bar">
+  <span class="tab-btn active" id="btnCabinet"  onclick="showTab('Cabinet')">Cabinet</span>
+  <span class="tab-btn"        id="btnInterior" onclick="showTab('Interior')">Interior</span>
+  <span class="tab-btn"        id="btnHardware" onclick="showTab('Hardware')">Hardware</span>
+</div>
+
+<div class="tab-pane active" id="tabCabinet">
+  <div class="hint" style="margin-top:6px">All dimensions in inches.</div>
+
+  <h3>Material</h3>
+  <div class="row">
+    <span class="lbl">Plywood Thickness:</span>
+    <span class="fld"><input type="text" id="plyThick" name="plyThick" value="0.75"/></span>
+  </div>
+
+  <h3>Cabinet Dimensions</h3>
+  <div class="row">
+    <span class="lbl">Width (left to right):</span>
+    <span class="fld"><input type="text" id="cabWidth" name="cabWidth" value="18.0"/></span>
+  </div>
+  <div class="row">
+    <span class="lbl">Height (floor to top):</span>
+    <span class="fld"><input type="text" id="cabHeight" name="cabHeight" value="34.5"/></span>
+  </div>
+  <div class="row">
+    <span class="lbl">Depth (front to back):</span>
+    <span class="fld"><input type="text" id="cabDepth" name="cabDepth" value="24.0"/></span>
+  </div>
+
+  <h3>CNC Machining</h3>
+  <div class="row">
+    <span class="lbl">Dado Over-cut:</span>
+    <span class="fld"><input type="text" onchange="setHidden('overcutAmt',this.value)" value="0.125"/></span>
+  </div>
+
+  <h3>Joinery</h3>
+  <div class="row">
+    <span class="lbl">Side Joint Type:</span>
+    <span class="fld">
+      <select onchange="setHidden('jointType',this.value)">
+        <option value="dado" selected>Dado</option>
+        <option value="butt">Butt Joint</option>
+      </select>
+    </span>
+  </div>
+  <div class="row">
+    <span class="lbl">Back Attachment:</span>
+    <span class="fld">
+      <select onchange="setHidden('backType',this.value)">
+        <option value="butt" selected>Butt (flush)</option>
+        <option value="rabbet">Rabbet (inset)</option>
+      </select>
+    </span>
+  </div>
+  <div class="row">
+    <span class="lbl">Back Panel Thickness:</span>
+    <span class="fld"><input type="text" id="backThick" name="backThick" value="0.25"/></span>
+  </div>
+
+  <h3>Top Construction</h3>
+  <div class="row">
+    <span class="lbl">Top Style:</span>
+    <span class="fld">
+      <select onchange="setHidden('topType',this.value); document.getElementById('rowStretcher').className = (this.value==='stretchers') ? 'row' : 'row dimmed';">
+        <option value="none">None (Open Top)</option>
+        <option value="stretchers" selected>Stretchers (Web Frame)</option>
+        <option value="full">Full Plywood Top</option>
+      </select>
+    </span>
+  </div>
+  <div class="row" id="rowStretcher">
+    <span class="lbl">Stretcher Width:</span>
+    <span class="fld"><input type="text" onchange="setHidden('stretcherW',this.value)" value="4.0"/></span>
+  </div>
+
+  <h3>Toe Kick</h3>
+  <div class="row">
+    <span class="lbl">
+      <input type="checkbox" id="toeKickCheck" checked onchange="onToeKickChange()"/>
+      Include Toe Kick
+    </span>
+  </div>
+  <div class="row" id="rowTKH">
+    <span class="lbl">Toe Kick Height:</span>
+    <span class="fld"><input type="text" id="toeKickH" name="toeKickH" value="3.5"/></span>
+  </div>
+  <div class="row" id="rowTKD">
+    <span class="lbl">Toe Kick Depth:</span>
+    <span class="fld"><input type="text" id="toeKickD" name="toeKickD" value="3.0"/></span>
+  </div>
+</div>
+
+<div class="tab-pane" id="tabInterior">
+  <div class="hint" style="margin-top:6px">Define shelf and drawer layout top to bottom.</div>
+
+  <h3>Layout Preset</h3>
+  <div class="row preset-section">
+    <span class="lbl">Pattern:</span>
+    <span class="fld">
+      <select id="presetSel" onchange="onPresetChange(this)">
+        <option value="equal"        selected>Equal Drawers</option>
+        <option value="shelves">Equal Shelves</option>
+        <option value="1large2equal">1 Large + 2 Equal (bottom large)</option>
+        <option value="1large3equal">1 Large + 3 Equal (bottom large)</option>
+        <option value="2equal1large">2 Equal + 1 Large (top large)</option>
+        <option value="custom">Custom...</option>
+      </select>
+    </span>
+  </div>
+  <div class="row" id="presetCountRow">
+    <span class="lbl">Number of Rows:</span>
+    <span class="fld">
+      <input type="text" id="numRowsInput" value="3"
+             onchange="onNumRowsChange()" style="width:50px"/>
+    </span>
+  </div>
+
+  <div id="customBuilder" style="display:none">
+    <h3>Custom Rows (top to bottom)</h3>
+    <div id="rowBuilder"></div>
+    <button id="addRowBtn" onclick="addRow()">+ Add Row</button>
+  </div>
+
+  <h3>Shelf Support (when rows contain shelves)</h3>
+  <div class="row">
+    <span class="lbl">Shelf Support Type:</span>
+    <span class="fld">
+      <select onchange="setHidden('shelfType',this.value)">
+        <option value="pins" selected>Shelf Pins</option>
+        <option value="dado">Dado (fixed)</option>
+        <option value="kv">KV Rail</option>
+      </select>
+    </span>
+  </div>
+</div>
+
+<div class="tab-pane" id="tabHardware">
+  <div class="hint" style="margin-top:6px">Hardware settings affect drawer box sizing.</div>
+
+  <h3>Frame Type</h3>
+  <div class="row">
+    <span class="lbl">Construction Style:</span>
+    <span class="fld">
+      <select onchange="setHidden('frameType',this.value)">
+        <option value="frameless" selected>Frameless (European)</option>
+        <option value="faceframe">Face Frame</option>
+      </select>
+    </span>
+  </div>
+  <div class="row">
+    <span class="lbl">Face Stile Width:</span>
+    <span class="fld"><input type="text" onchange="setHidden('ffStileW',this.value)" value="1.5"/></span>
+  </div>
+  <div class="row">
+    <span class="lbl">Face Rail Height:</span>
+    <span class="fld"><input type="text" onchange="setHidden('ffRailH',this.value)" value="1.5"/></span>
+  </div>
+
+  <h3>Drawer Slides</h3>
+  <div class="row">
+    <span class="lbl">Slide Type:</span>
+    <span class="fld">
+      <select onchange="setHidden('slideType',this.value)">
+        <option value="undermount" selected>Blum Undermount (Tandem)</option>
+        <option value="sidemount">Blum Side Mount</option>
+      </select>
+    </span>
+  </div>
+</div>
+
+<table border="0" bgcolor="#efefef"
+       style="width:100%; margin:0; font-family:'Lucida Sans Unicode','Lucida Grande',sans-serif;">
+  <tr><td colspan="5"><hr width="100%"></td></tr>
+  <tr>
+    <td style="width:20%"></td>
+    <td style="width:20%">
+      <input class="FormButton" type="button"
+        style="font-weight:bold;width:100%;font-family:'Lucida Sans Unicode','Lucida Grande',sans-serif;font-size:12px;"
+        id="ButtonOK" value="OK">
+    </td>
+    <td style="width:20%"></td>
+    <td style="width:20%">
+      <input class="FormButton" type="button"
+        style="font-weight:bold;width:100%;font-family:'Lucida Sans Unicode','Lucida Grande',sans-serif;font-size:12px;"
+        id="ButtonCancel" value="Cancel">
+    </td>
+    <td align="right" valign="bottom"
+        style="width:20%; color:#999999; font-size:10px; padding-right:6px;">
+      <span id="GadgetVersion"></span>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Modified Box Creator</title>
+
+    <!-- Bootstrap -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/user.css" rel="stylesheet">
+
+
+
+</head>
+<body role="document">
+<div class="container-fluid">
+	<div class="row">
+		<div class="col-xs-6">
+			<p> <img src="boxdim.png"></p>
+		</div>
+		<div class="col-xs-6">
+			<div class="panel panel-default">
+				<div class="panel-heading">Geometry Options</div>
+				<div class="panel-body">
+					<div class="alert alert-info" style="padding:8px; margin-bottom:12px;">
+						<strong>Current Job Material Thickness:</strong> <span id="MaterialThicknessField"></span><br>
+						<small>The drawer sides use the material thickness from the current Aspire/VCarve job. Set the job material before running the gadget.</small>
+					</div>
+					<div class="form-horizontal" role="form">
+						<div class="form-group">
+							<label for="WidthField" class="col-xs-5 control-label">Width:</label>
+							<div class="col-xs-7">
+								<input type="email" class="form-control" id="WidthField" placeholder="Width of Box">
+							</div>
+						</div>
+						<div class="form-group">
+							<label for="DepthField" class="col-xs-5 control-label">Depth:</label>
+							<div class="col-xs-7">
+								<input type="email" class="form-control" id="DepthField" placeholder="Depth of Box">
+							</div>
+						</div>
+						<div class="form-group">
+							<label for="HeightField" class="col-xs-5 control-label">Height:</label>
+							<div class="col-xs-7">
+								<input type="email" class="form-control" id="HeightField" placeholder="Height of Box">
+							</div>
+						</div>
+						<div class="form-group">
+							<label for="TabWidthField" class="col-xs-5 control-label">Joint Width:</label>
+							<div class="col-xs-7">
+								<input type="email" class="form-control" id="TabWidthField" placeholder="Width of Joint">
+							</div>
+						</div>
+						<div class="form-group">
+							<label for="AllowanceField" class="col-xs-5 control-label">Allowance:</label>
+							<div class="col-xs-7">
+								<input type="email" class="form-control" id="AllowanceField" placeholder="Allowance">
+							</div>
+						</div>
+						<div class="form-group">
+						  <label class="col-xs-5 control-label" for="faces">Faces to Machine</label>
+						  <div class="col-xs-7">
+						  <div class="checkbox">
+						    <label for="faces-0">
+						      <input type="checkbox" name="faces" id="MakeLid" value="1" class="LuaButton">
+						      Make Lid
+						    </label>
+							</div>
+						  <div class="checkbox">
+						    <label for="faces-1">
+						      <input type="checkbox" name="faces" id="MakeBottom" value="2" class="LuaButton">
+						      Make Bottom
+						    </label>
+							</div>
+						  <div class="checkbox">
+						    <label for="faces-2">
+						      <input type="checkbox" name="faces" id="MakeSide1" value="" class="LuaButton">
+						      Make Side 1
+						    </label>
+							</div>
+						  <div class="checkbox">
+						    <label for="faces-3">
+						      <input type="checkbox" name="faces" id="MakeSide2" value="" class="LuaButton">
+						      Make Side 2
+						    </label>
+							</div>
+						  <div class="checkbox">
+						    <label for="faces-4">
+						      <input type="checkbox" name="faces" id="MakeEnd1" value="" class="LuaButton">
+						      Make End 1
+						    </label>
+							</div>
+						  <div class="checkbox">
+						    <label for="faces-5">
+						      <input type="checkbox" name="faces" id="MakeEnd2" value="" class="LuaButton">
+						      Make End 2
+						    </label>
+							</div>
+						  </div>
+						</div>
+
+						<div class="btn">
+						<input type="button" class="ToolPicker" name="ToolChooseButton" id="ToolChooseButton" value="Select Tool">
+						</div>
+						<p class="text-center text-muted" id="ToolNameField">No Tool Selected</p>
+					</div>
+				</div>
+			</div>
+		</div> <!-- end of col -->
+	</div><!-- end of first row -->
+
+
+	<div class="row">
+		<div class="col-xs-12">
+			<div class="panel panel-default">
+				<div class="panel-heading">Bottom Type</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-xs-5">
+							<div class="radio"><label><input type="radio" class="LuaButton" name="BottomTypeRadio" id="BottomTypeRadio1"> Joined Bottom (existing tabs/dovetails)</label></div>
+							<div class="radio"><label><input type="radio" class="LuaButton" name="BottomTypeRadio" id="BottomTypeRadio2"> Traditional Grooved Drawer Bottom</label></div>
+							<p class="help-block">Grooved mode creates dados in the front and both sides. The full-height back is left ungrooved.</p>
+						</div>
+						<div class="col-xs-7">
+							<div class="form-horizontal">
+								<div class="form-group"><label for="BottomThicknessField" class="col-xs-6 control-label">Bottom Thickness:</label><div class="col-xs-6"><input type="email" class="form-control" id="BottomThicknessField"></div></div>
+								<div class="form-group"><label for="DadoHeightField" class="col-xs-6 control-label">Dado Height:</label><div class="col-xs-6"><input type="email" class="form-control" id="DadoHeightField"></div></div>
+								<div class="form-group"><label for="DadoDepthField" class="col-xs-6 control-label">Dado Depth:</label><div class="col-xs-6"><input type="email" class="form-control" id="DadoDepthField"></div></div>
+								<div class="form-group"><label for="BottomFitAllowanceField" class="col-xs-6 control-label">Fit Allowance:</label><div class="col-xs-6"><input type="email" class="form-control" id="BottomFitAllowanceField"></div></div>
+								<p class="help-block">Dado height is measured from the bottom edge of the wall to the bottom edge of the groove. Groove width = bottom thickness + fit allowance. Dado vectors are placed on their own layer and no dado toolpath is created.</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row"> <!-- Second row -->
+
+		<div class="col-xs-6">
+			<!-- joints -->
+			<div class="panel panel-default">
+				<div class="panel-heading">Joint Type</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-xs-12">
+							<div class="radio">
+								<label>
+									<input type="radio" class="LuaButton" name="TabTypeRadio" id="TabTypeRadio1"> Square Tabs<img class="pull-right" src="tabs.png">
+								</label>
+							</div>
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-xs-12">
+							<div class="radio">
+								<label>
+									<input type="radio" class="LuaButton" name="TabTypeRadio" id="TabTypeRadio2">Dovetails<img class="pull-right" src="dovetails.png">
+								</label>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+		<div class="col-xs-6">
+
+			<!-- Lid -->
+			<div class="panel panel-default">
+				<div class="panel-heading">Lid Type</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-xs-12">
+							<div class="radio">
+								<label>
+									<input type="radio" class="LuaButton" name="LidTypeRadio" id="LidTypeRadio1"> Flat Lid<img class="pull-right" src="flatlid.png">
+								</label>
+							</div>
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-xs-12">
+							<div class="radio">
+								<label>
+									<input type="radio" class="LuaButton" name="LidTypeRadio" id="LidTypeRadio2">Tabbed Lid<img class="pull-right" src="tabbedlid.png">
+								</label>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+	</div>
+	<div class="row">
+		<div class="col-xs-12">
+			<div class="panel panel-default">
+				<div class="panel-heading"><strong>Instructions &amp; Variable Guide</strong></div>
+				<div class="panel-body" style="font-size:13px;">
+					<p><strong>Before starting:</strong> Create/open a job and set its material thickness to the thickness of the drawer sides/front/back. The gadget uses that job thickness for all wall parts.</p>
+					<div class="row">
+						<div class="col-xs-6">
+							<p><strong>Width:</strong> Overall outside width of the finished box/drawer.</p>
+							<p><strong>Depth:</strong> Overall outside front-to-back depth of the finished box/drawer.</p>
+							<p><strong>Height:</strong> Overall height of the drawer walls.</p>
+							<p><strong>Joint Width:</strong> Target size/spacing basis for the square tabs or dovetails. Smaller values create more joints; larger values create fewer, wider joints.</p>
+							<p><strong>Allowance:</strong> General fit allowance used by the original gadget for joined geometry/toolpaths. Leave at 0 unless you need to intentionally loosen or tighten the joint fit.</p>
+							<p><strong>Faces to Machine:</strong> Select which parts are generated. In grooved-bottom mode, Make Bottom creates the separate thin rectangular bottom outline on its own layer.</p>
+							<p><strong>Select Tool:</strong> Tool used for the existing profile/joint toolpaths. The grooved-bottom dado currently receives vectors only; assign its toolpath manually.</p>
+						</div>
+						<div class="col-xs-6">
+							<p><strong>Joined Bottom:</strong> Original behavior. The bottom uses the same job material thickness and joins to the walls with the selected square-tab/dovetail style.</p>
+							<p><strong>Traditional Grooved Drawer Bottom:</strong> Creates grooves in the front and both sides. The full-height back remains ungrooved. The bottom is a plain panel intended to be cut from separate thinner stock.</p>
+							<p><strong>Bottom Thickness:</strong> Actual thickness of the separate drawer-bottom material. Default 0.250 in.</p>
+							<p><strong>Dado Height:</strong> Distance from the bottom edge of each wall to the bottom edge of the groove.</p>
+							<p><strong>Dado Depth:</strong> How far the groove enters the wall material. It must be greater than zero and less than the current job material thickness.</p>
+							<p><strong>Fit Allowance:</strong> Extra groove width added to the bottom thickness. Example: 0.250 bottom + 0.010 allowance = 0.260 groove width. The calculated panel is also reduced slightly for assembly clearance.</p>
+							<p><strong>Joint Type:</strong> Square Tabs or Dovetails for the vertical wall-to-wall corners. In joined-bottom mode it also controls the bottom joints.</p>
+							<p><strong>Lid Type:</strong> Controls the original optional lid style: Flat Lid or Tabbed Lid.</p>
+						</div>
+					</div>
+					<p class="help-block" style="margin-bottom:0;"><strong>Grooved-bottom layers:</strong> dado rectangles are placed on <em>Drawer Bottom Dados</em>; the thin bottom outline is placed on <em>Drawer Bottom Panel</em>. No dado toolpath is automatically created.</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-xs-6">
+				<button type="button" class="btn btn-default btn-block" id="ButtonOK">OK</button>
+		</div>
+		<div class="col-xs-6">
+				<button type="button" class="btn btn-default btn-block" id="ButtonCancel">Cancel</button>
+		</div>
+	</div>
+</div>
+</body>
+</html>
+
