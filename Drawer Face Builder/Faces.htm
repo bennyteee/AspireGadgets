@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><title>Drawer Face Builder</title>
+<style>
+body{font:14px Arial,sans-serif;color:#243831;background:#f6f5ef;margin:22px}
+h1{font-size:23px;margin:0 0 6px}p{line-height:1.5}table{border-collapse:collapse;background:white;width:100%}
+th,td{padding:5px 2px;text-align:left;border-bottom:1px solid #cad1cb}th{font-size:12px}
+input,select,button{font:13px Arial;padding:4px}td input{width:49px}input:disabled{background:#eee;color:#888}
+#list{max-height:260px;overflow:auto}.actions{margin:16px 0}.FormButton{padding:6px 16px}
+.helpBtn{font-size:12px;padding:2px 6px;color:#145a4b;cursor:pointer}
+#helpBox{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:#66736f;background:rgba(26,42,38,.55);z-index:99;overflow:auto}
+#helpCard{width:76%;max-width:620px;margin:18px auto;padding:16px 22px;background:white;border:1px solid #52675e}
+#helpCard h2{margin:0 0 8px}#helpCard svg{display:block;width:100%;height:145px;background:#f4f8f6}#helpCard dt{font-weight:bold;margin-top:7px}#helpCard dd{margin:2px 0 0;line-height:1.35}
+</style>
+<script type="text/javascript">
+var fieldHelp={"Width": "Finished outside dimension from the left edge to the right edge.", "Height": "Finished outside dimension from the bottom edge to the top edge.", "Quantity": "Number of identical faces to lay out for this row. Enter a positive whole number. Add another row when dimensions or hardware differ.", "Face style": "Slab creates a flat face. Shaker adds a recessed panel and three machining operations. Both styles use the pull settings on their row.", "Pull": "Choose no holes, one screw, or two screws. Horizontal aligns the pair left to right. Vertical aligns it bottom to top.", "Hole diameter": "Finished diameter of each screw hole. Match the clearance hole required by your hardware. The gadget draws a circle for each hole.", "Hole spacing": "Distance between screw centers for a two-screw pull. Each hole sits half this distance from the pull center along the selected direction.", "Position": "Centered places the pull at half the face width and height. Custom enables X and Y. For one screw the pull center is the hole center. For two it is the midpoint.", "X from left": "Horizontal distance from the finished left edge to the pull center, viewed from the front.", "Y from bottom": "Vertical distance from the finished bottom edge to the pull center, viewed from the front.", "Rails": "Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary.", "Stiles": "Width of each vertical frame member. Measure inward from the left or right edge to the pocket boundary.", "Recess depth": "Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire.", "Chamfer offset": "Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel.", "Clear panel": "Choose the larger flat cutter for clearing the panel floor. Its diameter must fit within the recessed panel.", "Finish corners": "Choose the smaller end mill for material left in the four corners. The example uses a 1/8 inch cutter. Its radius determines the remaining floor-corner radius.", "V-bit": "Choose the V-bit that will cut the inside bevel. Aspire sharpens the inside corners by raising the tip. The example uses a 60-degree included angle.", "Tool number": "Each picker opens the Aspire tool database. Select the entry with the tool number, diameter, and cutting settings for the cutter in your machine.", "Gap": "Clear distance between adjacent face outlines and the minimum margin at the sheet edges, in job units. The gap is measured between finished outlines. Allow room for your cutout tool.", "Placement": "The first face starts at the lower left. Copies are placed across the sheet in row order and wrap above the tallest face in the preceding band."};
+var fields=["Width","Height","Quantity","Pull","Hole diameter","Hole spacing","Position","X from left","Y from bottom","Face style"];
+function el(id){return document.getElementById(id);}
+function rows(){return el("faces").rows;}
+function widget(row,i){return row.cells[i].firstChild;}
+function sync(){
+  var data=[];
+  for(var j=0;j<rows().length;j++){
+    var r=rows()[j], v=[];
+    for(var i=0;i<fields.length;i++) v.push(widget(r,i).value.replace(/[,;]/g,"?"));
+    var no=v[3]=="none", custom=v[6]=="custom";
+    widget(r,4).disabled=no;
+    widget(r,5).disabled=no || v[3]=="single";
+    widget(r,6).disabled=no;
+    widget(r,7).disabled=widget(r,8).disabled=no || !custom;
+    data.push(v.join(","));
+  }
+  el("batch").value=data.join(";");
+}
+function add(values){
+  var r=el("faces").insertRow(-1);
+  for(var i=0;i<fields.length;i++){
+    var options=i==3?[["none","No holes"],["single","1 screw"],["horizontal","2 horizontal"],["vertical","2 vertical"]]:
+      (i==9?[["slab","Slab"],["shaker","Shaker"]]:(i==6?[["center","Centered"],["custom","Custom"]]:null));
+    var w=document.createElement(options?"select":"input");
+    if(options){for(var k=0;k<options.length;k++) w.options.add(new Option(options[k][1],options[k][0]));}
+    else {w.type="text";w.onkeyup=sync;w.oninput=sync;}
+    w.title=fieldHelp[fields[i]];w.value=values[i];w.onchange=sync;
+    r.insertCell(-1).appendChild(w);
+  }
+  var remove=document.createElement("button");
+  remove.type="button";remove.innerHTML="Remove";
+  remove.onclick=function(){if(rows().length>1){el("faces").removeChild(r);sync();}else{alert("Keep at least one face row.");}};
+  r.insertCell(-1).appendChild(remove);
+}
+function duplicate(){
+  if(!rows().length)return;
+  var last=rows()[rows().length-1], v=[];
+  for(var i=0;i<fields.length;i++)v.push(widget(last,i).value);
+  add(v);sync();
+}
+function init(){
+  if(!el("batch").value){window.setTimeout(init,50);return;}
+  var data=el("batch").value.split(";");
+  for(var j=0;j<data.length;j++)add(data[j].split(","));
+  sync();
+}
+var helpOpener=null;
+function openHelp(i,btn){
+ helpOpener=btn;
+ for(var j=0;j<5;j++)el("topic"+j).style.display=j==i?"block":"none";
+ el("helpBox").style.display="block";el("helpClose").focus();
+}
+function closeHelp(){el("helpBox").style.display="none";if(helpOpener)helpOpener.focus();}
+function helpKey(e){
+ e=e||window.event;
+ if(e.keyCode==27||e.keyCode==9){
+  if(e.preventDefault)e.preventDefault();e.returnValue=false;
+  if(e.stopPropagation)e.stopPropagation();e.cancelBubble=true;
+  if(e.keyCode==27)closeHelp();
+  return false;
+ }
+}
+</script></head><body onload="init()">
+<h1>Drawer face builder</h1>
+<p>Enter finished face dimensions in <strong id="units"></strong>. Each row can use its own pull hardware.</p>
+<div id="list"><table><thead><tr><th colspan="3">Face dimensions <button class="helpBtn" type="button" onclick="openHelp(0,this)" aria-label="Help for Face size and style">? Help</button></th><th colspan="6">Drawer pull <button class="helpBtn" type="button" onclick="openHelp(1,this)" aria-label="Help for Pull holes and position">? Help</button></th><th colspan="2">Face style</th></tr>
+<tr><th>Width</th><th>Height</th><th>Qty</th><th>Screws</th><th>Hole dia.</th><th>Spacing</th><th>Position</th><th>X</th><th>Y</th><th>Style</th><th></th></tr></thead><tbody id="faces"></tbody></table></div>
+<div class="actions"><button type="button" onclick="duplicate()">Add row like last</button></div>
+<p>Spacing is measured center to center. For a custom position, measure X from the left edge and Y from the bottom edge to the center of the pull, viewed from the front.</p>
+<fieldset><legend>Shaker machining (all shaker rows) <button class="helpBtn" type="button" onclick="openHelp(2,this)" aria-label="Help for Shaker frame and recess">? Help</button></legend>
+<label>Rails <input type="text" id="rail" title="Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary." size="5"></label> <label>Stiles <input type="text" id="stile" title="Width of each vertical frame member. Measure inward from the left or right edge to the pocket boundary." size="5"></label>
+<label>Recess depth <input type="text" id="depth" title="Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire." size="5"></label> <label>Chamfer offset per side <input type="text" id="offset" title="Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel." size="5"></label>
+<p>Select database tools with the tool numbers and cutting settings used on your machine. <button class="helpBtn" type="button" onclick="openHelp(3,this)" aria-label="Help for Shaker tools">? Help</button></p>
+<table><tr><td>1. Clear panel</td><td><input type="button" class="ToolPicker" id="clear" title="Choose the larger flat cutter for clearing the panel floor. Its diameter must fit within the recessed panel." value="Select end mill"></td><td><span id="clearName"></span></td></tr>
+<tr><td>2. Finish pocket / corners</td><td><input type="button" class="ToolPicker" id="finish" title="Choose the smaller end mill for material left in the four corners. The example uses a 1/8 inch cutter. Its radius determines the remaining floor-corner radius." value="Select end mill"></td><td><span id="finishName"></span></td></tr>
+<tr><td>3. V-carve inside edge</td><td><input type="button" class="ToolPicker" id="vee" title="Choose the V-bit that will cut the inside bevel. Aspire sharpens the inside corners by raising the tip. The example uses a 60-degree included angle." value="Select V-bit"></td><td><span id="veeName"></span></td></tr></table></fieldset>
+<label>Gap between faces and at sheet edges <input id="gap" title="Clear distance between adjacent face outlines and the minimum margin at the sheet edges, in job units. The gap is measured between finished outlines. Allow room for your cutout tool." type="text" size="6"></label> <button class="helpBtn" type="button" onclick="openHelp(4,this)" aria-label="Help for Sheet layout">? Help</button>
+<p>Use an empty sheet. Faces start at the lower left and wrap in table order.</p>
+<input type="text" id="batch" style="display:none">
+<input class="FormButton" type="button" id="ButtonOK" value="Create faces">
+<input class="FormButton" type="button" id="ButtonCancel" value="Cancel">
+<div id="helpBox" role="dialog" aria-label="Drawer face help" onkeydown="return helpKey(event)"><div id="helpCard"><button id="helpClose" type="button" style="float:right" onclick="closeHelp()">Close</button><div id="topic0"><h2>Face size and style</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Face size and style drawing"><path d="M85 43h250v88h-250z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M85 24H335 M85 18v12 M335 18v12 M60 43v88 M54 43h12 M54 131h12" fill="none" stroke="#137663" stroke-width="2"/><text x="191" y="19" font-family="Arial" font-size="14" fill="#214c43">Width</text><text x="12" y="94" font-family="Arial" font-size="14" fill="#214c43">Height</text></svg><dl><dt>Width</dt><dd>Finished outside dimension from the left edge to the right edge.</dd><dt>Height</dt><dd>Finished outside dimension from the bottom edge to the top edge.</dd><dt>Quantity</dt><dd>Number of identical faces to lay out for this row. Enter a positive whole number. Add another row when dimensions or hardware differ.</dd><dt>Face style</dt><dd>Slab creates a flat face. Shaker adds a recessed panel and three machining operations. Both styles use the pull settings on their row.</dd></dl></div><div id="topic1"><h2>Pull holes and position</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Pull holes and position drawing"><path d="M45 18h320v125h-320z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M45 99H210 M45 94v10 M210 94v10 M210 68v75 M205 68h10 M205 143h10 M165 47h90 M165 42v10 M255 42v10" fill="none" stroke="#137663" stroke-width="2"/><circle cx="165" cy="68" r="7" fill="none" stroke="#253d38" stroke-width="2"/><circle cx="255" cy="68" r="7" fill="none" stroke="#253d38" stroke-width="2"/><path d="M165 68h90" fill="none" stroke="#137663" stroke-width="2"/><text x="183" y="39" font-family="Arial" font-size="14" fill="#214c43">Spacing</text><text x="110" y="94" font-family="Arial" font-size="14" fill="#214c43">X</text><text x="218" y="119" font-family="Arial" font-size="14" fill="#214c43">Y</text><text x="47" y="164" font-family="Arial" font-size="14" fill="#214c43">Front view - horizontal pair</text></svg><dl><dt>Pull</dt><dd>Choose no holes, one screw, or two screws. Horizontal aligns the pair left to right. Vertical aligns it bottom to top.</dd><dt>Hole diameter</dt><dd>Finished diameter of each screw hole. Match the clearance hole required by your hardware. The gadget draws a circle for each hole.</dd><dt>Hole spacing</dt><dd>Distance between screw centers for a two-screw pull. Each hole sits half this distance from the pull center along the selected direction.</dd><dt>Position</dt><dd>Centered places the pull at half the face width and height. Custom enables X and Y. For one screw the pull center is the hole center. For two it is the midpoint.</dd><dt>X from left</dt><dd>Horizontal distance from the finished left edge to the pull center, viewed from the front.</dd><dt>Y from bottom</dt><dd>Vertical distance from the finished bottom edge to the pull center, viewed from the front.</dd></dl></div><div id="topic2"><h2>Shaker frame and recess</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Shaker frame and recess drawing"><path d="M16 28h158v104h-158z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M42 50h106v60h-106z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M17 80h25 M93 28v22" fill="none" stroke="#137663" stroke-width="2"/><text x="18" y="153" font-family="Arial" font-size="14" fill="#214c43">Stile</text><path d="M30 138V83 M96 19v9" fill="none" stroke="#137663" stroke-width="2"/><text x="76" y="16" font-family="Arial" font-size="14" fill="#214c43">Rail</text><path d="M210 51h65l23 40v14h87 M298 34v17 M275 34h23 M275 30v9 M377 51v54 M371 51h12 M371 105h12" fill="none" stroke="#137663" stroke-width="2"/><text x="221" y="25" font-family="Arial" font-size="14" fill="#214c43">Chamfer offset</text><text x="311" y="78" font-family="Arial" font-size="14" fill="#214c43">Depth</text><text x="226" y="153" font-family="Arial" font-size="14" fill="#214c43">Section through frame</text></svg><dl><dt>Rails</dt><dd>Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary.</dd><dt>Stiles</dt><dd>Width of each vertical frame member. Measure inward from the left or right edge to the pocket boundary.</dd><dt>Recess depth</dt><dd>Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire.</dd><dt>Chamfer offset</dt><dd>Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel.</dd></dl></div><div id="topic3"><h2>Shaker tools</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Shaker tools drawing"><path d="M32 27h185v106h-185z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M55 48h137v13H55v13h137v13H55v13h137 M40 105v19h20 M202 105v19h-20" fill="none" stroke="#137663" stroke-width="2"/><text x="36" y="156" font-family="Arial" font-size="14" fill="#214c43">Panel clearing and corner cleanup</text><path d="M260 35l42 73 42-73 M252 58h21l29 50" fill="none" stroke="#137663" stroke-width="2"/><text x="265" y="135" font-family="Arial" font-size="14" fill="#214c43">V-bit section</text></svg><dl><dt>Clear panel</dt><dd>Choose the larger flat cutter for clearing the panel floor. Its diameter must fit within the recessed panel.</dd><dt>Finish corners</dt><dd>Choose the smaller end mill for material left in the four corners. The example uses a 1/8 inch cutter. Its radius determines the remaining floor-corner radius.</dd><dt>V-bit</dt><dd>Choose the V-bit that will cut the inside bevel. Aspire sharpens the inside corners by raising the tip. The example uses a 60-degree included angle.</dd><dt>Tool number</dt><dd>Each picker opens the Aspire tool database. Select the entry with the tool number, diameter, and cutting settings for the cutter in your machine.</dd></dl></div><div id="topic4"><h2>Sheet layout</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Sheet layout drawing"><path d="M38 14h320v137h-320z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M60 72h115v59h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M198 72h115v59h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M60 33h115v23h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M175 104h23 M175 98v12 M198 98v12 M38 113h22 M60 108v10 M100 56v16" fill="none" stroke="#137663" stroke-width="2"/><text x="175" y="95" font-family="Arial" font-size="14" fill="#214c43">Gap</text><text x="239" y="50" font-family="Arial" font-size="14" fill="#214c43">Sheet</text></svg><dl><dt>Gap</dt><dd>Clear distance between adjacent face outlines and the minimum margin at the sheet edges, in job units. The gap is measured between finished outlines. Allow room for your cutout tool.</dd><dt>Placement</dt><dd>The first face starts at the lower left. Copies are placed across the sheet in row order and wrap above the tallest face in the preceding band.</dd></dl></div></div></div></body></html>
+
+
