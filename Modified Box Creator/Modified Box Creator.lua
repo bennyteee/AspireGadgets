@@ -1841,7 +1841,7 @@ function DisplayDialog(script_path, options, dovetail)
 	-- Add Tool picker
 	-- Add toolpath name field
     dialog:AddLabelField("ToolNameField", "")
-	dialog:AddToolPicker("ToolChooseButton", "ToolNameField", options.default_toolname)
+	dialog:AddToolPicker("ToolChooseButton", "ToolNameField", ToolDBId("BoxCreatorGadget", "Tool"))
 	dialog:AddToolPickerValidToolType("ToolChooseButton", Tool.END_MILL)
 
 	dialog:AddRadioGroup("TabTypeRadio", 2)
