@@ -1841,11 +1841,13 @@ function DisplayDialog(script_path, options, dovetail)
 	-- Add Tool picker
 	-- Add toolpath name field
     dialog:AddLabelField("ToolNameField", "")
-	dialog:AddToolPicker("ToolChooseButton", "ToolNameField", ToolDBId("BoxCreatorGadget", "Tool"))
+	local tool_db_id = ToolDBId("BoxCreatorGadget", "Tool")
+	dialog:AddToolPicker("ToolChooseButton", "ToolNameField", tool_db_id)
+  options.tool_db_id = tool_db_id
 	dialog:AddToolPickerValidToolType("ToolChooseButton", Tool.END_MILL)
 
-	dialog:AddRadioGroup("TabTypeRadio", 2)
-	dialog:AddRadioGroup("LidTypeRadio", 1)
+	dialog:AddRadioGroup("TabTypeRadio", options.cut_dovetails and 2 or 1)
+	dialog:AddRadioGroup("LidTypeRadio", options.flat_lid and 1 or 2)
   dialog:AddRadioGroup("BottomTypeRadio", options.bottom_type)
 
 
@@ -2088,7 +2090,10 @@ function SaveDefaults(options, dovetail)
   registry:SetDouble("JointWidth", options.tabwidth)
   registry:SetDouble("Allowance", options.allowance)
   registry:SetBool("CutDovetails", options.cut_dovetails)
-  registry:SetString("ToolName", options.tool.Name);
+  registry:SetString("ToolName", options.tool.Name)
+  if options.tool_db_id then
+    options.tool_db_id:SaveDefaults("BoxCreatorGadget", "Tool")
+  end
   registry:SetBool("FlatLid", options.flat_lid)
   registry:SetDouble("DoveTailWidth", dovetail.min_width)
   registry:SetDouble("BottomType", options.bottom_type)
