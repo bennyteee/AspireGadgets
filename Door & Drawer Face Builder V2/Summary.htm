@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Hardware summary</title>
+<style>
+body{font:14px/1.4 Arial;color:#203832;background:#f6f5ef;margin:0}
+header{background:#174f45;color:white;padding:14px 20px;font-size:19px;font-weight:bold}
+#totals{float:right;font-size:15px;padding-top:3px}
+main{display:block;padding:0 18px 12px;height:485px;overflow:auto}
+h2{font-size:16px;margin:14px 0 5px}table{width:100%;border-collapse:collapse;background:white}
+td,th{text-align:left;border-bottom:1px solid #cfdbd6;padding:5px 8px;font-size:13px}
+th{background:#dfeae5}td:first-child{font-weight:bold;color:#145749}
+p{margin:5px 0;font-size:13px}#warn p{background:#fff0ce;padding:6px}
+footer{display:block;padding:8px 18px;border-top:1px solid #cad2ca}
+#ButtonOK{float:right;background:#165849;color:white;border:0;padding:8px 24px}
+#tip{display:inline-block;padding-top:6px}
+
+main{height:460px}
+footer button{padding:6px 13px;color:#174f45;background:white;border:1px solid #63948a;margin-right:7px;cursor:pointer}
+#tip{display:block;font-size:12px}
+.card{margin:20px 0 10px;border-top:3px solid #175849;padding:0 2px 8px}
+.ref{display:inline-block;min-width:21px;color:#174f45;margin-right:5px;border-right:1px solid #9ab4ae;font-size:11px}.spec{font-weight:bold;color:#244d46}.caption{color:#435e59}
+.saved main{height:auto;overflow:visible}
+.saved #SaveSummary,.saved #ButtonOK{display:none}
+.saved{max-width:970px;margin:auto}
+.saved footer{position:fixed;bottom:0;right:0;background:white}
+.saved main{padding-bottom:95px}
+@page{margin:14mm}
+@media print{
+ body,.saved{background:white;margin:0;max-width:none}
+ main,.saved main{padding:0;height:auto;overflow:visible}
+ header{background:white;color:#174f45;border-bottom:2px solid #174f45;padding:0 0 8px}
+ footer,.saved footer{position:static;padding:0;border:none}
+ footer button,#ButtonOK{display:none}
+ .card{page-break-before:always;margin:0}
+ h2,tr{page-break-inside:avoid} h2{page-break-after:avoid}
+ p,th,td{font-size:11px}th,td{padding:4px}
+ svg{height:255px}
+}
+</style>
+<script>
+function by(id){return document.getElementById(id);}
+function line(id,values){
+ var row=by(id).insertRow(-1);
+ for(var j=0;j<values.length;j++)row.insertCell(-1).textContent=values[j];
+}
+function add(parent,tag,value,cls){
+ var item=document.createElement(tag);
+ if(value!=null)item.textContent=value;
+ if(cls)item.className=cls;
+ parent.appendChild(item);return item;
+}
+function drawing(a){
+ var card=add(by("assembly"),"div",null,"card"), left=a[2]=="L", direct=a[10]=="direct",
+ unit=a[13], scale=unit=="in"?25.4:1, w=+a[4],h=+a[5],ys=a[6].split(","),
+ inset=+a[7],sb=+a[8],cup=+a[14],cx=+a[15],pitch=+a[16],ecc=+a[17],plate=+a[18];
+ function dim(v){return String(+(v/scale).toFixed(unit=="in"?5:3));}
+ add(card,"h2","Row "+a[1]+a[2]+"  /  "+(left?"Left":"Right")+" hinge from front   |   "+a[3]+" door"+(a[3]=="1"?"":"s")+"   |   "+dim(w)+" x "+dim(h)+" "+unit);
+ add(card,"p",a[11]+" hinge   /   "+a[12]+" plate   /   "+a[9]+"   /   "+dim(+a[19])+" "+unit+" thick","spec");
+ var ns="http://www.w3.org/2000/svg";
+ function shape(tag,attrs,value){
+  var obj=document.createElementNS(ns,tag);
+  for(var key in attrs)if(attrs.hasOwnProperty(key))obj.setAttribute(key,attrs[key]);
+  if(value!=null)obj.textContent=value;
+  return obj;
+ }
+ var svg=shape("svg",{viewBox:"-6 0 752 316",width:"100%",height:"290","font-family":"Arial","font-size":"13"});
+ card.appendChild(svg);
+ function label(x,y,t){svg.appendChild(shape("text",{x:x,y:y,fill:"#183d38","text-anchor":"middle"},t));}
+ function box(x,y,width,height){svg.appendChild(shape("rect",{x:x,y:y,width:width,height:height,stroke:"#194f48",fill:"#f5f8f6","stroke-width":1.5}));}
+ function hole(x,y,r,fill){svg.appendChild(shape("circle",{cx:x,cy:y,r:r,fill:fill,stroke:"#174f45"}));}
+ function guide(x,y,x2,y2){svg.appendChild(shape("line",{x1:x,y1:y,x2:x2,y2:y2,stroke:"#688c85","stroke-dasharray":"4 3"}));}
+ var blocked=a[10]=="block" && a[9].indexOf("blocking")>=0;
+ var k=Math.min(230/w,210/h),dx=145-w*k/2,dy=157-h*k/2,edge=left?dx+w*k:dx,sign=left?-1:1;
+ label(145,19,"DOOR BACK");
+ box(dx,dy,w*k,h*k);
+ label(145,287,"A   /   Down from door top");
+ var top=52,ky=210/(h+2*inset),lineX=399;
+ function segment(x,y,x2,y2){
+  svg.appendChild(shape("line",{x1:x,y1:y,x2:x2,y2:y2,stroke:"#174f45","stroke-width":1.3}));
+ }
+ function tag(x,y,t){
+  svg.appendChild(shape("rect",{x:x-16,y:y-9,width:32,height:18,rx:4,fill:"#174f45"}));
+  svg.appendChild(shape("text",{x:x,y:y+4,fill:"white","font-size":12,"font-weight":"bold","text-anchor":"middle"},t));
+ }
+ function block(x,y,width,height){
+  svg.appendChild(shape("rect",{x:x,y:y,width:width,height:height,fill:"#f7dfb4",stroke:"#92611e"}));
+ }
+ if(!direct){
+  label(406,19,blocked?"INSIDE VIEW   /   BLOCKING":"INSIDE VIEW   /   BOX SIDE OR PARTITION");
+  box(328,top,154,210);
+  label(405,43,"Top of opening");
+  guide(lineX,top,lineX,262);
+  segment(328,top,328,262);
+  label(405,287,"B   /   Down from opening top");
+  label(405,305,"Front at left, back at right");
+ }else{
+  label(510,140,"Direct face-frame adapter");
+  label(510,165,"Locate with Blum PLATEMATE.");
+ }
+ for(var i=0;i<ys.length;i++){
+  var y=+ys[i],b=dy+y*k,px=edge+sign*cx*k,py=top+(y+inset)*ky;
+  hole(px,b,Math.max(3,cup*k/2),"#bbded5");
+  var bh=Math.min(44,plate*ky+10);
+  if(!direct && blocked)block(lineX-29,py-bh/2,58,bh);
+  for(var side=-1;side<=1;side+=2){
+   hole(px-sign*ecc*k,b+side*pitch*k/2,Math.max(1.2,+a[20]*k/2),"#174f45");
+   if(!direct)hole(lineX,py+side*plate*ky/2,2.3,"#174f45");
+  }
+  var ty=62+i*190/(ys.length-1),ax=left?275:15;
+  guide(px+sign*-Math.max(3,cup*k/2),b,ax,ty);
+  tag(ax,ty,"A"+(i+1));
+  if(!direct){
+   guide(lineX,py,490,ty);
+   tag(490,ty,"B"+(i+1));
+  }
+ }
+ if(!direct){
+  label(626,19,"PLATE DETAIL");
+  label(626,43,"Hinge 1 enlarged");
+  box(541,top,178,210);
+  if(blocked)block(571,72,104,146);
+  segment(541,top,541,262);
+  guide(617,60,617,247);
+  for(var m=0;m<3;m++){
+   var spot=95+50*m;
+   if(m==1){segment(597,spot,637,spot);segment(617,spot-6,617,spot+6);}
+   else hole(617,spot,6,"#174f45");
+   guide(626,spot,690,spot);
+   tag(690,spot,["C1","B1","D1"][m]);
+  }
+  segment(541,237,617,237);
+  segment(617,232,617,242);
+  tag(579,237,"E");
+  label(627,287,"E   /   From finished front");
+ }
+ add(card,"p","Read across each row by hinge number. A1 is the first cup. "+(direct?"":"B1 is its plate center. C1 and D1 are the screw holes above and below it. ")+"All table dimensions in "+unit+".","spec");
+ if(!direct)add(card,"p",blocked?"View from inside the opening. The pale panel is the box side or partition. The tan rectangles show "+a[9]+" behind each plate. Drill into the block faces.":"View from inside the opening. Drill directly into the inside face of the cabinet side or partition. No blocking is used.");
+ add(card,"p","Keep the door top up when turning it over. "+(direct?"":"The left edge of the inside view marks the finished front plane. ")+"Schematic only. Do not drill from this print.","caption");
+ var table=add(card,"table"),head=table.createTHead().insertRow(-1),body=add(table,"tbody");
+ var titles=direct?["Hinge","A   Cup center"]:["Hinge","A   Cup center","B   Plate center","C   Upper hole","D   Lower hole","E   Setback"];
+ for(var n=0;n<titles.length;n++)add(head,"th",titles[n]);
+ for(var j=0;j<ys.length;j++){
+  var c=+ys[j]+inset,vals=[j+1,dim(+ys[j])];
+  if(!direct)vals.push(dim(c),dim(c-plate/2),dim(c+plate/2),dim(sb));
+  var tr=body.insertRow(-1);
+  for(var v=0;v<vals.length;v++){
+   var cell=tr.insertCell(-1);
+   if(v>0)add(cell,"b",v==5?"E":("ABCD".charAt(v-1)+(j+1)),"ref");
+   cell.appendChild(document.createTextNode(String(vals[v])));
+  }
+ }
+ add(card,"p","Cup diameter "+cup+" mm. Center "+dim(cx)+" "+unit+" from hinge edge. Fixings "+(+a[20]).toFixed(2)+" mm diameter, "+pitch+" mm apart, "+ecc+" mm toward that edge from the cup center.");
+ if(!direct)add(card,"p","Measure B, C and D down from the opening top. For E, measure "+dim(sb)+" "+unit+" back from the finished front. Assumed top reveal "+dim(inset)+" "+unit+". Confirm on the cabinet.");
+}
+
+function render(){
+ var raw=by("report").value;
+ if(!raw){window.setTimeout(render,50);return;}
+ var rows=raw.split("~");
+ for(var i=0;i<rows.length;i++){
+  var a=rows[i].split("|");
+  if(a[0]=="Batch")by("totals").textContent=a.slice(1).join("   /   ");
+  else if(a[0]=="Fit")line("fit",[a[1],a[2]+" / "+a[3]+(a[4]?" - "+a[4]:""),a[5],a[6],a[7]]);
+  else if(a[0]=="Door")drawing(a);
+  else if(a[0]=="Check"){var p=document.createElement("p");p.textContent=a[1];by("warn").appendChild(p);}
+  else if(a[0]=="Tip")by("tip").textContent=a[1];
+  else line("parts",[a[2],a[0],a[1],a[3]]);
+ }
+}
+</script></head>
+<body onload="render()">
+<input type="text" id="report" style="display:none">
+<header><span id="totals"></span>Blum hardware summary</header>
+<main>
+<h2>Shopping list</h2>
+<table><thead><tr><th>Qty</th><th>Item</th><th>Part / thickness</th><th>Details</th></tr></thead><tbody id="parts"></tbody></table>
+<p>Blocking counts hinge locations. Screws and consumables are excluded.</p>
+<div id="warn"></div>
+<h2>Hinge-side reveals</h2>
+<table><thead><tr><th>Row &amp; side</th><th>Hinge / plate</th><th>Target</th><th>Reference</th><th>From reference</th></tr></thead><tbody id="fit"></tbody></table>
+<p>1L means row 1, hinged on the left as viewed from the front. Reference is the estimated starting gap.</p>
+<h2>Adjust the installed doors</h2>
+<p><b>1. Measure first.</b> Close the door and measure the hinge-side gap at the top and bottom. Use the actual gap to decide how far to move the door. The table shows millimeters of movement, not screw turns.</p>
+<p><b>2. Use the side adjustment.</b> To widen a tight gap, move the door away from its hinge-side stile. To narrow a wide gap, move it toward the stile. Make small changes and recheck after each one.</p>
+<p><b>3. Check the pair.</b> Aim for even gaps along both stiles and enough clearance where the doors meet. Use height for top alignment and depth to bring the fronts flush.</p>
+<div id="assembly"></div></main>
+<footer><button type="button" onclick="window.print()" title="Print the complete summary and assembly diagrams">Print</button><button class="LuaButton" id="SaveSummary" type="button" title="Save a standalone HTML report with diagrams for printing or PDF export">Save HTML</button><input class="FormButton" type="button" id="ButtonOK" value="Done"><span id="tip"></span></footer>
+</body></html>

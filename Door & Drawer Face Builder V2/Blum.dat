@@ -1,0 +1,19 @@
+-- Blum US Concealed Hinges v18, pp. 10, 49, 51-53, 88. Dimensions in mm.
+-- Each extended entry is {nominal recess, part, plate height, reference reveal}.
+return {
+  full={screw="71B3750",press="71B3780",inserta="71B3790"},
+  half={screw="71B3650",press="71B3680",inserta="71B3690"},
+  flush="173H7100", adapter="175H5030.21",
+  extended={
+    {3.175,"173H9130",3,1.8},{6.35,"173H9100.04",6,2},
+    {9.525,"173H9130.06",9,1.8},{12.7,"173H9100.08",13,2},
+    {15.875,"173H9130.10",16,1.8},{19.05,"173H9100.12",19,2},
+    {22.225,"173H9130.14",22,1.8},{25.4,"173H9100.16",25,2},
+    {28.575,"173H9130.18",29,1.8}
+  },
+  cup=35, depth=13, bore=5, spacing=45, eccentricity=9.5,
+  dowel=8, plateSpacing=32, setback=38.5,
+  -- Minimum reveal for 5 mm boring, rounded up to next tabulated thickness.
+  minimum={{16,0.5},{18,0.8},{19,0.9},{20,1.2},{21,1.4},
+           {22,1.7},{23,1.9},{24,2.4},{25,2.9},{26,3.4}}
+}
