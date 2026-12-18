@@ -1,5 +1,33 @@
 # Aspire Gadgets
 
+## Door & Drawer Face Builder V2
+
+[Download DoorDrawerFaceBuilderV2.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/DoorDrawerFaceBuilderV2.vgadget) · [Read the V2 guide](Door%20%26%20Drawer%20Face%20Builder%20V2/Guide.md)
+
+Build inset cabinet doors and drawer fronts together in Aspire 9.5. V2 installs alongside the original Drawer Face Builder, so you can keep using both.
+
+### Features
+
+- **Doors and drawers** — Mix slab and simulated MDF shaker fronts in one batch. Set pull locations, mirror matched pairs, and customize rails, stiles, recesses and chamfers.
+- **Blum inset hinges** — Choose screw-on, press-in or INSERTA fixings for CLIP top BLUMOTION 110° hinges. Set the reveal and frame overhang for blocking or extended plates, or choose direct face-frame or frameless mounting.
+- **Hinge layout** — Space hinges evenly or enter individual cup centers from the door top. Aspire uses the job’s flip direction to place cup and fixing vectors on the back.
+- **Mounting jigs** — Generate compact reversible or full-height drilling templates on a separate sheet. Direct face-frame adapters require Blum PLATEMATE.
+- **Assembly reports** — Print or save an offline HTML report with hardware totals, blocking thicknesses, reveal adjustments and dimensioned diagrams for each door and mounting surface.
+
+### Install
+
+1. Download the V2 package above.
+2. In Aspire 9.5, select **Gadgets → Install New Gadget** and choose `DoorDrawerFaceBuilderV2.vgadget`.
+3. Open **Gadgets → Door & Drawer Face Builder V2**. Restart Aspire if the entry doesn’t appear.
+
+For manual installation, copy the entire [V2 folder](Door%20%26%20Drawer%20Face%20Builder%20V2/) into `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V9.5\` and restart Aspire. Use only one installation method.
+
+### First run
+
+Enter finished dimensions in the current job units, with reveals already deducted. For a matched pair, enter the size of one leaf and the pull position on the left leaf. Select **Set hinges** to configure the pair.
+
+Choose **Front only** to skip hinge drilling. For **Faces + back hinge vectors**, start on the front of an empty double-sided job. Create your own toolpaths for hinge holes, pulls, cutouts and jigs. Preview both sides and test on scrap before cutting.
+
 ## Drawer Face Builder
 
 Lay out slab and simulated MDF shaker drawer fronts in an Aspire 9.5 job. Enter finished sizes and quantities, choose pull-hole spacing and placement, and select the three shaker cutters from the tool database. Illustrated help is available in the dialog.
