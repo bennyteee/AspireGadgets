@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="utf-8"><title>Modified Box Creator V2</title>
+<style>
+body{font:14px/1.4 Arial,sans-serif;color:#243831;background:#f6f5ef;margin:16px}
+h1{font-size:23px; margin:0 0 4px}p{margin:7px 0}button,input,select{font:13px Arial;padding:5px;border:1px solid #a7b8b0;background:white;color:#243831}
+button,.FormButton,.ToolPicker{cursor:pointer}button:hover,button:focus{background:#d8ece4}
+.active,#ButtonOK{background:#165849;color:white;border-color:#165849}
+#tabs{margin:12px 0}#tabs button,.FormButton{padding:7px 17px}
+#stockInfo{float:right;background:#e0ece6;padding:7px 14px}
+#list{max-height:172px;overflow:auto}table{border-collapse:collapse;width:100%;background:white}
+th,td{padding:5px 3px;text-align:left;border-bottom:1px solid #cad1cb}th{font-size:12px;background:#e4efe9}td input{width:56px}
+tbody{counter-reset:rownum}tbody tr{counter-increment:rownum}tbody td:first-child:before{content:counter(rownum);display:inline-block;width:20px;color:#165849;font-weight:bold}td button{padding:5px 7px}label{display:inline-block;font-size:13px;margin:4px 13px 4px 0}
+label input[type=text]{width:65px}fieldset,#parts{margin:9px 0;border:1px solid #b2c2ba;padding:7px 12px}legend{font-weight:bold;color:#155848}
+#parts,#testing,#panels,#help{display:none}#parts,#samples{background:#e4efe9;border-left:4px solid #22624e;padding:8px}
+#samples button{margin:3px;padding:6px 9px}#samples strong{display:block;font-size:12px}
+#help{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,43,38,.6);z-index:5;overflow:auto}
+#card{width:670px;background:white;margin:25px auto;padding:20px;border:1px solid #648479}
+#card svg{display:block;background:#f4f8f6;margin:9px 0}#toolName{font-size:12px}
+#status{float:right;padding:6px 4px}small{display:block;color:#395649}input:disabled{background:#eaeae7}#testInfo{font-weight:bold}
+</style>
+<script>
+function el(id){return document.getElementById(id);}
+var opts=[null,null,null,null,[["square","Square"],["dove","Dovetail"]],null,null,[["groove","Grooved"],["joined","Joined"]],[["open","Open"],["flat","Flat lid"],["tabs","Tabbed lid"]]];
+var tips=["Finished outside width across the front.","Finished outside depth from front to back.","Overall box height. An open drawer uses this full wall height.","Copies of this size and configuration.","Use straight fingers or the original 60 degree dovetail geometry. Dovetails require the automatic socket toolpath.","Width of a square finger or dovetail neck. Increase it if the selected cutter cannot pass between joints.","Total fit clearance. A positive value narrows the tab by half and widens the socket by half. Negative values tighten the fit.","Joined uses wall stock. Grooved uses a thinner separate panel and three grooves.","Open keeps a straight top edge. A flat lid has a pocketed underside. A tabbed lid interlocks with the walls."];
+var mode="batch",active=null;
+function rows(){return el("boxes").rows;}
+function field(r,n){return r.cells[n].firstChild;}
+function values(r){var a=[];for(var i=0;i<9;i++)a.push(field(r,i).value.replace(/[,;]/g,"?"));a.push(r.mask);return a;}
+function button(r,text,tip,fn){var b=document.createElement("button");b.type="button";b.innerHTML=text;b.title=tip;b.onclick=fn;r.insertCell(-1).appendChild(b);}
+function add(a){
+ var r=el("boxes").insertRow(-1);r.mask=a[9]||"111111";
+ for(var i=0;i<9;i++){
+  var w=document.createElement(opts[i]?"select":"input");
+  if(opts[i]){for(var j=0;j<opts[i].length;j++)w.options.add(new Option(opts[i][j][1],opts[i][j][0]));}
+  else {w.type="text";w.onkeyup=w.oninput=sync;}
+  w.title=tips[i];w.value=a[i];w.onchange=sync;
+  r.insertCell(-1).appendChild(w);
+ }
+ button(r,"Parts","Choose which pieces to include.",function(){showParts(r);});
+ button(r,"Copy","Duplicate all settings in this row.",function(){closeParts();add(values(r));sync();});
+ button(r,"Remove","Remove this row from the batch.",function(){
+  if(rows().length<2){alert("Keep at least one row.");return;}
+  closeParts();el("boxes").removeChild(r);sync();
+ });
+}
+function closeParts(){active=null;el("parts").style.display="none";}
+function showParts(r){
+ active=r;el("partTitle").innerHTML="Row "+(r.sectionRowIndex+1);
+ for(var i=0;i<6;i++)el("p"+i).checked=r.mask.charAt(i)=="1";
+ el("parts").style.display="block";sync();
+}
+function switchMode(m){
+ closeParts();mode=m;
+ var ids=["batch","test","panels"];
+ for(var i=0;i<3;i++)el("tab"+i).className=mode==ids[i]?"active":"";
+ el("testing").style.display=m=="test"?"block":"none";
+ el("panels").style.display=m=="panels"?"block":"none";
+ el("bottom").style.display=m=="test"?"none":"block";
+ el("cutterArea").style.display=m=="panels"?"none":"block";
+ el("include").style.display=m=="batch"?"inline-block":"none";
+ if(m=="panels" && el("c12").value==="")el("c12").value=el("stock").textContent;
+ el("batchPaths").style.display=m=="test"?"none":"inline-block";
+ el("ButtonOK").value=m=="test"?"Create test pairs":m=="panels"?"Create panels":"Create batch";
+ sync();
+}
+function sync(){
+ if(active){
+  var mask="";for(var i=0;i<6;i++)mask+=el("p"+i).checked?"1":"0";
+  active.mask=mask;el("p5").disabled=field(active,8).value=="open";
+ }
+ var data=[],cfg=[mode],qty=0;
+ for(var j=0;j<rows().length;j++){
+  var r=rows()[j];data.push(values(r).join(","));qty+=Number(field(r,3).value)||0;
+  field(r,9).innerHTML=r.mask=="111111"?"Parts":"Parts *";
+ }
+ for(var k=1;k<=16;k++)cfg.push(el("c"+k).value.replace(/[,;]/g,"?"));
+ el("settings").value=cfg.join(",");el("batch").value=data.join(";");
+ el("status").innerHTML=rows().length+" rows &nbsp; / &nbsp; "+qty+" boxes";
+ if(mode=="test")preview();
+}
+function testValue(index){return Math.round((Number(el("c8").value)+index*Number(el("c9").value))*100000000)/100000000;}
+function offsetText(value){
+ var digits=el("units").innerHTML=="mm"?2:3;
+ while(digits<8 && Math.abs(Number(value.toFixed(digits))-value)>1e-10)digits++;
+ return (value>=0?"+":"")+value.toFixed(digits);
+}
+function preview(){
+ el("ButtonOK").value=el("c15").value=="auto"?"Create test toolpaths":"Create test vectors";
+ var n=Number(el("c7").value),i=Number(el("c6").value)-1,r=rows()[i];
+ var out=el("samples");out.innerHTML="";
+ if(!r||i<0||n<2||n>9||n%1||!isFinite(n)||!(Number(el("c9").value)>0)||!isFinite(testValue(0))){el("testInfo").innerHTML="Check the source row, count, start and step.";return;}
+ var g=Number(el("c1").value),t=Number(el("stock").textContent),grip=Number(el("c10").value);
+ var length=2*(grip+t)+3*g;
+ var height=Number(field(r,2).value)-(field(r,8).value=="flat"?t/2:0)+2*g;
+ var hint=" &nbsp; / &nbsp; One pair with margins: "+length.toFixed(3)+" x "+height.toFixed(3)+" "+el("units").textContent;
+ el("testInfo").innerHTML="Row "+(i+1)+" &nbsp; / &nbsp; "+(field(r,4).value=="dove"?"Dovetail":"Square")+" &nbsp; / &nbsp; "+n+" matched pairs"+hint;
+ for(var k=0;k<n;k++){
+  var b=document.createElement("button");b.type="button";b.index=k;
+  b.innerHTML="<strong>Pair "+(k+1)+"</strong>"+offsetText(testValue(k));
+  var half=testValue(k)/2,nominal=Number(field(r,5).value);
+  b.title="Tab "+Number((nominal-half).toFixed(9))+" / Socket "+Number((nominal+half).toFixed(9))+". Click to apply the total clearance to this row.";
+  b.onclick=function(){field(r,6).value=String(testValue(this.index));switchMode("batch");field(r,6).focus();};out.appendChild(b);
+ }
+}
+function init(){
+ if(!el("settings").value||!el("batch").value){setTimeout(init,60);return;}
+ var d=el("batch").value.split(";"),s=el("settings").value.split(",");
+ for(var k=1;k<=16;k++){var e=el("c"+k);e.value=s[k]||(k==14?(el("units").innerHTML=="mm"?"0.5":"0.020"):k==15?"auto":k==16?"Auto":"");e.onchange=e.onkeyup=e.oninput=sync;}
+ for(var i=0;i<d.length;i++)add(d[i].split(","));
+ switchMode(s[0]);
+}
+</script></head>
+<body onload="init()">
+<input type="text" id="batch" style="display:none"><input type="text" id="settings" style="display:none">
+<div id="stockInfo">Stock &nbsp; <b id="stock"></b> <span id="units"></span></div>
+<h1>Modified Box Creator V2</h1>
+<p>Enter outside dimensions in decimal job units. Use an empty sheet for each run.</p>
+<div id="tabs"><button id="tab0" onclick="switchMode('batch')">Drawer batch</button><button id="tab1" onclick="switchMode('test')">Configure / Test</button><button id="tab2" onclick="switchMode('panels')">Bottom panels</button>
+<button style="float:right" onclick="el('help').style.display='block'">? Help</button></div>
+<div id="list"><table><thead><tr><th># &nbsp; Width</th><th>Depth</th><th>Height</th><th>Qty</th><th>Joint</th><th>Joint width</th><th>Total gap</th><th>Bottom</th><th>Top</th><th colspan="3">Row options</th></tr></thead><tbody id="boxes"></tbody></table></div>
+<div id="parts"><strong id="partTitle"></strong>
+<label><input type="checkbox" id="p0" onchange="sync()">Front</label><label><input type="checkbox" id="p1" onchange="sync()">Back</label>
+<label><input type="checkbox" id="p2" onchange="sync()">Left</label><label><input type="checkbox" id="p3" onchange="sync()">Right</label>
+<label><input type="checkbox" id="p4" onchange="sync()">Bottom</label><label><input type="checkbox" id="p5" onchange="sync()">Lid</label>
+<button onclick="closeParts()">Done</button></div>
+<p><span id="status"></span><button onclick="closeParts();add(values(rows()[rows().length-1]));sync()">Add row like last</button></p>
+<fieldset id="testing"><legend>Machinable fit tests</legend>
+<label>Source row <input type="text" id="c6" title="Count rows from the top, starting at 1. Uses that row's joint, width, height and bottom style."></label>
+<label>Pairs <input type="text" id="c7" title="Create 2 through 9 matching tab and socket samples."></label>
+<label>Start <input type="text" id="c8" title="Total clearance for the first pair. Zero is nominal."></label>
+<label>Step <input type="text" id="c9" title="Total clearance added for each successive pair."></label>
+<label>Grip width <input type="text" id="c10" title="Solid stock beyond each mating edge for holding the test pieces."></label>
+<div><label>Engrave depth <input type="text" id="c14" title="Depth from the stock surface in job units. Maximum is one quarter of stock thickness. Test on scrap first."></label>
+<label>Test output <select id="c15" title="Engrave both halves with the selected end mill before socket machining and cutout."><option value="auto">Engrave + cut out</option><option value="vectors">Vectors only</option></select></label>
+<small>Both halves get the signed offset in job units. Use the same end mill for lettering and joints.</small></div>
+<p id="testInfo"></p><div id="samples"></div>
+<small>Each value is the total gap. Half comes off the tab and half is added to the socket. First create and cut the series. Then reopen this tab and click the best fitting pair above to apply its clearance to the source row.</small>
+</fieldset>
+<fieldset id="bottom"><legend>Grooved bottoms &nbsp; / &nbsp; shared settings</legend>
+<label>Panel thickness <input type="text" id="c2" title="Measured thickness of the separate bottom panel."></label>
+<label>Above bottom <input type="text" id="c3" title="From wall bottom to lower edge of groove."></label>
+<label>Groove depth <input type="text" id="c4" title="How far the panel enters each wall. Must be less than wall thickness."></label>
+<label>Fit allowance <input type="text" id="c5" title="Added to the groove width and subtracted once from panel width and depth."></label>
+<label id="include">Panel output <select id="c11" title="Keep thin panel outlines off the wall sheet or show them on a separate vector layer."><option value="walls">Separate sheet</option><option value="all">Include outlines</option></select></label>
+<small>Groove vectors are drawn on the front and both sides. The back stays full height. Create groove toolpaths separately.</small>
+</fieldset>
+<fieldset id="panels"><legend>Thin panel sheet</legend><label>Original wall thickness <input type="text" id="c12" title="Enter the stock thickness used when cutting the walls."> </label>Use panel stock in this job. Only grooved rows with Bottom enabled are included.</fieldset>
+<fieldset><legend>Machining</legend>
+<label>Part gap <input type="text" id="c1" title="Spacing and sheet margin. Allow at least twice the cutter diameter for wall or test layouts."></label>
+<span id="cutterArea"><label>Dogbone offset <input type="text" id="c16" title="Distance past the sharp corner along the diagonal, in job units. Auto uses 4% of cutter radius. Enter 0 to reach the corner or a positive value up to 25% of cutter diameter. This does not change the total joint gap."></label>
+<button type="button" id="resetOffset" title="Restore the original cutter-based dogbone relief" onclick="el('c16').value='Auto';sync()">Auto</button>
+<br><input type="button" class="ToolPicker" id="cutter" value="Select end mill"> <span id="toolName"></span>
+<label id="batchPaths"><select id="c13" title="Choose vectors only for inspection, or generate the original style of profile and dovetail toolpaths."><option value="vectors">Vectors only</option><option value="auto">Create toolpaths</option></select></label></span>
+<small>Profile OUTSIDE relieved parts once. Engrave ON text. Dovetail sockets require toolpaths. Use the same cutter and stock for tests and production.</small>
+</fieldset>
+<input class="FormButton" id="ButtonOK" type="button" value="Create batch">
+<input class="FormButton" id="ButtonCancel" type="button" value="Cancel">
+<div id="help"><div id="card"><button style="float:right" onclick="el('help').style.display='none'">Close</button>
+<h1>Drawer sizes and joint fit</h1>
+<svg width="660" height="130" viewBox="0 0 660 130" xmlns="http://www.w3.org/2000/svg">
+<g stroke="#165849" stroke-width="2" fill="#dceee6"><path d="M20 15 H95 V40 H130 V75 H95 V100 H20 Z"/><path d="M260 15 H185 V35 H220 V80 H185 V100 H260 Z"/></g>
+<g font-family="Arial" font-size="13" fill="#194f48"><text x="25" y="122">Finger</text><text x="192" y="122">Socket</text><text x="300" y="34">Clearance = socket width minus finger width</text><text x="300" y="62">Split the change equally between tab and socket.</text><text x="300" y="90">The drawing exaggerates the gap for clarity.</text></g></svg>
+<p><b>Drawer batch.</b> Start with one row per size. Copy a row to retain its options. Width runs across the front. Depth runs along the sides. For open drawers, height is the finished wall height. Parts lets you leave out individual pieces.</p>
+<p><b>Configure / Test.</b> Use the same material, end mill and job units as the finished drawer. A five-pair inch test starting at 0 with a 0.002 step gives 0, 0.002, 0.004, 0.006 and 0.008 total clearance. Each half gets the same signed clearance. Choose Engrave + cut out and select your end mill, for example a 0.125 inch compression bit. Preview the engraving first.</p>
+<p><b>Assembly.</b> Clean the edges and dry-fit each matching pair at 90 degrees. Apply the best fit to its source row. Recheck after changes to stock, tool or machining setup.</p>
+<p><b>Bottom panels.</b> Cut thin bottoms on a separate sheet. Panel width is inside width plus two groove depths minus fit. Depth is inside depth plus one groove depth minus fit.</p>
+<p><b>Dogbone offset.</b> In Machining, enter the distance the relief extends past the inside corner along its bisector. Larger values remove more material. Zero keeps a circular relief that just reaches the corner. Auto uses 4% of cutter radius (0.0025 in with a 0.125 in bit). V2 limits the offset to one quarter of the cutter diameter. Use the same setting for test pairs and the batch. The engraved number remains the total joint gap.</p>
+<p><b>Cutout.</b> Each OUTSIDE layer contains finished outlines with corner relief. Profile OUTSIDE once, with zero additional allowance. Engrave ON the lettering only. Preview holding tabs and cut grooves, ID marks and sockets before releasing parts.</p>
+</div></div></body></html>

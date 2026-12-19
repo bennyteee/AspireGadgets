@@ -44,6 +44,34 @@ Open an empty material sheet and run **Drawer Face Builder**. Enter dimensions i
 
 Preview the three shaker operations in order: panel clearing, corner cleanup, and inside chamfer. Use the outside profile and pull-hole vectors to set up your cutout and drilling toolpaths separately.
 
+## Modified Box Creator V2
+
+[Download ModifiedBoxCreatorV2.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/ModifiedBoxCreatorV2.vgadget) · [Read the V2 guide](Modified%20Box%20Creator%20V2/Guide.md)
+
+Lay out a batch of drawer boxes on one Aspire 9.5 sheet and machine test joints before cutting the full batch. V2 installs alongside the original Modified Box Creator.
+
+### Features
+
+- **Drawer batch** — Enter outside dimensions and quantities by row. Copy a configuration, select individual parts and check that the batch fits the sheet.
+- **Box construction** — Choose square fingers or dovetails, an open top or a flat or tabbed lid, and a joined or grooved bottom. Lay out thin bottom panels on a separate sheet.
+- **Configure / Test** — Generate 2–9 matching pairs from a drawer row. Set the starting clearance and increment, then engrave the signed value on both halves with the same end mill used for cutout. Click the best-fitting pair to apply its clearance to the row.
+- **Joint fit** — V2 splits the total clearance equally between the tab and socket. For a 0.625 in joint with +0.008 in clearance, the tab is 0.621 in and the socket is 0.629 in. Adjust dogbone relief independently or leave it on **Auto**.
+- **Machining** — Choose vectors only or generate toolpaths. Hover over controls for help. V2 remembers inch and metric settings separately.
+
+### Install
+
+1. Download the V2 package above.
+2. In Aspire 9.5, choose **Gadgets → Install New Gadget** and select `ModifiedBoxCreatorV2.vgadget`.
+3. Open **Gadgets → Modified Box Creator V2**. Restart Aspire if the entry doesn’t appear.
+
+For manual installation, copy the entire [Modified Box Creator V2 folder](Modified%20Box%20Creator%20V2/) into `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V9.5\` and restart Aspire. Use only one installation method.
+
+### First run
+
+Start on an empty sheet with the actual wall thickness. Enter a drawer row, select your end mill and open **Configure / Test**. Preview **Engrave + cut out** in Aspire before machining scrap. Dry-fit the matching pairs at 90 degrees, then reopen the same series and click the best fit.
+
+When making your own paths, profile **outside** the relieved part outlines once and engrave **on** the lettering. Use automatic toolpaths for dovetail sockets. Create groove and separate bottom-panel toolpaths yourself.
+
 ## Modified Box Creator
 
 Build a box or drawer with square-tab or dovetail wall joints, then choose how the bottom fits.
