@@ -1214,6 +1214,7 @@ function main(script_path)
     "batch,15,6,12,5,0.2,1,5,0,0.05,50,walls,12,vectors" or
     "batch,0.625,0.25,0.5,0.2,0.008,1,5,0,0.002,2,walls,0.5,vectors")
   local toolname=registry:GetString("Cutter","")
+  local has_id,tool_id=pcall(function() return ToolDBId("ModifiedBoxCreatorV2","Cutter") end)
   while true do
     local dialog=HTML_Dialog(false,"file:"..script_path.."\\Batch.htm",1000,750,"Modified Box Creator V2")
     dialog:AddTextField("batch",data)
@@ -1221,7 +1222,9 @@ function main(script_path)
     dialog:AddLabelField("units",units)
     dialog:AddLabelField("stock",string.format("%.5g",stock.Thickness))
     dialog:AddLabelField("toolName","Select a cutter")
-    dialog:AddToolPicker("cutter","toolName",toolname)
+    -- Aspire 12 requires a database ID. Older versions accept a tool name.
+    local uses_id=has_id and pcall(function() dialog:AddToolPicker("cutter","toolName",tool_id) end)
+    if not uses_id then dialog:AddToolPicker("cutter","toolName",toolname) end
     dialog:AddToolPickerValidToolType("cutter",Tool.END_MILL)
     if not dialog:ShowDialog() then return false end
     data=dialog:GetTextField("batch")
@@ -1238,6 +1241,9 @@ function main(script_path)
       local remembered=split(settings,",")
       if mode~="panels" then remembered[13]=string.format("%.9g",stock.Thickness) end
       registry:SetString(units.."Config",table.concat(remembered,","))
+      if uses_id and tool then
+        pcall(function() tool_id:SaveDefaults("ModifiedBoxCreatorV2","Cutter") end)
+      end
       registry:SetString("Cutter",toolname)
       local note=mode=="test" and "Both halves show the total fit clearance in "..units..". Engrave before cutout. Dry-fit at 90 degrees and apply the best pair in Configure / Test." or
         mode=="panels" and "Bottom panel outlines only. Verify the panel stock and create outside profiles." or
