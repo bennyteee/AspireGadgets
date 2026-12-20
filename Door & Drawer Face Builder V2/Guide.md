@@ -39,3 +39,14 @@ Use Print in the hardware summary to open the print dialog. Save HTML writes one
 L and R identify hinge sides from the front. The back diagram keeps the top up and reverses left and right. Cup centers are measured down from the finished door top. Plate and screw heights are measured down from the opening top, including the assumed top reveal. Confirm the actual gap before drilling. Plate setback is measured from the finished cabinet front. Direct frame adapters require PLATEMATE. Diagrams are visual references, not full-size drilling templates.
 
 Match the hinge number to the letters in its table row. Measure A down from the finished door top. Measure B (plate center), C (upper hole) and D (lower hole) down from the opening top. E is the horizontal setback measured from the finished front. The inside view shows the mounting surface. Tan rectangles represent blocking locations, not block cut sizes. The enlarged detail uses hinge 1 as the example for all hinges.
+
+## Beadboard with applied moulding
+
+Use a flat blank and flat-backed trim. The trim sits proud of the face. Check its projection against pull bases and adjacent doors. A lipped or rabbeted profile needs a different layout.
+
+1. Select Beadboard per row. Set Rails (top and bottom) and Stiles (left and right) to the bare border outside the trim. Shaker rows share these dimensions for their pocket boundaries.
+2. Measure actual trim width across the face. Select a pointed V-bit. Pitch is the repeat distance and Within pair is the distance between groove centers. For an ideal 90° cutter at 0.05 in depth each groove is 0.10 in wide. With 0.1875 in between centers this leaves a flat 0.0875 in bead. Test on painted scrap.
+3. Preview 04 Beadboard grooves. Each cut ends halfway under the moulding. Keep Trim guides ONLY out of all toolpaths. Check hardware against grooves and trim. Machine pull holes and the outside profile separately.
+4. Miter at 45°. For each face cut two lengths of width minus twice Stiles and two of height minus twice Rails, measured at the long points. Dry-fit to the outer guide before fastening.
+
+Example in inches — an 18 × 24 face with 2.25 borders and 0.625 trim has a 13.5 × 19.5 outer frame and a 12.25 × 18.25 opening. A 2 inch pitch gives six centered pairs. A short drawer may need smaller rails or a slab row.
