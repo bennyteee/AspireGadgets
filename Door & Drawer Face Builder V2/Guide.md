@@ -8,7 +8,7 @@ Install DoorDrawerFaceBuilderV2.vgadget through Gadgets → Install New Gadget, 
 2. Click **Set hinges** on a row. Left and right refer to the installed front view. Matched pair uses the width of one leaf, quantity in pairs and the pull coordinates of the left leaf. The right leaf mirrors the pull. Drawer / none keeps the normal single face. Add row like last duplicates all settings.
 3. Select the mount and fixing. For blocking enter the actual lateral face-frame overhang. The signed offset adds to it, including both leaves in pair mode. Use individual rows for different offsets or positions. Extended mode recommends the nearest catalog recess within 1/16 inch. Check the recommendation against the actual cabinet. Direct frame uses a half-cranked hinge and 175H5030.21 with Blum PLATEMATE.
 4. Set count and end distances to cup centers, or enter **all** centers from the top in ascending order separated by spaces, for example `3.5 17 33` in inches. Clear the custom field to resume equal spacing. The initial three hinges are a placeholder. Check finished weight, width, shelf locations and hinge load independently.
-5. Pick the original three tools for shaker rows. Preview those front toolpaths. Create cutout and pull paths yourself. On the opposite side inspect DFB V2 cups, pilots or dowels before assigning your own paths. Aspire handles the flip. Do not mirror again. Check the active side before running. Hardware counts and plate suggestions appear after generation. The last batch is remembered separately for inch and metric jobs.
+5. Pick the original three tools for Shaker and Beadboard rows. Preview those front toolpaths. Create cutout and pull paths yourself. On the opposite side inspect DFB V2 cups, pilots or dowels before assigning your own paths. Aspire handles the flip. Do not mirror again. Check the active side before running. Hardware counts and plate suggestions appear after generation. The last batch is remembered separately for inch and metric jobs.
 
 ## Laundry room example
 
@@ -40,13 +40,12 @@ L and R identify hinge sides from the front. The back diagram keeps the top up a
 
 Match the hinge number to the letters in its table row. Measure A down from the finished door top. Measure B (plate center), C (upper hole) and D (lower hole) down from the opening top. E is the horizontal setback measured from the finished front. The inside view shows the mounting surface. Tan rectangles represent blocking locations, not block cut sizes. The enlarged detail uses hinge 1 as the example for all hinges.
 
-## Beadboard with applied moulding
+## Beadboard with trim inside the MDF pocket
 
-Use a flat blank and flat-backed trim. The trim sits proud of the face. Check its projection against pull bases and adjacent doors. A lipped or rabbeted profile needs a different layout.
+1. Select Beadboard and all three tools. Rails, Stiles and Recess depth are shared with Shaker. Set Trim width to the actual footprint across the pocket floor. Trim projection above the frame equals trim thickness minus recess depth.
+2. Run panel clearing and corner cleanup first. Only Shaker gets the chamfer. Beadboard retains vertical walls for the moulding. Run 04 Beadboard grooves from the cleared floor using the same job zero. Never run it on an uncleared blank.
+3. Preview the total cut. A 0.197 in recess and 0.050 in groove reach 0.247 in below the face, leaving 0.503 in in 0.750 in MDF. A pointed 90° cutter makes a 0.100 in wide groove, leaving 0.0875 in between cuts on 0.1875 in centers. Pitch sets the pair repeat. Groove ends hide under trim with clearance for the cutter body. Check actual tool and holder clearance.
+4. The pocket boundary is the outside trim line. Trim guides ONLY marks the inside edge and needs no toolpath. Machine pulls and profiles separately. Finish all machining before installing trim.
+5. Cut two 45° mitered pieces each way, long point to long point, using pocket width and height. Dry-fit and ease the outside tips for the finishing cutter radius. Glue to the floor and pin through solid areas away from grooves and hardware. Check pin length against trim thickness at the pin location plus remaining MDF, leaving clearance to the back. Test on scrap.
 
-1. Select Beadboard per row. Set Rails (top and bottom) and Stiles (left and right) to the bare border outside the trim. Shaker rows share these dimensions for their pocket boundaries.
-2. Measure actual trim width across the face. Select a pointed V-bit. Pitch is the repeat distance and Within pair is the distance between groove centers. For an ideal 90° cutter at 0.05 in depth each groove is 0.10 in wide. With 0.1875 in between centers this leaves a flat 0.0875 in bead. Test on painted scrap.
-3. Preview 04 Beadboard grooves. Each cut ends halfway under the moulding. Keep Trim guides ONLY out of all toolpaths. Check hardware against grooves and trim. Machine pull holes and the outside profile separately.
-4. Miter at 45°. For each face cut two lengths of width minus twice Stiles and two of height minus twice Rails, measured at the long points. Dry-fit to the outer guide before fastening.
-
-Example in inches — an 18 × 24 face with 2.25 borders and 0.625 trim has a 13.5 × 19.5 outer frame and a 12.25 × 18.25 opening. A 2 inch pitch gives six centered pairs. A short drawer may need smaller rails or a slab row.
+Example in inches — an 18 × 24 face with 2.25 borders and 0.625 trim has a 13.5 × 19.5 pocket and a 12.25 × 18.25 opening. A 2 inch pitch gives six centered pairs. A short drawer may need smaller rails or a slab row.

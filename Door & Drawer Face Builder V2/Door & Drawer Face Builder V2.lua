@@ -74,38 +74,11 @@ end
 local function shakerSettings(job,faces,fields,tools)
   local s = {}
   for _,face in ipairs(faces) do
-    if face.bead then
+    if face.bead or face.shaker then
       local prefix="Row "..face.row..": "
-      for _,key in ipairs({"rail","stile","trimWidth","pitch","pairGap","vDepth"}) do
-        s[key]=positive(fields[key])
-        if not s[key] then return nil,"Enter a positive "..key.."." end
-      end
-      local angle=tools.vee and tonumber(tools.vee.VBit_Angle)
-      if not (angle and angle>0 and angle<180) then return nil,"Select a V-bit with a valid included angle." end
-      local radius=s.vDepth*math.tan(math.rad(angle/2))
-      if s.vDepth>=MaterialBlock().Thickness or 2*radius>diameter(tools.vee,job) then
-        return nil,"Reduce groove depth for the material or V-bit diameter."
-      end
-      if 2*radius>=math.min(s.pairGap,s.pitch-s.pairGap,s.trimWidth) then
-        return nil,"Grooves overlap or exceed trim coverage. Check pitch, pair spacing, depth and trim width."
-      end
-      local w=face.w-2*(s.stile+s.trimWidth)
-      local h=face.h-2*(s.rail+s.trimWidth)
-      if w<=s.pairGap+2*radius or h<=0 then return nil,prefix.."No room for beadboard inside trim." end
-      -- Center the pattern, keeping at least half a pitch to each pair center.
-      face.count=math.max(1,math.floor(w/s.pitch+1e-9))
-      if face.count>2000 then return nil,prefix.."Check pitch and job units." end
-      for _,hole in ipairs(face.holes) do
-        local dx=math.min(hole[1],face.w-hole[1])-s.stile
-        local dy=math.min(hole[2],face.h-hole[2])-s.rail
-        if math.min(dx,dy)>=-hole[3] and math.min(dx,dy)<=s.trimWidth+hole[3] then
-          return nil,prefix.."Pull hole crosses moulding. Move the pull or change the setback."
-        end
-      end
-    elseif face.shaker then
-      for _,key in ipairs({"rail","stile","depth","offset"}) do
+      for _,key in ipairs({"rail","stile","depth"}) do
         s[key] = positive(fields[key])
-        if not s[key] then return nil,"Enter a positive shaker "..key.."." end
+        if not s[key] then return nil,"Enter a positive panel "..key.."." end
       end
       for _,role in ipairs(roles) do
         if not tools[role] then return nil,"Select the "..role.." tool from the database." end
@@ -117,15 +90,49 @@ local function shakerSettings(job,faces,fields,tools)
       s.step=math.min(s.fineRadius,tools.finish.Stepover*diameter(tools.finish,job)/tools.finish.ToolDia)
       local angle=tonumber(tools.vee.VBit_Angle)
       if not (angle and angle>0 and angle<180 and s.step>0) then return nil,"Check the V-bit angle and finishing tool stepover." end
-      s.chamferDepth=s.offset/math.tan(math.rad(angle/2))
-      if s.chamferDepth>s.depth+1e-9 or 2*s.offset>diameter(tools.vee,job) then
-        return nil,"The chamfer exceeds the recess depth or V-bit diameter. Reduce the chamfer offset."
-      end
       if s.depth >= MaterialBlock().Thickness then return nil,"Recess depth must be less than the material thickness." end
-      if s.offset >= math.min(s.rail,s.stile) then return nil,"Chamfer reaches the outer edge. Reduce its offset." end
-      local span = math.min(face.w-2*s.stile, face.h-2*s.rail)
-      if span <= math.max(clear,2*s.offset) then
-        return nil,"Row "..face.row..": panel is too small for the selected clearance cutter or chamfer."
+      local span=math.min(face.w-2*s.stile,face.h-2*s.rail)
+      if span<=clear then return nil,prefix.."Panel too small for the clearance cutter." end
+      if face.bead then
+        for _,key in ipairs({"trimWidth","pitch","pairGap","vDepth"}) do
+          s[key]=positive(fields[key])
+          if not s[key] then return nil,"Enter a positive "..key.."." end
+        end
+        local radius=s.vDepth*math.tan(math.rad(angle/2))
+        if s.depth+s.vDepth>=MaterialBlock().Thickness or 2*radius>diameter(tools.vee,job) then
+          return nil,"Reduce recess plus groove depth or check V-bit diameter."
+        end
+        if 2*radius>=math.min(s.pairGap,s.pitch-s.pairGap,s.trimWidth) then
+          return nil,"Grooves overlap or exceed trim coverage. Check pitch, pair spacing, depth and trim width."
+        end
+        -- Keep the cutter body clear of the uncut rails, even with a wide V-bit.
+        local wall=math.max(s.fineRadius,diameter(tools.vee,job)/2)
+        if s.trimWidth<=wall+radius then
+          return nil,prefix.."Use wider trim or a smaller cutter to clear the pocket walls."
+        end
+        s.stop=math.max(s.trimWidth/2,(wall+s.trimWidth-radius)/2)
+        local w=face.w-2*(s.stile+s.trimWidth)
+        local h=face.h-2*(s.rail+s.trimWidth)
+        if w<=s.pairGap+2*radius or h<=0 then return nil,prefix.."No room for beadboard inside trim." end
+        -- Center the pattern, keeping at least half a pitch to each pair center.
+        face.count=math.max(1,math.floor(w/s.pitch+1e-9))
+        if face.count>2000 then return nil,prefix.."Check pitch and job units." end
+        for _,hole in ipairs(face.holes) do
+          local dx=math.min(hole[1],face.w-hole[1])-s.stile
+          local dy=math.min(hole[2],face.h-hole[2])-s.rail
+          if math.min(dx,dy)>=-hole[3] and math.min(dx,dy)<=s.trimWidth+hole[3] then
+            return nil,prefix.."Pull hole crosses moulding. Move the pull or change the setback."
+          end
+        end
+      else
+        s.offset=positive(fields.offset)
+        if not s.offset then return nil,"Enter a positive Shaker chamfer offset." end
+        s.chamferDepth=s.offset/math.tan(math.rad(angle/2))
+        if s.chamferDepth>s.depth+1e-9 or 2*s.offset>diameter(tools.vee,job) then
+          return nil,"The chamfer exceeds the recess depth or V-bit diameter. Reduce the chamfer offset."
+        end
+        if s.offset >= math.min(s.rail,s.stile) then return nil,"Chamfer reaches the outer edge. Reduce its offset." end
+        if span<=2*s.offset then return nil,prefix.."Panel too small for chamfer." end
       end
     end
   end
@@ -186,26 +193,10 @@ local function draw(job,faces,s,added)
       c:ArcTo(Point2D(x+r,y),1)
       add("Pull Holes",c)
     end
-    if f.bead then
+    if f.bead or f.shaker then
       local x,y=f.x+s.stile,f.y+s.rail
       local w,h=f.w-2*s.stile,f.h-2*s.rail
-      local t=s.trimWidth
-      add("Trim guides ONLY",rectangle(x,y,w,h))
-      add("Trim guides ONLY",rectangle(x+t,y+t,w-2*t,h-2*t))
-      for i=1,f.count do
-        local center=x+w/2+(i-(f.count+1)/2)*s.pitch
-        for _,sign in ipairs({-1,1}) do
-          local gx=center+sign*s.pairGap/2
-          local line=Contour(0)
-          line:AppendPoint(Point2D(gx,y+t/2))
-          line:LineTo(Point2D(gx,y+h-t/2))
-          grooves[#grooves+1]=add("Beadboard grooves",line)
-        end
-      end
-    elseif f.shaker then
-      local x,y=f.x+s.stile,f.y+s.rail
-      local w,h=f.w-2*s.stile,f.h-2*s.rail
-      pockets[#pockets+1]=add("Shaker Pocket",rectangle(x,y,w,h))
+      pockets[#pockets+1]=add(f.bead and "Beadboard Pocket" or "Shaker Pocket",rectangle(x,y,w,h))
       for _,sx in ipairs({1,-1}) do
         for _,sy in ipairs({1,-1}) do
           local cx=sx==1 and x or x+w
@@ -213,8 +204,23 @@ local function draw(job,faces,s,added)
           corners[#corners+1]=add("Corner cleanup",cornerCleanup(cx,cy,sx,sy,s))
         end
       end
-      local d=s.offset
-      edges[#edges+1]=add("Shaker Chamfer",rectangle(x-d,y-d,w+2*d,h+2*d))
+      if f.bead then
+        local t=s.trimWidth
+        add("Trim guides ONLY",rectangle(x+t,y+t,w-2*t,h-2*t))
+        for i=1,f.count do
+          local center=x+w/2+(i-(f.count+1)/2)*s.pitch
+          for _,sign in ipairs({-1,1}) do
+            local gx=center+sign*s.pairGap/2
+            local line=Contour(0)
+            line:AppendPoint(Point2D(gx,y+s.stop))
+            line:LineTo(Point2D(gx,y+h-s.stop))
+            grooves[#grooves+1]=add("Beadboard grooves",line)
+          end
+        end
+      else
+        local d=s.offset
+        edges[#edges+1]=add("Shaker Chamfer",rectangle(x-d,y-d,w+2*d,h+2*d))
+      end
     end
   end
   return pockets,corners,edges,grooves
@@ -409,7 +415,9 @@ local function backPlan(job,faces,rows,lib,fields)
         end
         result[#result+1]={layer,circle(f.x+x,f.y+y,d/2)}
       end
-      if f.shaker then
+      if f.bead then
+        assert(tonumber(fields.stile)>a.x+lib.cup*u/2,"Increase stile width to clear hinge cups.")
+      elseif f.shaker then
         assert(tonumber(fields.stile) and tonumber(fields.offset) and
           tonumber(fields.stile)-tonumber(fields.offset)>a.x+lib.cup*u/2,
           "Increase stile width to clear hinge cups and bevel.")
@@ -493,10 +501,10 @@ local function build(job,faces,s,tools,back,jigs)
     if jigs then emit(jigs) return end
     local pockets,corners,edges,grooves=draw(job,faces,s,added)
     local position=ToolpathPosData()
-    local function profile(name,tool,vectors,side,depth,sharpen)
+    local function profile(name,tool,vectors,side,depth,sharpen,startDepth)
       selectObjects(selection,vectors)
       local data=ProfileParameterData()
-      data.StartDepth=0
+      data.StartDepth=startDepth or 0
       data.CutDepth=depth
       data.ProfileSide=side
       data.CornerSharpen=sharpen
@@ -522,13 +530,15 @@ local function build(job,faces,s,tools,back,jigs)
       pocket.ProfilePassType=PocketParameterData.PROFILE_LAST
       pocket.CutDirection=ProfileParameterData.CLIMB_DIRECTION
       selectObjects(selection,pockets)
-      assert(manager:CreatePocketingToolpath("01 Shaker panel clear",tools.clear,nil,
+      assert(manager:CreatePocketingToolpath(#grooves>0 and "01 MDF panel clear" or "01 Shaker panel clear",tools.clear,nil,
         pocket,position,GeometrySelector(),true,true),"Panel clearing failed.")
-      profile("02 Shaker corner cleanup",tools.finish,corners,ProfileParameterData.PROFILE_ON,s.depth,false)
+      profile(#grooves>0 and "02 MDF corner cleanup" or "02 Shaker corner cleanup",tools.finish,corners,ProfileParameterData.PROFILE_ON,s.depth,false)
+    end
+    if #edges>0 then
       profile("03 Shaker inside chamfer",tools.vee,edges,ProfileParameterData.PROFILE_INSIDE,s.chamferDepth,true)
     end
     if #grooves>0 then
-      profile("04 Beadboard grooves",tools.vee,grooves,ProfileParameterData.PROFILE_ON,s.vDepth,false)
+      profile("04 Beadboard grooves",tools.vee,grooves,ProfileParameterData.PROFILE_ON,s.vDepth,false,s.depth)
     end
     if #back>0 then
       selectObjects(selection,emit(back))
