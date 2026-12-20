@@ -610,8 +610,15 @@ function main(script_path)
   local sides=doubleSided(job) and "double" or "single"
   local options=registry:GetString(unit..sides.."Jig",job.InMM and "faces,100,120,5" or "faces,4,5,0.1875")
   data=registry:GetString(unit.."Rows",data)
-  local toolNames={}
-  for _,role in ipairs(roles) do toolNames[role]=registry:GetString(role,"") end
+  -- Aspire 12 binds each picker to its own mutable ToolDBId.
+  -- Keep these alive across retries and separate from legacy name strings.
+  local toolSection="DoorDrawerFaceBuilderV2"
+  local toolNames,toolIds={},{}
+  for _,role in ipairs(roles) do
+    toolNames[role]=registry:GetString(role,"")
+    local ok,id=pcall(function() return ToolDBId(toolSection,role) end)
+    if ok then toolIds[role]=id end
+  end
   while true do
     local d=HTML_Dialog(false,"file:"..script_path.."\\Faces.htm",1040,760,"Door & Drawer Face Builder V2")
     d:AddTextField("batch",data)
@@ -622,7 +629,12 @@ function main(script_path)
     for key,value in pairs(fields) do d:AddTextField(key,tostring(value)) end
     for _,role in ipairs(roles) do
       d:AddLabelField(role.."Name","Choose tool")
-      d:AddToolPicker(role,role.."Name",toolNames[role])
+      local id=toolIds[role]
+      local bound=id and pcall(function() d:AddToolPicker(role,role.."Name",id) end)
+      if not bound then
+        toolIds[role]=nil
+        d:AddToolPicker(role,role.."Name",toolNames[role])
+      end
       d:AddToolPickerValidToolType(role,role=="vee" and Tool.VBIT or Tool.END_MILL)
     end
     if not d:ShowDialog() then return false end
@@ -660,7 +672,11 @@ function main(script_path)
       registry:SetString(unit..sides.."Jig",options)
       registry:SetString(unit.."Rows",data)
       for _,role in ipairs(roles) do
-        if tools[role] then registry:SetString(role,toolNames[role]) end
+        if tools[role] then
+          registry:SetString(role,toolNames[role])
+          local id=toolIds[role]
+          if id then pcall(function() id:SaveDefaults(toolSection,role) end) end
+        end
       end
       local done=build(job,faces,s,tools,back,jigs)
       if done and not jigs then
