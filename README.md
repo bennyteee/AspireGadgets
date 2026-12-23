@@ -1,96 +1,142 @@
 # Aspire Gadgets
 
+Add-ons for Vectric Aspire that lay out cabinet doors, drawer fronts, drawer boxes and cabinets. Each gadget ships as an installable package, with its source folder in this repository.
+
+## Pick a gadget
+
+| Gadget | Use it to | Aspire version | Download |
+|---|---|---|---|
+| [Door & Drawer Face Builder V2](#door--drawer-face-builder-v2) | Lay out inset doors and drawer fronts, machine shaker and beadboard pockets, and prepare Blum hinge drilling | 9.5 and 12 | [Aspire 9.5](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/DoorDrawerFaceBuilderV2.vgadget) · [Aspire 12](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/DoorDrawerFaceBuilderV2-Aspire12.vgadget) |
+| [Modified Box Creator V2](#modified-box-creator-v2) | Lay out a batch of drawer boxes and cut square-finger or dovetail joints | 9.5 and 12 | [ModifiedBoxCreatorV2.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/ModifiedBoxCreatorV2.vgadget) |
+| [Cbuilder 4.0](#cbuilder-40) | Generate flat part layouts for one cabinet | 9.5 | [Cbuilder4.0.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/Cbuilder4.0.vgadget) |
+
+Face Builder V2 has a separate download for each Aspire version. Box Creator V2 uses one download for both.
+
+## What's new
+
+- **2026-12-23** — Rebuilt the Modified Box Creator V2 window around a row list and a side panel with a front-wall drawing.
+- **2026-12-20** — Added Beadboard faces to Door & Drawer Face Builder V2: paired V-grooves and trim guides for applied moulding.
+- **2026-12-20** — Added a separate Face Builder V2 download for Aspire 12, with tool selection that works the way Aspire 12 expects.
+- **2026-12-18** — Added Door & Drawer Face Builder V2 with Blum hinge layouts, drilling jigs and printable assembly reports.
+- **2026-12-18** — Added Modified Box Creator V2 with batch layout and joint fit test pairs.
+
+## Install
+
+Use one method only for each gadget.
+
+1. Download the `.vgadget` package from the table above.
+2. In Aspire, choose **Gadgets → Install New Gadget** and select the package.
+3. Open the gadget from the **Gadgets** menu. Restart Aspire if the entry does not appear.
+
+For a manual install, copy the gadget's source folder into `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V9.5\` (Aspire 9.5; for another version, use that version's gadgets folder) and restart Aspire. For Face Builder V2 on Aspire 12, use the package, because the source folder holds the Aspire 9.5 version.
+
+On Aspire 12, the separate Face Builder package appears as "Door & Drawer Face Builder V2 - Aspire 12".
+
 ## Door & Drawer Face Builder V2
 
-[Download DoorDrawerFaceBuilderV2.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/DoorDrawerFaceBuilderV2.vgadget) · [Read the V2 guide](Door%20%26%20Drawer%20Face%20Builder%20V2/Guide.md)
+Lays out a batch of inset cabinet doors and drawer fronts on a sheet, machines shaker and beadboard pockets, and prepares Blum hinge drilling.
 
-Build inset cabinet doors and drawer fronts together in Aspire 9.5. V2 installs alongside the original Drawer Face Builder, so you can keep using both.
+![Face Builder V2 with a batch of shaker, beadboard and slab faces](images/face-builder-v2.png)
 
 ### Features
 
-- **Doors and drawers** — Mix slab and simulated MDF shaker fronts in one batch. Set pull locations, mirror matched pairs, and customize rails, stiles, recesses and chamfers.
-- **Blum inset hinges** — Choose screw-on, press-in or INSERTA fixings for CLIP top BLUMOTION 110° hinges. Set the reveal and frame overhang for blocking or extended plates, or choose direct face-frame or frameless mounting.
-- **Hinge layout** — Space hinges evenly or enter individual cup centers from the door top. Aspire uses the job’s flip direction to place cup and fixing vectors on the back.
-- **Mounting jigs** — Generate compact reversible or full-height drilling templates on a separate sheet. Direct face-frame adapters require Blum PLATEMATE.
-- **Assembly reports** — Print or save an offline HTML report with hardware totals, blocking thicknesses, reveal adjustments and dimensioned diagrams for each door and mounting surface.
+- **Face styles** — Slab, Shaker and Beadboard rows in one batch. Beadboard cuts paired V-grooves and leaves trim guides so applied moulding fits inside the pocket.
+- **Pulls and matched pairs** — Pull holes with a chosen diameter and spacing, centered or at a custom position. A matched pair enters one leaf size; the right leaf mirrors the pull.
+- **Blum hinges and mounts** — 110° inset CLIP top hinges with screw-on, press-in or INSERTA fixings, and flush blocking, extended plate, direct frame or frameless mounting.
+- **Hinge spacing** — Even spacing from the top and bottom, or your own cup centers measured from the door top.
+- **Jigs** — Compact reversible or full-height drilling templates drawn on a separate sheet.
+- **Assembly report** — Hardware totals, a shopping list, a reveal fit table and a dimensioned diagram per door, ready to print or save as HTML.
 
-### Install
+### Hinges
 
-1. Download the V2 package above.
-2. In Aspire 9.5, select **Gadgets → Install New Gadget** and choose `DoorDrawerFaceBuilderV2.vgadget`.
-3. Open **Gadgets → Door & Drawer Face Builder V2**. Restart Aspire if the entry doesn’t appear.
+Set hinges per row: hand, mount, fixing, door thickness, reveal and spacing. The gadget checks the reveal against the Blum minimum table for your door thickness.
 
-For manual installation, copy the entire [V2 folder](Door%20%26%20Drawer%20Face%20Builder%20V2/) into `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V9.5\` and restart Aspire. Use only one installation method.
+![Hinge settings panel for a matched-pair shaker door](images/face-builder-v2-hinges.png)
+
+### Report
+
+The hardware summary shows totals by part number, blocking thicknesses for each mounting location, and a comparison in millimetres between each door's reveal and the catalog reference. Measure the installed gap first, then use that comparison to decide how far to move each door to hit its target reveal.
+
+![Assembly report with hinge diagram and measurement table](images/face-builder-v2-report.png)
 
 ### First run
 
-Enter finished dimensions in the current job units, with reveals already deducted. For a matched pair, enter the size of one leaf and the pull position on the left leaf. Select **Set hinges** to configure the pair.
+1. Open a job with material. For hinge work, start on the front of an empty double-sided sheet and set the flip direction and actual stock thickness.
+2. Enter finished sizes in job units, with reveals already deducted. The gadget never resizes a door.
+3. Click **Set hinges** on a row to choose hand, mount, fixing and spacing.
+4. Pick the three tools for shaker and beadboard rows: two end mills and a V-bit.
+5. Choose an output mode, then preview the toolpaths before cutting.
 
-Choose **Front only** to skip hinge drilling. For **Faces + back hinge vectors**, start on the front of an empty double-sided job. Create your own toolpaths for hinge holes, pulls, cutouts and jigs. Preview both sides and test on scrap before cutting.
+### What you still do
 
-## Drawer Face Builder
+- Create the cutout, pull-hole and jig toolpaths yourself; the gadget draws those vectors.
+- Inspect the back-side cup, pilot or dowel vectors on the opposite side of a double-sided job before assigning your own paths. Aspire handles the flip; do not mirror again.
 
-Lay out slab and simulated MDF shaker drawer fronts in an Aspire 9.5 job. Enter finished sizes and quantities, choose pull-hole spacing and placement, and select the three shaker cutters from the tool database. Illustrated help is available in the dialog.
-
-![Example batch with slab and shaker drawer fronts and horizontal pulls](images/drawer-faces.png)
-
-### Install
-
-Download [DrawerFaceBuilder.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/DrawerFaceBuilder.vgadget) and select **Gadgets → Install New Gadget**. For manual installation, copy the [Drawer Face Builder](Drawer%20Face%20Builder/) folder into `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V9.5\` and restart Aspire.
-
-### Use
-
-Open an empty material sheet and run **Drawer Face Builder**. Enter dimensions in the current job units. Slab and shaker rows can share a batch. Shaker rows use editable rail, stile, recess and chamfer settings.
-
-Preview the three shaker operations in order: panel clearing, corner cleanup, and inside chamfer. Use the outside profile and pull-hole vectors to set up your cutout and drilling toolpaths separately.
+[Read the guide](Door%20%26%20Drawer%20Face%20Builder%20V2/Guide.md) · [Source](Door%20%26%20Drawer%20Face%20Builder%20V2/)
 
 ## Modified Box Creator V2
 
-[Download ModifiedBoxCreatorV2.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/ModifiedBoxCreatorV2.vgadget) · [Read the V2 guide](Modified%20Box%20Creator%20V2/Guide.md)
+Lays out a batch of drawer boxes and boxes on one sheet, cuts square-finger or dovetail joints, and engraves joint test pairs so you can dial in the fit before production.
 
-Lay out a batch of drawer boxes on one Aspire 9.5 sheet and machine test joints before cutting the full batch. V2 installs alongside the original Modified Box Creator.
+![Box Creator V2 batch window with two drawer box rows](images/box-creator-v2-batch.png)
 
 ### Features
 
-- **Drawer batch** — Enter outside dimensions and quantities by row. Copy a configuration, select individual parts and check that the batch fits the sheet.
-- **Box construction** — Choose square fingers or dovetails, an open top or a flat or tabbed lid, and a joined or grooved bottom. Lay out thin bottom panels on a separate sheet.
-- **Configure / Test** — Generate 2–9 matching pairs from a drawer row. Set the starting clearance and increment, then engrave the signed value on both halves with the same end mill used for cutout. Click the best-fitting pair to apply its clearance to the row.
-- **Joint fit** — V2 splits the total clearance equally between the tab and socket. For a 0.625 in joint with +0.008 in clearance, the tab is 0.621 in and the socket is 0.629 in. Adjust dogbone relief independently or leave it on **Auto**.
-- **Machining** — Choose vectors only or generate toolpaths. Hover over controls for help. V2 remembers inch and metric settings separately.
+- **Row list and side panel** — One row per box size. The side panel draws the front wall with the number of fingers or dovetails the joint width gives, and warns when no joint fits the height or when dovetails sit too close together.
+- **Clear errors** — Invalid fields are marked individually and named in the status bar.
+- **Construction choices** — Square or dovetail joints, open top or flat or tabbed lid, joined or grooved bottom, and per-part checkboxes for the walls, bottom and lid.
+- **Fit test pairs** — Configure / Test engraves 2–9 matching tab and socket pairs with signed clearance. Click the best-fitting pair to apply its clearance to the source row.
+- **Bottom panels** — Lay out separate grooved-bottom panels on their own sheet, or include their outlines in the batch.
+- **Dogbone and machining** — Dogbone relief on Auto or a custom offset; choose vectors only or let the gadget create toolpaths.
+- **Remembered settings** — The batch, settings and cutter persist, stored separately for inch and metric jobs.
 
-### Install
+Joint fit splits the total clearance in half: for a 0.625 in joint with +0.008 in clearance, the tab is 0.621 in and the socket is 0.629 in.
 
-1. Download the V2 package above.
-2. In Aspire 9.5, choose **Gadgets → Install New Gadget** and select `ModifiedBoxCreatorV2.vgadget`.
-3. Open **Gadgets → Modified Box Creator V2**. Restart Aspire if the entry doesn’t appear.
-
-For manual installation, copy the entire [Modified Box Creator V2 folder](Modified%20Box%20Creator%20V2/) into `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V9.5\` and restart Aspire. Use only one installation method.
+![Joint test pairs with engraved clearance values](images/box-creator-v2-test.png)
 
 ### First run
 
-Start on an empty sheet with the actual wall thickness. Enter a drawer row, select your end mill and open **Configure / Test**. Preview **Engrave + cut out** in Aspire before machining scrap. Dry-fit the matching pairs at 90 degrees, then reopen the same series and click the best fit.
+1. Open an empty sheet with the thickness of your actual walls, set zero, and choose your production end mill.
+2. Enter a row of outside dimensions, then set joint, joint width, gap, bottom and top in the side panel.
+3. Choose **Configure / Test** and **Engrave + cut out**, preview every path, and machine the pairs on scrap.
+4. Dry-fit each pair at 90 degrees, then reopen Configure / Test and click the best-fitting pair to apply its clearance to the row.
 
-When making your own paths, profile **outside** the relieved part outlines once and engrave **on** the lettering. Use automatic toolpaths for dovetail sockets. Create groove and separate bottom-panel toolpaths yourself.
+### What you still do
 
-## Modified Box Creator
+- Make the bottom groove and separate panel toolpaths yourself; the automatic paths do not include them.
+- Use **Create toolpaths** for dovetail sockets — vectors alone cannot cut them.
+- Profile outside the relieved part outlines once, and engrave on the lettering, when working from vectors only.
 
-Build a box or drawer with square-tab or dovetail wall joints, then choose how the bottom fits.
-
-![Traditional grooved drawer bottom settings with plan and cross-section drawings](images/modified-box.png)
-
-- **Joined bottom.** Cut the bottom from the same thickness of stock as the walls. The selected square tabs or dovetails join the bottom to the walls.
-- **Traditional grooved bottom.** Cut a separate panel from thinner stock. It fits into grooves in the front and both side walls and stops against the full-height back. Enter the actual panel thickness, the height of the groove above the wall’s bottom edge, the depth it cuts into the wall, and the fit allowance. Select **Make Bottom** to generate the panel outline.
-
-For a grooved bottom, use the vectors on **Drawer Bottom Dados** to set up the groove toolpath and the outline on **Drawer Bottom Panel** to cut the separate panel. The illustrated guide shows where to measure the box dimensions and joint width, with a cross-section of the groove and a top view of the panel fit.
-
-[Download Modified Box Creator](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/ModifiedBoxCreator.vgadget) · [Source](Modified%20Box%20Creator/)
+[Read the guide](Modified%20Box%20Creator%20V2/Guide.md) · [Source](Modified%20Box%20Creator%20V2/)
 
 ## Cbuilder 4.0
 
-Generate cabinet vectors from cabinet dimensions, material thickness, joinery, face-frame, drawer, and shelf settings. The gadget organizes its output on cutout, dado, hole, and drawer layers. The installed folder is named Cbuilder 4.0 and its dialog identifies the Lua version as Cabinet Builder 3.3.
+Generates flat vector layouts for one cabinet: sides, face frame, bottom, back, top or stretchers, shelves and drawer boxes. The dialog shows the name Cabinet Builder 3.3.
 
-![Cabinet Builder setup for an 18-inch-wide base cabinet with a toe kick](images/cabinet-builder.png)
+![Cabinet Builder dialog for an 18-inch base cabinet](images/cabinet-builder.png)
 
-[Download Cbuilder 4.0](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/Cbuilder4.0.vgadget) · [Source](Cbuilder%204.0/)
+### Features
 
-Install either package through **Gadgets → Install New Gadget**. For manual installation, copy its source folder into the Aspire 9.5 gadgets directory and restart Aspire.
+- **Construction and joints** — Frameless (European) or face frame construction, dado or butt side joints, and a butt (flush) or rabbet (inset) back.
+- **Tops, backs and toe kick** — Open top, stretcher web frame or full plywood top, back panel thickness, and an optional toe kick with its own height and depth.
+- **Shelf and drawer layouts** — Presets for equal drawers, equal shelves, one large plus two equal and similar arrangements, or custom rows of drawers and shelves, with shelf pins, fixed dados or a KV rail.
+- **Blum slide sizing** — Undermount (Tandem) or side-mount slides size the drawer boxes.
+- **Output layers** — Draws the cutout, dado, hole and drawer vectors on four named CAD layers.
+
+### What you still do
+
+- Create every toolpath yourself; the gadget outputs vectors only.
+- Work in inches; the gadget has no unit conversion.
+
+[Source](Cbuilder%204.0/)
+
+## Before you cut
+
+- Preview every toolpath in Aspire before machining.
+- Test on scrap with your actual hardware, material and finish; dry-fit joints at 90 degrees and do not force tight ones.
+- Check depths against your stock: recesses, grooves and engraving must leave material behind.
+- The example sizes in this README and the guides are examples, not instructions. Confirm your openings, stock and hardware first.
+
+## License and terms
+
+The [Licence.txt](Modified%20Box%20Creator%20V2/Licence.txt) in the Modified Box Creator V2 folder applies to that gadget, which is provided "as-is" and used at your own risk. If you change or share it, keep the notice at the head of its source file.
