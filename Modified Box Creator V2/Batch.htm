@@ -1,169 +1,612 @@
 <!DOCTYPE html>
 <html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="utf-8"><title>Modified Box Creator V2</title>
 <style>
-body{font:14px/1.4 Arial,sans-serif;color:#243831;background:#f6f5ef;margin:16px}
-h1{font-size:23px; margin:0 0 4px}p{margin:7px 0}button,input,select{font:13px Arial;padding:5px;border:1px solid #a7b8b0;background:white;color:#243831}
-button,.FormButton,.ToolPicker{cursor:pointer}button:hover,button:focus{background:#d8ece4}
-.active,#ButtonOK{background:#165849;color:white;border-color:#165849}
-#tabs{margin:12px 0}#tabs button,.FormButton{padding:7px 17px}
-#stockInfo{float:right;background:#e0ece6;padding:7px 14px}
-#list{max-height:172px;overflow:auto}table{border-collapse:collapse;width:100%;background:white}
-th,td{padding:5px 3px;text-align:left;border-bottom:1px solid #cad1cb}th{font-size:12px;background:#e4efe9}td input{width:56px}
-tbody{counter-reset:rownum}tbody tr{counter-increment:rownum}tbody td:first-child:before{content:counter(rownum);display:inline-block;width:20px;color:#165849;font-weight:bold}td button{padding:5px 7px}label{display:inline-block;font-size:13px;margin:4px 13px 4px 0}
-label input[type=text]{width:65px}fieldset,#parts{margin:9px 0;border:1px solid #b2c2ba;padding:7px 12px}legend{font-weight:bold;color:#155848}
-#parts,#testing,#panels,#help{display:none}#parts,#samples{background:#e4efe9;border-left:4px solid #22624e;padding:8px}
-#samples button{margin:3px;padding:6px 9px}#samples strong{display:block;font-size:12px}
-#help{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,43,38,.6);z-index:5;overflow:auto}
-#card{width:670px;background:white;margin:25px auto;padding:20px;border:1px solid #648479}
-#card svg{display:block;background:#f4f8f6;margin:9px 0}#toolName{font-size:12px}
-#status{float:right;padding:6px 4px}small{display:block;color:#395649}input:disabled{background:#eaeae7}#testInfo{font-weight:bold}
+html,body{height:100%;margin:0;overflow:hidden}
+*{box-sizing:border-box}
+body{font:14px/1.4 "Segoe UI",Arial,sans-serif;color:#1f2b27;background:#eef1ee}
+button,input,select{font:14px "Segoe UI",Arial;color:#1f2b27}
+button,.FormButton,.ToolPicker{cursor:pointer}
+button:focus,input:focus,select:focus{outline:2px solid #1f8a70;outline-offset:-2px}
+.btn{height:32px;padding:0 14px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+.btn:hover{background:#eef4f1}
+.offsetWrap{position:relative;padding-right:62px}
+.offsetWrap .btn{position:absolute;right:0;top:0;width:56px;padding:0}
+#head{position:absolute;top:0;left:0;right:0;height:52px;background:#165849;color:#fff;padding:0 16px}
+#head h1{font-size:18px;font-weight:bold;margin:0;line-height:52px;float:left}
+#headRight{float:right;line-height:52px}
+#stockInfo{color:#fff;font-size:13px;margin-right:14px}
+#stockInfo b{font-weight:bold}
+#helpOpen{height:32px;padding:0 14px;background:#fff;color:#165849;border:0;border-radius:3px;font-weight:bold;vertical-align:middle}
+#helpOpen:hover{background:#dceee6}
+#tabs{position:absolute;top:52px;left:0;right:0;height:44px;background:#fff;border-bottom:1px solid #d5dcd8;padding:0 16px}
+#tabs button{height:43px;padding:0 14px;background:none;border:0;border-bottom:3px solid transparent;font-size:14px;color:#5b6b64}
+#tabs button:hover{color:#165849}
+#tabs button.active{color:#165849;font-weight:bold;border-bottom-color:#165849}
+#tabHint{float:right;font-size:12px;color:#5b6b64;line-height:40px;margin:0}
+#main{position:absolute;top:96px;bottom:56px;left:0;right:0}
+#left{position:absolute;top:0;bottom:0;left:0;right:356px;overflow-y:auto;padding:12px 16px}
+#right{position:absolute;top:0;bottom:0;right:0;width:356px;overflow-y:auto;padding:12px 16px 12px 0}
+#foot{position:absolute;bottom:0;left:0;right:0;height:56px;background:#fff;border-top:1px solid #d5dcd8;padding:0 16px}
+#status{float:left;line-height:55px;font-size:13px;color:#5b6b64}
+#foot .FormButton{float:right;height:32px;padding:0 18px;margin-top:12px;margin-left:8px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+#foot .FormButton:hover{background:#eef4f1}
+#foot #ButtonOK{background:#165849;border-color:#165849;color:#fff;font-weight:bold}
+#foot #ButtonOK:hover{background:#1d6b59}
+.card{background:#fff;border:1px solid #d5dcd8;border-radius:4px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;font-weight:bold;margin:0 0 8px}
+.pair{overflow:hidden;margin-bottom:16px}
+.pair>.card{float:left;width:calc(50% - 8px);min-height:0;margin-bottom:0}
+body.batch .pair>.card{min-height:270px}
+.pair>.card+.card{margin-left:16px}
+body.test .pair>.card,.pair.solo>.card{margin-left:0;width:100%;min-height:0}
+.row{overflow:hidden;margin-bottom:8px}
+.row.four>.field{width:calc(25% - 9px)}
+.row>.field{float:left;width:calc(50% - 6px)}
+.row>.field+.field{margin-left:12px}
+.row>.field:only-child{width:100%}
+.row:last-child,.pair:last-child,.card:last-child{margin-bottom:0}
+label{display:block;font-size:12px;color:#5b6b64;margin-bottom:3px}
+input[type=text],select{width:100%;height:32px;padding:0 8px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+input[type=text]:disabled,select:disabled{background:#eef1ee;color:#5b6b64}
+.hint{display:block;font-size:12px;color:#5b6b64;margin-top:10px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{font-size:12px;color:#5b6b64;text-align:left;font-weight:bold;padding:4px 3px;border-bottom:1px solid #d5dcd8}
+.tblHead th:first-child,#boxes td:first-child{font-weight:bold;padding-left:8px}
+td{padding:5px 3px;text-align:left;border-bottom:1px solid #e3e9e5;font-size:13px;vertical-align:middle}
+td input{width:100%;height:28px;padding:0 6px;border:1px solid #a9b7b0;border-radius:3px;font-size:13px}
+#boxes tr:nth-child(odd){background:#f7faf8}
+#boxes td button{height:26px;padding:0 8px;margin-right:4px;border:1px solid #a9b7b0;border-radius:3px;background:#fff;font-size:12px;white-space:nowrap}
+#boxes td:last-child{white-space:nowrap}
+#boxes td button:hover{background:#eef4f1}
+#boxes tr.sel{background:#e2f0ea}
+#boxes tr.sel td:first-child{box-shadow:inset 3px 0 0 #165849}
+#boxes tr.sel td{border-bottom-color:#bcd4c9}
+input.bad{border:1px solid #b3261e;box-shadow:inset 0 0 0 1px #b3261e}
+#boxes td.muted,#boxes .muted{color:#5b6b64;font-size:12px}
+#samples button{display:block;width:100%;height:32px;margin-bottom:6px;padding:0 10px;border:1px solid #a9b7b0;border-radius:3px;background:#fff;text-align:left;font-size:13px}
+#samples button:hover{background:#eef4f1}
+#samples button .gap{float:right;color:#165849;font-weight:bold}
+#testInfo{font-size:13px;font-weight:bold;margin:0 0 10px}
+#testInfo .pairSize{font-weight:normal;color:#5b6b64;font-size:12px}
+.seg{overflow:hidden}
+.seg button{float:left;line-height:30px;height:32px;padding:0;width:50%;border:1px solid #a9b7b0;border-left-width:0;background:#fff;font-size:13px;color:#1f2b27;white-space:nowrap}
+.seg button:first-child{border-left-width:1px;border-radius:3px 0 0 3px}
+.seg button:last-child{border-radius:0 3px 3px 0}
+.seg button.on{background:#165849;border-color:#165849;color:#fff;font-weight:bold}
+#i8 button{width:33.33%}
+.parts{overflow:hidden}
+.parts label{float:left;width:33.33%;margin:0;padding:5px 0;font-size:13px;color:#1f2b27;cursor:pointer}
+.parts input[type=checkbox]{margin:0 6px 0 0;vertical-align:middle}
+#drawing:empty{display:none}
+#drawing{margin-bottom:12px}
+#drawing svg{display:block;background:#f4f8f6;border:1px solid #d5dcd8;border-radius:4px}
+.drawcap{font-size:12px;color:#5b6b64;margin-top:4px}
+.drawcap.warn{color:#b3261e}
+#toolName{font-size:12px;color:#5b6b64;margin-left:8px}
+#help{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(20,43,38,.6);z-index:5;overflow:auto}
+#helpCard{width:700px;max-width:95%;background:#fff;margin:25px auto;padding:20px;border-radius:4px}
+#helpCard h1{font-size:18px;margin:0 0 10px}
+#helpCard svg{display:block;background:#f4f8f6;margin:9px 0;overflow:hidden}
+#helpCard p{margin:7px 0}
+#helpClose{float:right;height:32px;padding:0 14px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+#helpClose:hover{background:#eef4f1}
+.only-batch,.only-test,.only-panels{display:none}
+body.batch .only-batch{display:block}
+body.test .only-test{display:block}
+body.panels .only-panels{display:block}
+body .card.nogroove{display:none}
 </style>
 <script>
 function el(id){return document.getElementById(id);}
-var opts=[null,null,null,null,[["square","Square"],["dove","Dovetail"]],null,null,[["groove","Grooved"],["joined","Joined"]],[["open","Open"],["flat","Flat lid"],["tabs","Tabbed lid"]]];
-var tips=["Finished outside width across the front.","Finished outside depth from front to back.","Overall box height. An open drawer uses this full wall height.","Copies of this size and configuration.","Use straight fingers or the original 60 degree dovetail geometry. Dovetails require the automatic socket toolpath.","Width of a square finger or dovetail neck. Increase it if the selected cutter cannot pass between joints.","Total fit clearance. A positive value narrows the tab by half and widens the socket by half. Negative values tighten the fit.","Joined uses wall stock. Grooved uses a thinner separate panel and three grooves.","Open keeps a straight top edge. A flat lid has a pocketed underside. A tabbed lid interlocks with the walls."];
-var mode="batch",active=null;
+function clean(v){return String(v).replace(/[,;]/g,"?");}
+function num(v){var s=String(v).replace(/^\s+|\s+$/g,"");if(s==="")return NaN;return Number(s);}
 function rows(){return el("boxes").rows;}
-function field(r,n){return r.cells[n].firstChild;}
-function values(r){var a=[];for(var i=0;i<9;i++)a.push(field(r,i).value.replace(/[,;]/g,"?"));a.push(r.mask);return a;}
-function button(r,text,tip,fn){var b=document.createElement("button");b.type="button";b.innerHTML=text;b.title=tip;b.onclick=fn;r.insertCell(-1).appendChild(b);}
-function add(a){
- var r=el("boxes").insertRow(-1);r.mask=a[9]||"111111";
- for(var i=0;i<9;i++){
-  var w=document.createElement(opts[i]?"select":"input");
-  if(opts[i]){for(var j=0;j<opts[i].length;j++)w.options.add(new Option(opts[i][j][1],opts[i][j][0]));}
-  else {w.type="text";w.onkeyup=w.oninput=sync;}
-  w.title=tips[i];w.value=a[i];w.onchange=sync;
-  r.insertCell(-1).appendChild(w);
+function idxOf(o){return list.indexOf(o);}
+var list=[],cur=0,mode="batch";
+
+function jointName(v){return v=="dove"?"Dovetail":"Square";}
+function topName(v){return v=="open"?"open top":v=="flat"?"flat lid":"tabbed lid";}
+function boxText(v){return v[0]+" x "+v[1]+" x "+v[2]+", "+(v[4]=="dove"?"dove":"square");}
+
+function addBox(a){
+ var o={v:[],mask:a[9]||"111111",tr:null};
+ for(var i=0;i<9;i++)o.v.push(a[i]==null?"":String(a[i]));
+ var r=el("boxes").insertRow(-1);o.tr=r;list.push(o);
+ r.insertCell(-1);
+ for(var k=0;k<4;k++){
+  var td=r.insertCell(-1),w=document.createElement("input");
+  w.type="text";w.setAttribute("data-k",String(k));w.value=o.v[k];
+  w.title=["Finished outside width across the front.","Finished outside depth from front to back.","Overall box height. An open drawer uses this full wall height.","Copies of this size and configuration."][k];
+  (function(obj,kk,input){
+   input.onkeyup=input.oninput=input.onchange=function(){obj.v[kk]=clean(input.value);sync();};
+   input.addEventListener("focus",function(){select(idxOf(obj));},false);
+  })(o,k,w);
+  td.appendChild(w);
  }
- button(r,"Parts","Choose which pieces to include.",function(){showParts(r);});
- button(r,"Copy","Duplicate all settings in this row.",function(){closeParts();add(values(r));sync();});
- button(r,"Remove","Remove this row from the batch.",function(){
-  if(rows().length<2){alert("Keep at least one row.");return;}
-  closeParts();el("boxes").removeChild(r);sync();
- });
+ r.insertCell(-1);
+ var td=r.insertCell(-1);
+ var cp=document.createElement("button");cp.type="button";cp.className="btn";cp.setAttribute("data-act","copy");cp.title="Duplicate all settings in this row.";cp.textContent="Copy";
+ var rm=document.createElement("button");rm.type="button";rm.className="btn";rm.setAttribute("data-act","remove");rm.title="Remove this row from the batch.";rm.textContent="Remove";
+ cp.onclick=function(e){e.stopPropagation();addBox(o.v.concat([o.mask]));select(list.length-1);sync();};
+ rm.onclick=function(e){e.stopPropagation();removeBox(o);};
+ td.appendChild(cp);td.appendChild(rm);
+ r.addEventListener("click",function(){select(idxOf(o));},false);
+ return o;
 }
-function closeParts(){active=null;el("parts").style.display="none";}
-function showParts(r){
- active=r;el("partTitle").innerHTML="Row "+(r.sectionRowIndex+1);
- for(var i=0;i<6;i++)el("p"+i).checked=r.mask.charAt(i)=="1";
- el("parts").style.display="block";sync();
+
+function removeBox(o){
+ if(list.length<2){alert("Keep at least one row.");return;}
+ var i=idxOf(o);
+ el("boxes").removeChild(o.tr);
+ list.splice(i,1);
+ if(i<cur)cur--;
+ if(cur>=list.length)cur=list.length-1;
+ select(cur);sync();
 }
+
+function select(i){
+ if(i<0||i>=list.length)return;
+ cur=i;
+ fillInspector(list[i]);
+ markRows();
+ drawWall();
+}
+
+function setSeg(id,val){
+ var bs=el(id).getElementsByTagName("button");
+ for(var i=0;i<bs.length;i++){
+  var on=bs[i].getAttribute("data-v")==val;
+  bs[i].className=on?"on":"";
+  bs[i].setAttribute("aria-pressed",on?"true":"false");
+ }
+}
+
+function fillInspector(o){
+ el("inspTitle").textContent="Row "+(idxOf(o)+1);
+ setSeg("i4",o.v[4]);
+ el("i5").value=o.v[5];
+ el("i6").value=o.v[6];
+ setSeg("i7",o.v[7]);
+ setSeg("i8",o.v[8]);
+ for(var i=0;i<6;i++)el("p"+i).checked=o.mask.charAt(i)=="1";
+ el("p5").disabled=o.v[8]=="open";
+}
+
+function drawWall(){
+ var d=el("drawing");
+ while(d.firstChild)d.removeChild(d.firstChild);
+ if(mode!="batch"||!list.length)return;
+ var o=list[cur];
+ var W=num(o.v[0]),H=num(o.v[2]),j=num(o.v[5]),t=num(el("stock").textContent);
+ var dove=o.v[4]=="dove",joined=o.v[7]=="joined",top=o.v[8];
+ var b0=joined?t:0;
+ var span=H-b0-(top=="open"?0:t);
+ var cap=null;
+ if(!(W>0)||!(H>0)||!(j>0)||!(t>0)||W<=2*t||!(span>0))cap="Enter valid sizes to see the wall.";
+ else if(Math.floor(0.5*span/j)<1)cap="No joint fits this height. Use a smaller joint width.";
+ if(cap){
+  var c0=document.createElement("div");
+  c0.className="drawcap";
+  c0.textContent=cap;
+  d.appendChild(c0);
+  return;
+ }
+ var n=Math.floor(0.5*span/j);
+ var capText="Front wall: "+n+" "+(dove?"dovetail":"finger")+(n==1?"":"s")+" per side";
+ var flare=dove?t/Math.tan(60*Math.PI/180):0;
+ var space=(span-n*j)/(n+1);
+ var yTop=b0+span;
+ var m=(joined||top=="tabs")?Math.floor(0.5*(W-2*t)/j):0;
+ var mSpace=m>0?(W-2*t-m*j)/(m+1):0;
+ var warn=dove&&(space-2*flare<=0||(joined&&m>0&&mSpace-2*flare<=0));
+ if(warn)capText+=". Too close together to cut, try a wider joint.";
+ var pts=[],k,x0,y0;
+ function line(x,y){pts.push([x,y]);}
+ line(t,b0);
+ for(k=0;k<m;k++){
+  x0=t+mSpace+k*(j+mSpace);
+  line(x0,b0);
+  if(joined&&dove){line(x0-flare,b0-t);line(x0+j+flare,b0-t);}
+  else{line(x0,b0-t);line(x0+j,b0-t);}
+  line(x0+j,b0);
+ }
+ line(W-t,b0);
+ for(k=0;k<n;k++){
+  y0=b0+space+k*(j+space);
+  line(W-t,y0);
+  if(dove){line(W,y0-flare);line(W,y0+j+flare);}
+  else{line(W,y0);line(W,y0+j);}
+  line(W-t,y0+j);
+ }
+ line(W-t,yTop);
+ if(top=="flat"){
+  line(W-t,yTop+t/2);
+  line(t,yTop+t/2);
+  line(t,yTop);
+ }else if(top=="tabs"){
+  for(k=m-1;k>=0;k--){
+   x0=t+mSpace+k*(j+mSpace);
+   line(x0+j,yTop);
+   line(x0+j,yTop+t);
+   line(x0,yTop+t);
+   line(x0,yTop);
+  }
+  line(t,yTop);
+ }else{
+  line(t,yTop);
+ }
+ for(k=n-1;k>=0;k--){
+  y0=b0+space+k*(j+space);
+  line(t,y0+j);
+  if(dove){line(0,y0+j+flare);line(0,y0-flare);}
+  else{line(0,y0+j);line(0,y0);}
+  line(t,y0);
+ }
+ line(t,b0);
+ var minX=pts[0][0],maxX=minX,minY=pts[0][1],maxY=minY,i;
+ for(i=0;i<pts.length;i++){
+  if(pts[i][0]<minX)minX=pts[i][0];
+  if(pts[i][0]>maxX)maxX=pts[i][0];
+  if(pts[i][1]<minY)minY=pts[i][1];
+  if(pts[i][1]>maxY)maxY=pts[i][1];
+ }
+ var s=Math.min(308/(maxX-minX),96/(maxY-minY));
+ var ox=(308-(maxX-minX)*s)/2,oy=(96-(maxY-minY)*s)/2;
+ function fx(x){return Math.round((ox+(x-minX)*s)*1000)/1000;}
+ function fy(y){return Math.round((oy+(maxY-y)*s)*1000)/1000;}
+ var NS="http://www.w3.org/2000/svg";
+ var svg=document.createElementNS(NS,"svg");
+ svg.setAttribute("width","308");
+ svg.setAttribute("height","96");
+ svg.setAttribute("role","img");
+ svg.setAttribute("aria-label",capText);
+ var path=document.createElementNS(NS,"path");
+ var dd="M"+fx(pts[0][0])+" "+fy(pts[0][1]);
+ for(i=1;i<pts.length;i++)dd+=" L"+fx(pts[i][0])+" "+fy(pts[i][1]);
+ path.setAttribute("d",dd+" Z");
+ path.setAttribute("fill","#dceee6");
+ path.setAttribute("stroke","#165849");
+ path.setAttribute("stroke-width","1.25");
+ svg.appendChild(path);
+ if(o.v[7]=="groove"){
+  var c2=num(el("c2").value),c3=num(el("c3").value),c5=num(el("c5").value);
+  if(!(isNaN(c2)||isNaN(c3)||isNaN(c5))){
+   var g=document.createElementNS(NS,"path");
+   g.setAttribute("d","M"+fx(t)+" "+fy(c3)+" L"+fx(W-t)+" "+fy(c3)+" L"+fx(W-t)+" "+fy(c3+c2+c5)+" L"+fx(t)+" "+fy(c3+c2+c5)+" Z");
+   g.setAttribute("fill","none");
+   g.setAttribute("stroke","#5b6b64");
+   g.setAttribute("stroke-width","1.25");
+   g.setAttribute("stroke-dasharray","4 3");
+   svg.appendChild(g);
+  }
+ }
+ d.appendChild(svg);
+ var c1=document.createElement("div");
+ c1.className=warn?"drawcap warn":"drawcap";
+ c1.textContent=capText;
+ d.appendChild(c1);
+}
+
+function markRows(){
+ var rr=rows();
+ for(var j=0;j<rr.length;j++){
+  rr[j].className=j==cur?"sel":"";
+ }
+ markInputs();
+}
+
+function markInputs(){
+ var ins=el("boxes").getElementsByTagName("input"),i,k;
+ for(i=0;i<ins.length;i++)ins[i].className="";
+ el("i5").className="";
+ el("i6").className="";
+ for(i=0;i<list.length;i++){
+  for(k=0;k<4;k++)if(badField(list[i],k))ins[4*i+k].className="bad";
+  if(i==cur){
+   if(badField(list[i],5))el("i5").className="bad";
+   if(badField(list[i],6))el("i6").className="bad";
+  }
+ }
+}
+
+function badField(o,k){
+ var v=o.v,names=["Width","Depth","Height","quantity","Joint width","total gap"],n;
+ if(k<4){
+  n=num(v[k]);
+  if(isNaN(n)||(k<3&&n<=0)||(k==3&&(n<=0||n%1!=0)))return names[k];
+  return null;
+ }
+ if(k==5){
+  n=num(v[5]);
+  if(isNaN(n)||n<=0)return names[4];
+  return null;
+ }
+ n=num(v[6]);
+ if(isNaN(n))return names[5];
+ return null;
+}
+
+function fillSummary(o){
+ var td=o.tr.cells[5],gv=num(o.v[6]);
+ td.textContent="";
+ var l1=jointName(o.v[4])+" "+o.v[5]+", gap "+(isNaN(gv)?o.v[6]:offsetText(gv));
+ var l2=(o.v[7]=="groove"?"Grooved":"Joined")+", "+topName(o.v[8]);
+ var n=0;
+ for(var i=0;i<6;i++)if(o.mask.charAt(i)=="1")n++;
+ if(n<6)l2+=", "+n+" of 6 parts";
+ td.appendChild(document.createTextNode(l1));
+ td.appendChild(document.createElement("br"));
+ td.appendChild(document.createTextNode(l2));
+ td.title=l1+"\n"+l2;
+}
+
 function switchMode(m){
- closeParts();mode=m;
+ mode=m;
+ document.body.className=m;
  var ids=["batch","test","panels"];
- for(var i=0;i<3;i++)el("tab"+i).className=mode==ids[i]?"active":"";
- el("testing").style.display=m=="test"?"block":"none";
- el("panels").style.display=m=="panels"?"block":"none";
- el("bottom").style.display=m=="test"?"none":"block";
- el("cutterArea").style.display=m=="panels"?"none":"block";
- el("include").style.display=m=="batch"?"inline-block":"none";
- if(m=="panels" && el("c12").value==="")el("c12").value=el("stock").textContent;
- el("batchPaths").style.display=m=="test"?"none":"inline-block";
- el("ButtonOK").value=m=="test"?"Create test pairs":m=="panels"?"Create panels":"Create batch";
+ for(var i=0;i<3;i++)el("tab"+i).className=i==ids.indexOf(m)?"active":"";
+ if(m=="panels"&&el("c12").value==="")el("c12").value=el("stock").textContent;
+ el("ButtonOK").value=m=="test"?"Create test toolpaths":m=="panels"?"Create panels":"Create batch";
  sync();
 }
+
 function sync(){
- if(active){
-  var mask="";for(var i=0;i<6;i++)mask+=el("p"+i).checked?"1":"0";
-  active.mask=mask;el("p5").disabled=field(active,8).value=="open";
+ var data=[],qty=0;
+ for(var j=0;j<list.length;j++){
+  var o=list[j];
+  data.push(o.v.join(",")+","+o.mask);
+  var q=num(o.v[3]);qty+=isNaN(q)?0:q;
+  o.tr.cells[0].textContent=String(j+1);
+  fillSummary(o);
  }
- var data=[],cfg=[mode],qty=0;
- for(var j=0;j<rows().length;j++){
-  var r=rows()[j];data.push(values(r).join(","));qty+=Number(field(r,3).value)||0;
-  field(r,9).innerHTML=r.mask=="111111"?"Parts":"Parts *";
- }
+ markRows();
+ drawWall();
+ var anyGroove=false;
+ for(var j3=0;j3<list.length;j3++)if(list[j3].v[7]=="groove"){anyGroove=true;break;}
+ var gc=el("grooveCard").className.replace(/\s*nogroove/,"");
+ if(mode=="batch"&&!anyGroove)gc+=" nogroove";
+ el("grooveCard").className=gc;
+ fillSource();
+ var cfg=[mode];
  for(var k=1;k<=16;k++)cfg.push(el("c"+k).value.replace(/[,;]/g,"?"));
- el("settings").value=cfg.join(",");el("batch").value=data.join(";");
- el("status").innerHTML=rows().length+" rows &nbsp; / &nbsp; "+qty+" boxes";
+ el("settings").value=cfg.join(",");
+ el("batch").value=data.join(";");
+ var bad=null;
+ for(var j2=0;j2<list.length;j2++){var f=badField(list[j2],0)||badField(list[j2],1)||badField(list[j2],2)||badField(list[j2],3)||badField(list[j2],5)||badField(list[j2],6);if(f){bad="Row "+(j2+1)+": check the "+f.toLowerCase()+".";break;}}
+ el("status").textContent=bad?bad:(qty==1?"1 box":qty+" boxes")+" in "+(list.length==1?"1 row":list.length+" rows");
+ el("ButtonOK").value=mode=="test"?(el("c15").value=="auto"?"Create test toolpaths":"Create test vectors"):mode=="panels"?"Create panels":"Create batch";
  if(mode=="test")preview();
+ if(mode=="panels")panelInfo();
 }
+
+var srcKey="",pairKey="";
+function fillSource(){
+ var sel=el("c6"),parts=[];
+ for(var i=0;i<list.length;i++)parts.push((i+1)+": "+boxText(list[i].v));
+ var key=parts.join("|");
+ if(key==srcKey)return;
+ srcKey=key;
+ var keep=sel.value;
+ while(sel.options.length>0)sel.remove(0);
+ for(var j=0;j<parts.length;j++)sel.options[sel.options.length]=new Option(parts[j],String(j+1));
+ var n=Number(keep);
+ if(!(n>=1&&n<=list.length&&n%1==0))n=1;
+ sel.value=String(n);
+}
+
 function testValue(index){return Math.round((Number(el("c8").value)+index*Number(el("c9").value))*100000000)/100000000;}
-function offsetText(value){
- var digits=el("units").innerHTML=="mm"?2:3;
- while(digits<8 && Math.abs(Number(value.toFixed(digits))-value)>1e-10)digits++;
- return (value>=0?"+":"")+value.toFixed(digits);
-}
-function preview(){
- el("ButtonOK").value=el("c15").value=="auto"?"Create test toolpaths":"Create test vectors";
- var n=Number(el("c7").value),i=Number(el("c6").value)-1,r=rows()[i];
- var out=el("samples");out.innerHTML="";
- if(!r||i<0||n<2||n>9||n%1||!isFinite(n)||!(Number(el("c9").value)>0)||!isFinite(testValue(0))){el("testInfo").innerHTML="Check the source row, count, start and step.";return;}
- var g=Number(el("c1").value),t=Number(el("stock").textContent),grip=Number(el("c10").value);
- var length=2*(grip+t)+3*g;
- var height=Number(field(r,2).value)-(field(r,8).value=="flat"?t/2:0)+2*g;
- var hint=" &nbsp; / &nbsp; One pair with margins: "+length.toFixed(3)+" x "+height.toFixed(3)+" "+el("units").textContent;
- el("testInfo").innerHTML="Row "+(i+1)+" &nbsp; / &nbsp; "+(field(r,4).value=="dove"?"Dovetail":"Square")+" &nbsp; / &nbsp; "+n+" matched pairs"+hint;
+
+function rebuildSamples(n){
+ var out=el("samples");
+ while(out.firstChild)out.removeChild(out.firstChild);
+ if(n<2||n>9||n%1||isNaN(testValue(0)))return;
  for(var k=0;k<n;k++){
   var b=document.createElement("button");b.type="button";b.index=k;
-  b.innerHTML="<strong>Pair "+(k+1)+"</strong>"+offsetText(testValue(k));
-  var half=testValue(k)/2,nominal=Number(field(r,5).value);
-  b.title="Tab "+Number((nominal-half).toFixed(9))+" / Socket "+Number((nominal+half).toFixed(9))+". Click to apply the total clearance to this row.";
-  b.onclick=function(){field(r,6).value=String(testValue(this.index));switchMode("batch");field(r,6).focus();};out.appendChild(b);
+  b.appendChild(document.createTextNode("Pair "+(k+1)));
+  var g=document.createElement("span");g.className="gap";g.textContent=offsetText(testValue(k));
+  b.appendChild(g);
+  out.appendChild(b);
  }
 }
+
+function offsetText(value){
+ var digits=el("units").textContent=="mm"?2:3;
+ while(digits<8&&Math.abs(Number(value.toFixed(digits))-value)>1e-10)digits++;
+ return (value>=0?"+":"")+value.toFixed(digits);
+}
+
+function preview(){
+ var n=num(el("c7").value),i=Number(el("c6").value)-1,o=list[i];
+ var key=String(n)+"|"+String(i)+"|"+el("c8").value+"|"+el("c9").value+"|"+el("c1").value+"|"+el("c10").value+"|"+el("units").textContent+"|"+(o?o.v.join(","):"");
+ if(key!=pairKey){pairKey=key;rebuildSamples(n);}
+ if(!o||i<0||isNaN(n)||n<2||n>9||n%1||!(Number(el("c9").value)>0)||isNaN(testValue(0))){
+  el("testInfo").textContent="Check the source row, count, start and step.";return;
+ }
+ el("testInfo").textContent="Row "+(i+1)+" / "+jointName(o.v[4])+" / "+n+" matched pairs";
+ var g=num(el("c1").value),t=num(el("stock").textContent),grip=num(el("c10").value);
+ var length=2*(grip+t)+3*g;
+ var height=num(o.v[2])-(o.v[8]=="flat"?t/2:0)+2*g;
+ var line2=document.createElement("span");
+ line2.className="pairSize";
+ line2.style.display="block";
+ line2.textContent="One pair with margins: "+length.toFixed(3)+" x "+height.toFixed(3)+" "+el("units").textContent;
+ el("testInfo").appendChild(line2);
+ for(var k=0;k<n;k++){
+  var b=el("samples").getElementsByTagName("button")[k];
+  var half=testValue(k)/2,nominal=Number(o.v[5]);
+  b.title="Tab "+Number((nominal-half).toFixed(9))+" / Socket "+Number((nominal+half).toFixed(9))+". Click to apply the total clearance to this row.";
+  b.onclick=function(){var o2=list[Number(el("c6").value)-1];if(!o2)return;o2.v[6]=String(testValue(this.index));select(idxOf(o2));switchMode("batch");el("i6").focus();};
+ }
+}
+
+function panelInfo(){
+ var panels=0,boxes=0;
+ for(var i=0;i<list.length;i++){
+  var o=list[i],q=num(o.v[3]);
+  if(o.v[7]=="groove"&&o.mask.charAt(4)=="1"){panels+=(isNaN(q)?0:q);boxes++;}
+ }
+ el("panelInfo").textContent=boxes?panels+" panels from "+boxes+" row"+(boxes>1?"s":""):"No box uses a grooved bottom.";
+}
+
 function init(){
  if(!el("settings").value||!el("batch").value){setTimeout(init,60);return;}
  var d=el("batch").value.split(";"),s=el("settings").value.split(",");
- for(var k=1;k<=16;k++){var e=el("c"+k);e.value=s[k]||(k==14?(el("units").innerHTML=="mm"?"0.5":"0.020"):k==15?"auto":k==16?"Auto":"");e.onchange=e.onkeyup=e.oninput=sync;}
- for(var i=0;i<d.length;i++)add(d[i].split(","));
+ for(var k=1;k<=16;k++){
+  var e=el("c"+k);
+  e.value=s[k]||(k==14?(el("units").textContent=="mm"?"0.5":"0.020"):k==15?"auto":k==16?"Auto":"");
+  e.onchange=e.onkeyup=e.oninput=sync;
+ }
+ for(var i=0;i<d.length;i++)addBox(d[i].split(","));
+ fillSource();
+ var src=Number(s[6]);
+ if(src>=1&&src<=list.length&&src%1==0)el("c6").value=String(src);
+ for(var j=0;j<6;j++){
+  (function(p){p.onchange=function(){
+   var m="";for(var q=0;q<6;q++)m+=el("p"+q).checked?"1":"0";
+   list[cur].mask=m;sync();
+  };})(el("p"+j));
+ }
+ el("i5").onkeyup=el("i5").oninput=el("i5").onchange=function(){list[cur].v[5]=clean(el("i5").value);sync();};
+ el("i6").onkeyup=el("i6").oninput=el("i6").onchange=function(){list[cur].v[6]=clean(el("i6").value);sync();};
+ var segs=[["i4",4],["i7",7],["i8",8]];
+ for(var g=0;g<segs.length;g++){
+  (function(id,kk){
+   var bs=el(id).getElementsByTagName("button");
+   for(var b=0;b<bs.length;b++){
+    (function(btn){
+     btn.onclick=function(){
+      list[cur].v[kk]=btn.getAttribute("data-v");
+      if(id=="i8")el("p5").disabled=list[cur].v[8]=="open";
+      setSeg(id,btn.getAttribute("data-v"));
+      sync();
+     };
+    })(bs[b]);
+   }
+  })(segs[g][0],segs[g][1]);
+ }
+ el("addRow").onclick=function(){addBox(list[list.length-1].v.concat([list[list.length-1].mask]));select(list.length-1);sync();};
+ el("resetOffset").onclick=function(){el("c16").value="Auto";sync();};
+ el("tab0").onclick=function(){switchMode("batch");};
+ el("tab1").onclick=function(){switchMode("test");};
+ el("tab2").onclick=function(){switchMode("panels");};
+ el("helpOpen").onclick=function(){el("help").style.display="block";};
+ el("helpClose").onclick=function(){el("help").style.display="none";};
+ select(0);
  switchMode(s[0]);
 }
 </script></head>
-<body onload="init()">
+<body class="batch" onload="init()">
 <input type="text" id="batch" style="display:none"><input type="text" id="settings" style="display:none">
-<div id="stockInfo">Stock &nbsp; <b id="stock"></b> <span id="units"></span></div>
+
+<div id="head">
 <h1>Modified Box Creator V2</h1>
-<p>Enter outside dimensions in decimal job units. Use an empty sheet for each run.</p>
-<div id="tabs"><button id="tab0" onclick="switchMode('batch')">Drawer batch</button><button id="tab1" onclick="switchMode('test')">Configure / Test</button><button id="tab2" onclick="switchMode('panels')">Bottom panels</button>
-<button style="float:right" onclick="el('help').style.display='block'">? Help</button></div>
-<div id="list"><table><thead><tr><th># &nbsp; Width</th><th>Depth</th><th>Height</th><th>Qty</th><th>Joint</th><th>Joint width</th><th>Total gap</th><th>Bottom</th><th>Top</th><th colspan="3">Row options</th></tr></thead><tbody id="boxes"></tbody></table></div>
-<div id="parts"><strong id="partTitle"></strong>
-<label><input type="checkbox" id="p0" onchange="sync()">Front</label><label><input type="checkbox" id="p1" onchange="sync()">Back</label>
-<label><input type="checkbox" id="p2" onchange="sync()">Left</label><label><input type="checkbox" id="p3" onchange="sync()">Right</label>
-<label><input type="checkbox" id="p4" onchange="sync()">Bottom</label><label><input type="checkbox" id="p5" onchange="sync()">Lid</label>
-<button onclick="closeParts()">Done</button></div>
-<p><span id="status"></span><button onclick="closeParts();add(values(rows()[rows().length-1]));sync()">Add row like last</button></p>
-<fieldset id="testing"><legend>Machinable fit tests</legend>
-<label>Source row <input type="text" id="c6" title="Count rows from the top, starting at 1. Uses that row's joint, width, height and bottom style."></label>
-<label>Pairs <input type="text" id="c7" title="Create 2 through 9 matching tab and socket samples."></label>
-<label>Start <input type="text" id="c8" title="Total clearance for the first pair. Zero is nominal."></label>
-<label>Step <input type="text" id="c9" title="Total clearance added for each successive pair."></label>
-<label>Grip width <input type="text" id="c10" title="Solid stock beyond each mating edge for holding the test pieces."></label>
-<div><label>Engrave depth <input type="text" id="c14" title="Depth from the stock surface in job units. Maximum is one quarter of stock thickness. Test on scrap first."></label>
-<label>Test output <select id="c15" title="Engrave both halves with the selected end mill before socket machining and cutout."><option value="auto">Engrave + cut out</option><option value="vectors">Vectors only</option></select></label>
-<small>Both halves get the signed offset in job units. Use the same end mill for lettering and joints.</small></div>
-<p id="testInfo"></p><div id="samples"></div>
-<small>Each value is the total gap. Half comes off the tab and half is added to the socket. First create and cut the series. Then reopen this tab and click the best fitting pair above to apply its clearance to the source row.</small>
-</fieldset>
-<fieldset id="bottom"><legend>Grooved bottoms &nbsp; / &nbsp; shared settings</legend>
-<label>Panel thickness <input type="text" id="c2" title="Measured thickness of the separate bottom panel."></label>
-<label>Above bottom <input type="text" id="c3" title="From wall bottom to lower edge of groove."></label>
-<label>Groove depth <input type="text" id="c4" title="How far the panel enters each wall. Must be less than wall thickness."></label>
-<label>Fit allowance <input type="text" id="c5" title="Added to the groove width and subtracted once from panel width and depth."></label>
-<label id="include">Panel output <select id="c11" title="Keep thin panel outlines off the wall sheet or show them on a separate vector layer."><option value="walls">Separate sheet</option><option value="all">Include outlines</option></select></label>
-<small>Groove vectors are drawn on the front and both sides. The back stays full height. Create groove toolpaths separately.</small>
-</fieldset>
-<fieldset id="panels"><legend>Thin panel sheet</legend><label>Original wall thickness <input type="text" id="c12" title="Enter the stock thickness used when cutting the walls."> </label>Use panel stock in this job. Only grooved rows with Bottom enabled are included.</fieldset>
-<fieldset><legend>Machining</legend>
-<label>Part gap <input type="text" id="c1" title="Spacing and sheet margin. Allow at least twice the cutter diameter for wall or test layouts."></label>
-<span id="cutterArea"><label>Dogbone offset <input type="text" id="c16" title="Distance past the sharp corner along the diagonal, in job units. Auto uses 4% of cutter radius. Enter 0 to reach the corner or a positive value up to 25% of cutter diameter. This does not change the total joint gap."></label>
-<button type="button" id="resetOffset" title="Restore the original cutter-based dogbone relief" onclick="el('c16').value='Auto';sync()">Auto</button>
-<br><input type="button" class="ToolPicker" id="cutter" value="Select end mill"> <span id="toolName"></span>
-<label id="batchPaths"><select id="c13" title="Choose vectors only for inspection, or generate the original style of profile and dovetail toolpaths."><option value="vectors">Vectors only</option><option value="auto">Create toolpaths</option></select></label></span>
-<small>Profile OUTSIDE relieved parts once. Engrave ON text. Dovetail sockets require toolpaths. Use the same cutter and stock for tests and production.</small>
-</fieldset>
+<div id="headRight"><span id="stockInfo">Stock&nbsp; <b id="stock"></b> <span id="units"></span></span><button type="button" id="helpOpen">? Help</button></div>
+</div>
+
+<div id="tabs">
+<button type="button" id="tab0" class="active">Drawer batch</button><button type="button" id="tab1">Configure / Test</button><button type="button" id="tab2">Bottom panels</button>
+<span id="tabHint"><span class="only-batch">Sizes are finished outside dimensions.</span><span class="only-test">Cut matching pairs, dry-fit them, then apply the best one.</span><span class="only-panels">Load the thin panel stock in this job first.</span></span>
+</div>
+
+<div id="main">
+<div id="left">
+
+<div class="card only-batch">
+<h2>Drawer rows</h2>
+<div class="tblHead"><table><colgroup><col style="width:30px"><col style="width:58px"><col style="width:58px"><col style="width:58px"><col style="width:46px"><col><col style="width:132px"></colgroup>
+<tr><th>#</th><th title="Finished outside width across the front.">Width</th><th title="Finished outside depth from front to back.">Depth</th><th title="Overall box height. An open drawer uses this full wall height.">Height</th><th title="Copies of this size and configuration.">Qty</th><th>Construction</th><th></th></tr></table></div>
+<div id="list"><table><colgroup><col style="width:30px"><col style="width:58px"><col style="width:58px"><col style="width:58px"><col style="width:46px"><col><col style="width:132px"></colgroup>
+<tbody id="boxes"></tbody></table></div>
+<div style="margin-top:10px"><button type="button" id="addRow" class="btn">Add row like last</button></div>
+</div>
+
+<div class="card only-panels">
+<h2>Panel sheet</h2>
+<div class="row"><div class="field"><label for="c12">Original wall thickness</label><input type="text" id="c12" title="Enter the stock thickness used when cutting the walls."></div></div>
+</div>
+
+<div class="card only-test">
+<h2>Test series</h2>
+<div class="row"><div class="field"><label for="c6">Source row</label><select id="c6" title="Count rows from the top, starting at 1. Uses that row's joint, width, height and bottom style."></select></div></div>
+<div class="row four"><div class="field"><label for="c7">Pairs</label><input type="text" id="c7" title="Create 2 through 9 matching tab and socket samples."></div>
+<div class="field"><label for="c8">Start</label><input type="text" id="c8" title="Total clearance for the first pair. Zero is nominal."></div>
+<div class="field"><label for="c9">Step</label><input type="text" id="c9" title="Total clearance added for each successive pair."></div>
+<div class="field"><label for="c10">Grip width</label><input type="text" id="c10" title="Solid stock beyond each mating edge for holding the test pieces."></div></div>
+</div>
+
+<div class="card only-test">
+<h2>Engraving</h2>
+<div class="row"><div class="field"><label for="c14">Engrave depth</label><input type="text" id="c14" title="Depth from the stock surface in job units. Maximum is one quarter of stock thickness. Test on scrap first."></div>
+<div class="field"><label for="c15">Test output</label><select id="c15" title="Engrave both halves with the selected end mill before socket machining and cutout."><option value="auto">Engrave + cut out</option><option value="vectors">Vectors only</option></select></div></div>
+</div>
+
+<div class="pair">
+<div class="card only-batch only-panels" id="grooveCard">
+<h2>Grooved bottoms</h2>
+<div class="row"><div class="field"><label for="c2">Panel thickness</label><input type="text" id="c2" title="Measured thickness of the separate bottom panel."></div>
+<div class="field"><label for="c3">Above bottom</label><input type="text" id="c3" title="From wall bottom to lower edge of groove."></div></div>
+<div class="row"><div class="field"><label for="c4">Groove depth</label><input type="text" id="c4" title="How far the panel enters each wall. Must be less than wall thickness."></div>
+<div class="field"><label for="c5">Fit allowance</label><input type="text" id="c5" title="Added to the groove width and subtracted once from panel width and depth."></div></div>
+<div class="row only-batch"><div class="field"><label for="c11">Panel output</label><select id="c11" title="Keep thin panel outlines off the wall sheet or show them on a separate vector layer."><option value="walls">Separate sheet</option><option value="all">Include outlines</option></select></div></div>
+<span class="hint">Vectors only. Make the toolpaths yourself.</span>
+</div>
+<div class="card">
+<h2>Machining</h2>
+<div class="row only-batch only-test"><div class="field"><label for="cutter">Cutter</label><input type="button" class="ToolPicker btn" id="cutter" value="Select end mill"> <span id="toolName"></span></div></div>
+<div class="row"><div class="field"><label for="c1">Part gap</label><input type="text" id="c1" title="Spacing and sheet margin. Allow at least twice the cutter diameter for wall or test layouts."></div>
+<div class="field only-batch only-test"><label for="c16">Dogbone offset</label><div class="offsetWrap"><input type="text" id="c16" title="Distance past the sharp corner along the diagonal, in job units. Auto uses 4% of cutter radius. Enter 0 to reach the corner or a positive value up to 25% of cutter diameter. This does not change the total joint gap."><button type="button" id="resetOffset" class="btn" title="Restore the original cutter-based dogbone relief">Reset</button></div></div></div>
+<div class="row only-batch"><div class="field"><label for="c13">Output</label><select id="c13" title="Choose vectors only for inspection, or generate the original style of profile and dovetail toolpaths."><option value="vectors">Vectors only</option><option value="auto">Create toolpaths</option></select></div></div>
+<span class="hint only-batch">Dovetail sockets need Create toolpaths.</span>
+</div>
+</div>
+
+</div>
+<div id="right">
+
+<div class="card only-batch">
+<h2 id="inspTitle">Row 1</h2>
+<div id="drawing"></div>
+<div class="row"><div class="field"><label for="i4">Wall joint</label><div id="i4" class="seg" title="Use straight fingers or the original 60 degree dovetail geometry. Dovetails require the automatic socket toolpath."><button type="button" data-v="square" class="on" aria-pressed="true">Square</button><button type="button" data-v="dove" aria-pressed="false">Dovetail</button></div></div></div>
+<div class="row"><div class="field"><label for="i5">Joint width</label><input type="text" id="i5" title="Width of a square finger or dovetail neck. Increase it if the selected cutter cannot pass between joints."></div>
+<div class="field"><label for="i6">Total gap</label><input type="text" id="i6" title="Total fit clearance. A positive value narrows the tab by half and widens the socket by half. Negative values tighten the fit."></div></div>
+<div class="row"><div class="field"><label for="i7">Bottom</label><div id="i7" class="seg" title="Joined uses wall stock. Grooved uses a thinner separate panel and three grooves."><button type="button" data-v="groove" class="on" aria-pressed="true">Grooved</button><button type="button" data-v="joined" aria-pressed="false">Joined</button></div></div></div>
+<div class="row"><div class="field"><label for="i8">Top</label><div id="i8" class="seg" title="Open keeps a straight top edge. A flat lid has a pocketed underside. A tabbed lid interlocks with the walls."><button type="button" data-v="open" class="on" aria-pressed="true">Open</button><button type="button" data-v="flat" aria-pressed="false">Flat lid</button><button type="button" data-v="tabs" aria-pressed="false">Tabbed lid</button></div></div></div>
+<div class="row"><div class="field" title="Choose which pieces to include."><label>Parts to include</label>
+<div class="parts"><label for="p0"><input type="checkbox" id="p0">Front</label><label for="p1"><input type="checkbox" id="p1">Back</label><label for="p2"><input type="checkbox" id="p2">Left</label><label for="p3"><input type="checkbox" id="p3">Right</label><label for="p4"><input type="checkbox" id="p4">Bottom</label><label for="p5"><input type="checkbox" id="p5">Lid</label></div>
+</div></div>
+</div>
+
+<div class="card only-test">
+<h2>Matching pairs</h2>
+<p id="testInfo"></p>
+<div id="samples"></div>
+<span class="hint">After cutting, click the pair that fits best to apply its gap to the source row.</span>
+</div>
+
+<div class="card only-panels">
+<h2>What gets cut</h2>
+<p id="panelInfo" class="muted" style="margin:0;font-size:13px"></p>
+</div>
+
+</div>
+</div>
+
+<div id="foot">
+<span id="status"></span>
 <input class="FormButton" id="ButtonOK" type="button" value="Create batch">
 <input class="FormButton" id="ButtonCancel" type="button" value="Cancel">
-<div id="help"><div id="card"><button style="float:right" onclick="el('help').style.display='none'">Close</button>
+</div>
+
+<div id="help"><div id="helpCard"><button type="button" id="helpClose">Close</button>
 <h1>Drawer sizes and joint fit</h1>
 <svg width="660" height="130" viewBox="0 0 660 130" xmlns="http://www.w3.org/2000/svg">
 <g stroke="#165849" stroke-width="2" fill="#dceee6"><path d="M20 15 H95 V40 H130 V75 H95 V100 H20 Z"/><path d="M260 15 H185 V35 H220 V80 H185 V100 H260 Z"/></g>
 <g font-family="Arial" font-size="13" fill="#194f48"><text x="25" y="122">Finger</text><text x="192" y="122">Socket</text><text x="300" y="34">Clearance = socket width minus finger width</text><text x="300" y="62">Split the change equally between tab and socket.</text><text x="300" y="90">The drawing exaggerates the gap for clarity.</text></g></svg>
-<p><b>Drawer batch.</b> Start with one row per size. Copy a row to retain its options. Width runs across the front. Depth runs along the sides. For open drawers, height is the finished wall height. Parts lets you leave out individual pieces.</p>
+<p><b>Drawer batch.</b> Start with one row per size. Copy a row to retain its options. Clicking a row shows its joint, bottom, top and parts on the right. Width runs across the front. Depth runs along the sides. For open drawers, height is the finished wall height. Parts to include lets you leave out individual pieces.</p>
 <p><b>Configure / Test.</b> Use the same material, end mill and job units as the finished drawer. A five-pair inch test starting at 0 with a 0.002 step gives 0, 0.002, 0.004, 0.006 and 0.008 total clearance. Each half gets the same signed clearance. Choose Engrave + cut out and select your end mill, for example a 0.125 inch compression bit. Preview the engraving first.</p>
 <p><b>Assembly.</b> Clean the edges and dry-fit each matching pair at 90 degrees. Apply the best fit to its source row. Recheck after changes to stock, tool or machining setup.</p>
 <p><b>Bottom panels.</b> Cut thin bottoms on a separate sheet. Panel width is inside width plus two groove depths minus fit. Depth is inside depth plus one groove depth minus fit.</p>
-<p><b>Dogbone offset.</b> In Machining, enter the distance the relief extends past the inside corner along its bisector. Larger values remove more material. Zero keeps a circular relief that just reaches the corner. Auto uses 4% of cutter radius (0.0025 in with a 0.125 in bit). V2 limits the offset to one quarter of the cutter diameter. Use the same setting for test pairs and the batch. The engraved number remains the total joint gap.</p>
+<p><b>Dogbone offset.</b> In Machining, enter the distance the relief extends past the inside corner along its bisector. Larger values remove more material. Zero keeps a circular relief that just reaches the corner. Auto uses 4% of cutter radius (0.0025 in with a 0.125 in bit). Reset restores Auto. V2 limits the offset to one quarter of the cutter diameter. Use the same setting for test pairs and the batch. The engraved number remains the total joint gap.</p>
 <p><b>Cutout.</b> Each OUTSIDE layer contains finished outlines with corner relief. Profile OUTSIDE once, with zero additional allowance. Engrave ON the lettering only. Preview holding tabs and cut grooves, ID marks and sockets before releasing parts.</p>
-</div></div></body></html>
+</div></div>
+</body></html>

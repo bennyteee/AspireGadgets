@@ -5,7 +5,7 @@ Install ModifiedBoxCreatorV2.vgadget through Gadgets → Install New Gadget in A
 ## First test
 
 1. Open an empty sheet with the thickness of your actual drawer walls. Set zero and choose your production end mill. Drawer batches default to vectors only. Configure / Test has its own output choice and defaults to Engrave + cut out.
-2. Enter the drawer's outside width, depth and height. For an open drawer, the height is the finished wall height. For a lidded box, height includes the lid. Select the joint, joint width, bottom and top.
+2. Enter the drawer's outside width, depth and height. For an open drawer, the height is the finished wall height. For a lidded box, height includes the lid. Select a row, then set joint, joint width, gap, bottom and top in the panel on the right.
 3. Choose **Configure / Test**. Source row 1 uses the first drawer's wall joint geometry. The test makes one tab piece and one matching socket piece for each setting. It omits the bottom and lid joinery so you can isolate the wall fit. Grip width adds solid stock behind the joint.
 4. For an inch example with 1/2 inch stock, a 1/4 inch end mill and a 6 inch high open drawer, try a 0.625 inch square finger, 2 inch grip and 0.625 inch gap. Five pairs fit across a 32 × 8 inch sheet. The starting values are examples. Check workholding and actual stock.
 5. Select **Engrave + cut out** to create a shallow offset engraving, any dovetail socket paths, then the cutout with one end mill. On the sheet, read from the lower left across, then move up. Each pair stays together, tabs on the left and sockets on the right. Both halves carry the signed total offset in the current job units. For example, +0.004 on an inch sheet means the socket is 0.004 inch wider than the finger.
@@ -28,7 +28,7 @@ Earlier versions put the entire change in the socket. Retest saved settings on a
 
 Under **Machining**, set **Dogbone offset** in the current job units. This is the distance from the theoretical sharp corner to the deepest point of the circular relief along the corner bisector. Increasing the value removes more material at the corner. It leaves the arc endpoints, joint centers and specified tab and socket widths unchanged.
 
-- **Auto** preserves the previous 4% of cutter radius. A 0.125 inch bit gives 0.0025 inch (0.0635 mm).
+- **Auto** preserves the previous 4% of cutter radius. A 0.125 inch bit gives 0.0025 inch (0.0635 mm). Reset restores it.
 - **0** keeps a relief arc reaching the corner with no extra overcut.
 - A custom value replaces the automatic amount. V2 accepts up to one quarter of the cutter diameter (0.03125 inch with a 0.125 inch bit) to limit the extra cut.
 
@@ -36,7 +36,7 @@ The setting is shared across test pairs and drawer rows and remembered separatel
 
 ## Run a batch
 
-Use a row per size or configuration. Copy duplicates all settings. Parts controls individual walls, bottom and lid. Each sheet uses one wall thickness and one end mill. The batch is stored separately for inch and metric jobs. V2 arranges by height without rotating pieces. If a batch will not fit, split it across separate runs. This is a single-sheet layout, not optimized nesting.
+Use a row per size or configuration. Copy duplicates all settings. The panel shows the front wall with the number of fingers the joint width gives. Parts to include, in the panel on the right, controls individual walls, bottom and lid. Each sheet uses one wall thickness and one end mill. The batch is stored separately for inch and metric jobs. V2 arranges by height without rotating pieces. If a batch will not fit, split it across separate runs. This is a single-sheet layout, not optimized nesting.
 
 - **Joined bottom** uses the wall stock and joint style.
 - **Grooved bottom** adds groove vectors to the front and both sides. The back stays full height. The shared fit allowance widens the groove and reduces both panel dimensions. Make the groove toolpaths yourself at the entered depth before cutout.
