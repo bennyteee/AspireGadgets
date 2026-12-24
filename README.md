@@ -14,6 +14,10 @@ Face Builder V2 has a separate download for each Aspire version. Box Creator V2 
 
 ## What's new
 
+- **2026-12-23** — New Cbuilder window with a scale drawing, a live parts list and error marks.
+- **2026-12-23** — Cbuilder dados now match the plywood thickness, and the panels are longer to reach into them.
+- **2026-12-23** — Cbuilder shelves in face frame cabinets now reach the pins on the sides.
+- **2026-12-23** — Cbuilder rows now run top to bottom, so layouts with unequal rows cut differently than before.
 - **2026-12-23** — New Face Builder V2 window with a row list, a side panel for face and hinges, a scale drawing and error marks.
 - **2026-12-23** — Rebuilt the Modified Box Creator V2 window around a row list and a side panel with a front-wall drawing.
 - **2026-12-20** — Added Beadboard faces to Door & Drawer Face Builder V2: paired V-grooves and trim guides for applied moulding.
@@ -114,19 +118,23 @@ Joint fit splits the total clearance in half: for a 0.625 in joint with +0.008 i
 
 Generates flat vector layouts for one cabinet: sides, face frame, bottom, back, top or stretchers, shelves and drawer boxes. The dialog shows the name Cabinet Builder 3.3.
 
-![Cabinet Builder dialog for an 18-inch base cabinet](images/cabinet-builder.png)
+![Cabinet Builder window: the Cabinet tab, a scale drawing of the front view and side panel, and the parts list](images/cabinet-builder.png)
 
 ### Features
 
+- **Two tabs** — **Cabinet** holds the outside sizes, construction, top and toe kick. **Rows & slides** holds the rows, the pattern and the hardware.
 - **Construction and joints** — Frameless (European) or face frame construction, dado or butt side joints, and a butt (flush) or rabbet (inset) back.
 - **Tops, backs and toe kick** — Open top, stretcher web frame or full plywood top, back panel thickness, and an optional toe kick with its own height and depth.
-- **Shelf and drawer layouts** — Presets for equal drawers, equal shelves, one large plus two equal and similar arrangements, or custom rows of drawers and shelves, with shelf pins, fixed dados or a KV rail.
+- **Shelf and drawer layouts** — Presets for equal drawers, equal shelves, one large plus two equal and similar arrangements, or **Custom rows** that set the type and height of each row. Rows run from the top of the cabinet down, with shelf pins, fixed dados or a KV rail.
 - **Blum slide sizing** — Undermount (Tandem) or side-mount slides size the drawer boxes.
+- **Scale drawing** — The **This cabinet** panel draws the front view and the side panel, front edge at the left, with the shelves, drawer boxes, grooves and holes.
+- **Parts list** — The **Parts** table lists every part with its quantity and size.
 - **Output layers** — Draws the cutout, dado, hole and drawer vectors on four named CAD layers.
 
 ### What you still do
 
 - Create every toolpath yourself; the gadget outputs vectors only.
+- Cut the dados half the plywood thickness deep, and the back rabbet as deep as the back is thick. The gadget sets no depths.
 - Work in inches; the gadget has no unit conversion.
 
 [Source](Cbuilder%204.0/)

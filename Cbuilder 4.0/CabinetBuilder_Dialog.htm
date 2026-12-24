@@ -1,405 +1,891 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
-    "http://www.w3.org/TR/html4/strict.dtd">
-<html>
-<head>
-<meta HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
-<style type="text/css">
-html { overflow: auto; }
-body { background-color:#F0F0F0; margin:0; padding:0; }
-body, td, th { font-family:Arial,Helvetica,sans-serif; font-size:12px; }
-
-/* ---- Tabs ---- */
-.tab-bar {
-  display:table; width:100%; border-collapse:collapse;
-  background:#ccc; border-bottom:2px solid #888;
-}
-.tab-btn {
-  display:table-cell; padding:6px 0; text-align:center;
-  cursor:pointer; font-weight:bold; font-size:12px;
-  border-right:1px solid #aaa; color:#555;
-  background:#ddd; width:33%;
-}
-.tab-btn.active { background:#F0F0F0; color:#222; border-bottom:2px solid #F0F0F0; margin-bottom:-2px; }
-.tab-btn:hover  { background:#e8e8e8; }
-.tab-pane { display:none; padding:4px 0 8px 0; }
-.tab-pane.active { display:block; }
-
-/* ---- Form elements ---- */
-.FormButton { font-weight:bold; width:100%; font-family:Arial,Helvetica,sans-serif; font-size:12px; }
-h3 { font-size:12px; font-weight:bold; color:#333; margin:8px 0 4px 0;
-     padding:3px 6px; background:#ddd; border-left:4px solid #777; }
-.row { display:table; width:100%; margin-bottom:4px; }
-.lbl { display:table-cell; width:56%; padding:2px 4px 2px 10px; vertical-align:middle; color:#444; }
-.fld { display:table-cell; width:44%; padding:2px 6px 2px 0; vertical-align:middle; }
-input[type=text] { width:86px; font-size:12px; padding:2px 4px; border:1px solid #aaa; }
-input[type=checkbox] { margin-right:4px; }
-select { width:140px; font-size:12px; padding:2px; border:1px solid #aaa; }
-.hint { color:#888; font-size:10px; padding:0 0 4px 10px; }
-.dimmed { opacity:0.4; pointer-events:none; }
-
-/* ---- Row builder ---- */
-#rowBuilder { margin:4px 10px; }
-.rb-row { display:table; width:100%; margin-bottom:3px; }
-.rb-type { display:table-cell; width:30%; }
-.rb-ht   { display:table-cell; width:40%; padding-left:6px; }
-.rb-del  { display:table-cell; width:30%; padding-left:6px; }
-.rb-type select { width:90px; }
-.rb-ht input    { width:60px; }
-.rb-del button  { font-size:11px; padding:1px 6px; }
-#addRowBtn { margin:4px 10px 0 10px; font-size:11px; padding:2px 10px; }
-.preset-section { margin-bottom:4px; }
+<!DOCTYPE html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="utf-8"><title>Cabinet Builder</title>
+<style>
+html,body{height:100%;margin:0;overflow:hidden}
+*{box-sizing:border-box}
+body{font:14px/1.4 "Segoe UI",Arial,sans-serif;color:#1f2b27;background:#eef1ee}
+button,input,select{font:14px "Segoe UI",Arial;color:#1f2b27}
+button,.FormButton{cursor:pointer}
+button:focus,input:focus,select:focus{outline:2px solid #1f8a70;outline-offset:-2px}
+.btn{height:32px;padding:0 14px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+.btn:hover{background:#eef4f1}
+#head{position:absolute;top:0;left:0;right:0;height:52px;background:#165849;color:#fff;padding:0 16px}
+#head h1{font-size:18px;font-weight:bold;margin:0;line-height:52px;float:left}
+#headRight{float:right;line-height:52px}
+#unitsInfo{color:#fff;font-size:13px;margin-right:14px}
+#unitsInfo b{font-weight:bold}
+#versionInfo{color:#fff;font-size:12px;margin-right:14px}
+#helpOpen{height:32px;padding:0 14px;background:#fff;color:#165849;border:0;border-radius:3px;font-weight:bold;vertical-align:middle}
+#helpOpen:hover{background:#dceee6}
+#tabs{position:absolute;top:52px;left:0;right:0;height:44px;background:#fff;border-bottom:1px solid #d5dcd8;padding:0 16px}
+#tabs button{height:43px;padding:0 14px;background:none;border:0;border-bottom:3px solid transparent;font-size:14px;color:#5b6b64}
+#tabs button:hover{color:#165849}
+#tabs button.active{color:#165849;font-weight:bold;border-bottom-color:#165849}
+#tabHint{float:right;font-size:12px;color:#5b6b64;line-height:40px;margin:0}
+#main{position:absolute;top:96px;bottom:56px;left:0;right:0}
+#left{position:absolute;top:0;bottom:0;left:0;right:396px;overflow-y:auto;padding:12px 16px}
+#right{position:absolute;top:0;bottom:0;right:0;width:396px;overflow-y:auto;padding:12px 16px 12px 0}
+#foot{position:absolute;bottom:0;left:0;right:0;height:56px;background:#fff;border-top:1px solid #d5dcd8;padding:0 16px}
+#status{float:left;line-height:55px;font-size:13px;color:#5b6b64}
+#status.warn{color:#b3261e}
+#foot .FormButton{float:right;height:32px;padding:0 18px;margin-top:12px;margin-left:8px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+#foot .FormButton:hover{background:#eef4f1}
+#foot #ButtonOK{background:#165849;border-color:#165849;color:#fff;font-weight:bold}
+#foot #ButtonOK:hover{background:#1d6b59}
+.card{background:#fff;border:1px solid #d5dcd8;border-radius:4px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;font-weight:bold;margin:0 0 8px}
+.row{overflow:hidden;margin-bottom:8px}
+.row.four>.field{width:calc(25% - 9px)}
+.row>.field{float:left;width:calc(50% - 6px)}
+.row>.field+.field{margin-left:12px}
+.row>.field:only-child{width:100%}
+.row:last-child,.card:last-child{margin-bottom:0}
+label{display:block;font-size:12px;color:#5b6b64;margin-bottom:3px}
+input[type=text],select{width:100%;height:32px;padding:0 8px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+input[type=text]:disabled,select:disabled{background:#eef1ee;color:#5b6b64}
+.hint{display:block;font-size:12px;color:#5b6b64;margin-top:10px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{font-size:12px;color:#5b6b64;text-align:left;font-weight:bold;padding:2px 3px;border-bottom:1px solid #d5dcd8}
+#rows th:first-child,#rows td:first-child{font-weight:bold;padding-left:8px}
+td{padding:1px 3px;text-align:left;border-bottom:1px solid #e3e9e5;font-size:13px;vertical-align:middle}
+td input{width:100%;height:28px;padding:0 6px;border:1px solid #a9b7b0;border-radius:3px;font-size:13px}
+td button{height:26px;padding:0 8px;margin-right:4px;border:1px solid #a9b7b0;border-radius:3px;background:#fff;font-size:12px;white-space:nowrap}
+td button:hover{background:#eef4f1}
+button:disabled,button:disabled:hover{color:#9aa8a1;background:#f3f5f4;cursor:default}
+input.bad{border:1px solid #b3261e;box-shadow:inset 0 0 0 1px #b3261e}
+.seg{overflow:hidden}
+.seg button{float:left;line-height:30px;height:32px;padding:0;width:50%;border:1px solid #a9b7b0;border-left-width:0;background:#fff;font-size:13px;color:#1f2b27;white-space:nowrap}
+.seg button:first-child{border-left-width:1px;border-radius:3px 0 0 3px}
+.seg button:last-child{border-radius:0 3px 3px 0}
+.seg button.on{background:#165849;border-color:#165849;color:#fff;font-weight:bold}
+#topTypeSeg button{width:33.33%}
+#shelfTypeSeg button{width:33.33%}
+#drawing{width:350px;height:228px;background:#f4f8f6;border:1px solid #d5dcd8;border-radius:4px;overflow:hidden}
+#drawing svg{display:block}
+#drawing .cab{fill:#dceee6;stroke:#165849;stroke-width:1.25}
+#drawing .side{fill:#dceee6;stroke:#165849;stroke-width:1.25}
+#drawing .ply{fill:#bcd9cb;stroke:#165849;stroke-width:1}
+#drawing .kick{fill:#9fc3b2;stroke:#165849;stroke-width:1}
+#drawing .frame{fill:#cfe6da;stroke:#165849;stroke-width:1.25}
+#drawing .rowline{stroke:#5b6b64;stroke-width:1}
+#drawing .box{fill:#fff;stroke:#165849;stroke-width:1.25}
+#drawing .shelf{fill:#bcd9cb;stroke:#165849;stroke-width:1}
+#drawing .groove{fill:#8fb8a5;stroke:#5b6b64;stroke-width:.75}
+#drawing .hole{fill:#253d38;stroke:none}
+.drawcap{font-size:12px;color:#5b6b64;line-height:18px;height:18px;margin:0;padding-left:8px;overflow:hidden;white-space:nowrap}
+.drawcap.warn{color:#b3261e}
+#cutNote{float:right;font-weight:normal;margin-top:2px}
+.subfield{float:left;width:calc(50% - 6px)}
+.subfield+.subfield{margin-left:12px}
+#partsCard{padding-bottom:0;margin-bottom:0}
+#partsBox{height:200px;overflow-y:auto}
+#right .card{padding:12px 14px}
+#right #partsCard{padding-bottom:0;margin-bottom:0}
+#right .row{margin-bottom:6px}
+#help{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(20,43,38,.6);z-index:5;overflow:auto}
+#helpCard{width:700px;max-width:95%;background:#fff;margin:25px auto;padding:20px;border-radius:4px}
+#helpCard h2{font-size:16px;margin:0 0 6px}
+#helpCard dl{margin:7px 0}
+#helpCard dt{font-weight:bold;margin-top:7px}
+#helpCard dd{margin:2px 0 0;line-height:1.35}
+#helpTopics{overflow:hidden;margin-bottom:4px}
+#helpTopics .btn{float:left;margin:0 6px 6px 0;padding:0 12px}
+#helpTopics .btn.on{background:#165849;border-color:#165849;color:#fff;font-weight:bold}
+#helpClose{float:right;height:32px;padding:0 14px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+#helpClose:hover{background:#eef4f1}
+.only-cabinet,.only-interior{display:none}
+body.cabinet .only-cabinet{display:block}
+body.interior .only-interior{display:block}
 </style>
+<script>
+var tips={
+ cabWidth:"Outside width of the cabinet from left to right, in inches.",
+ cabHeight:"Outside height from the floor to the top of the sides, toe kick included.",
+ cabDepth:"Outside depth of the sides from front to back, without doors or drawer fronts.",
+ plyThick:"Actual thickness of the sheet used for the case. Measure it, plywood is often thinner than its name.",
+ frameType:"Face frame adds two stiles and two rails to the layout and narrows the drawer opening by both stiles.",
+ ffStileW:"Width of the two upright frame pieces.",
+ ffRailH:"Height of the top and bottom frame pieces.",
+ jointType:"Dado draws grooves on the sides for the bottom and the top, and lengthens those panels to reach into them. Cut the grooves half the plywood thickness deep. Butt draws none.",
+ overcutAmt:"Extra length past the panel edges for dados and the back rabbet, so the bit clears the corners.",
+ backType:"Rabbet draws a rabbet along the back edge of each side and widens the back to match. Flush fits the back between the sides.",
+ backThick:"Actual thickness of the back panel.",
+ topType:"Stretchers are two strips, front and back. Full top is one panel. Open draws no top.",
+ stretcherW:"Front-to-back width of each stretcher.",
+ useToeKick:"Draws a notch at the lower front corner of each side and raises the bottom panel.",
+ toeKickH:"Height of the notch from the floor.",
+ toeKickD:"Depth of the notch from the front edge.",
+ presetSel:"Choose a ready pattern, or Custom rows to set the type and height of each row.",
+ numRowsInput:"Rows in an equal pattern, 1 to 20.",
+ height:"Height of this row in inches. Rows left blank share the space that remains.",
+ slideType:"Sets the clearances and lengths of the drawer boxes. Undermount uses Blum Tandem lengths of 9 to 21 inches. Side mount uses 12 to 22 inches.",
+ shelfType:"Pins draws two columns of six holes in each shelf row. Dado draws one groove for a fixed shelf and lengthens the shelf to reach into it. KV rail draws two upright channels."
+};
+var labels={cabWidth:"Width",cabHeight:"Height",cabDepth:"Depth",plyThick:"Plywood",frameType:"Frame",ffStileW:"Stile width",ffRailH:"Rail height",jointType:"Side joints",overcutAmt:"Dado overcut",backType:"Back",backThick:"Back thickness",topType:"Top",stretcherW:"Stretcher width",useToeKick:"Toe kick",toeKickH:"Kick height",toeKickD:"Kick depth",presetSel:"Pattern",numRowsInput:"Number of rows",height:"Height",slideType:"Drawer slides",shelfType:"Shelf support"};
+var topics=[
+ ["Size",["cabWidth","cabHeight","cabDepth","plyThick"]],
+ ["Construction",["frameType","ffStileW","ffRailH","jointType","overcutAmt","backType","backThick","topType","stretcherW","useToeKick","toeKickH","toeKickD"]],
+ ["Rows",["presetSel","numRowsInput","height"]],
+ ["Hardware",["slideType","shelfType"]]
+];
+var segs=[["frameTypeSeg","frameType"],["jointTypeSeg","jointType"],["backTypeSeg","backType"],["topTypeSeg","topType"],["useToeKickSeg","useToeKick"],["slideTypeSeg","slideType"],["shelfTypeSeg","shelfType"]];
+var fields=["plyThick","cabWidth","cabHeight","cabDepth","backThick","stretcherW","toeKickH","toeKickD","overcutAmt","ffStileW","ffRailH"];
+var rows=[],custom=null,attached=false,typedRows=null;
 
-<script type="text/javascript">
-
-function showTab(name) {
-  var panes = ["tabCabinet","tabInterior","tabHardware"];
-  var btns  = ["btnCabinet","btnInterior","btnHardware"];
-  for (var i=0; i<panes.length; i++) {
-    document.getElementById(panes[i]).className =
-      (panes[i] === "tab"+name) ? "tab-pane active" : "tab-pane";
-    document.getElementById(btns[i]).className =
-      (btns[i] === "btn"+name) ? "tab-btn active" : "tab-btn";
+function el(id){return document.getElementById(id);}
+function trim(v){return String(v).replace(/^\s+|\s+$/g,"");}
+function cleanH(v){return trim(v).replace(/[:,]/g,"?");}
+function num(v){var s=trim(v);if(s==="")return NaN;return Number(s);}
+function fmt(v){
+ if(!isFinite(v))return "";
+ var r=Math.round(v*1000)/1000;
+ if(r===Math.round(r))return String(Math.round(r));
+ var s=r.toFixed(3);
+ return s.replace(/0+$/,"").replace(/\.$/,"");
+}
+function setSeg(id,val){
+ var bs=el(id).getElementsByTagName("button");
+ for(var i=0;i<bs.length;i++){
+  var on=bs[i].getAttribute("data-v")==val;
+  bs[i].className=on?"on":"";
+  bs[i].setAttribute("aria-pressed",on?"true":"false");
+ }
+}
+function patCount(p){
+ if(p==null)p=el("presetSel").value;
+ var n;
+ if(p=="equal"||p=="shelves"){
+  n=parseInt(el("numRowsInput").value,10);
+  if(isNaN(n)||n<1)n=1;
+  if(n>20)n=20;
+  return n;
+ }
+ if(p=="1large2equal"||p=="2equal1large")return 3;
+ if(p=="1large3equal")return 4;
+ return 0;
+}
+function patType(p){return p=="shelves"?"shelf":"drawer";}
+function patternRows(){
+ var p=el("presetSel").value,n=patCount(),r=[],i;
+ for(i=0;i<n;i++)r.push({type:p=="shelves"?"shelf":"drawer",height:""});
+ return r;
+}
+function parseRowString(s){
+ var parts=String(s).split(","),r=[],i;
+ for(i=0;i<parts.length;i++){
+  if(parts[i]==="")continue;
+  var ci=parts[i].indexOf(":"),type=ci<0?parts[i]:parts[i].substring(0,ci),h=ci<0?"":parts[i].substring(ci+1);
+  r.push({type:type=="shelf"?"shelf":"drawer",height:h});
+ }
+ return r;
+}
+function rowStringOf(){
+ var a=[],i;
+ for(i=0;i<rows.length;i++){
+  var h=cleanH(rows[i].height);
+  a.push(rows[i].type+(h===""?"":":"+h));
+ }
+ return a.join(",");
+}
+function slideLen(slide,maxLen){
+ var lens=slide=="undermount"?[21,18,15,12,9]:[22,20,18,16,14,12],i,best=-1;
+ for(i=0;i<lens.length;i++){if(lens[i]<=maxLen){best=lens[i];break;}}
+ if(best<0)best=lens[lens.length-1];
+ return best;
+}
+function rowOpenings(u,preset,rws){
+ var res=[],i;
+ if(preset=="equal"||preset=="shelves"){
+  var n=patCount(preset);
+  for(i=0;i<n;i++)res.push(u/n);
+  return res;
+ }
+ var w=null;
+ if(preset=="1large2equal")w=[1,1,1.5];
+ else if(preset=="1large3equal")w=[1,1,1,1.5];
+ else if(preset=="2equal1large")w=[1.5,1,1];
+ if(w){
+  var tot=0;
+  for(i=0;i<w.length;i++)tot+=w[i];
+  for(i=0;i<w.length;i++)res.push(u*w[i]/tot);
+  return res;
+ }
+ var given=0,blanks=0;
+ for(i=0;i<rws.length;i++){
+  var h=num(rws[i].height);
+  if(rws[i].height!==""&&!isNaN(h)){res.push(h);given+=h;}
+  else{res.push(NaN);blanks++;}
+ }
+ if(blanks>0){
+  var share=(u-given)/blanks;
+  for(i=0;i<res.length;i++)if(isNaN(res[i]))res[i]=share;
+ }
+ return res;
+}
+function model(){
+ var W=num(el("cabWidth").value),H=num(el("cabHeight").value),D=num(el("cabDepth").value),
+     p=num(el("plyThick").value),b=num(el("backThick").value);
+ if(!(W>0)||!(H>0)||!(D>0)||!(p>0)||!(b>0))return null;
+ var kick=el("useToeKick").value=="yes";
+ var t=kick?num(el("toeKickH").value):0;
+ if(isNaN(t))return null;
+ var td=kick?num(el("toeKickD").value):0;
+ if(kick&&isNaN(td))return null;
+ var frame=el("frameType").value=="faceframe";
+ var stile=frame?num(el("ffStileW").value):0,rail=frame?num(el("ffRailH").value):0;
+ if(frame&&(isNaN(stile)||isNaN(rail)))return null;
+ var top=el("topType").value,sw=0;
+ if(top=="stretchers"){sw=num(el("stretcherW").value);if(isNaN(sw))return null;}
+ var joint=el("jointType").value,back=el("backType").value,
+     slide=el("slideType").value,shelf=el("shelfType").value,preset=el("presetSel").value;
+ var usable=H-t-2*p;
+ if(!(usable>0))return null;
+ var caseOpening=W-2*p;
+ var opening=frame?caseOpening-2*stile:caseOpening;
+ var tongue=joint=="dado"?W-p:W-2*p;
+ var backW=back=="rabbet"?W-2*p+2*b:W-2*p;
+ var backH=H-t;
+ var wOff,topCl,botCl;
+ if(slide=="undermount"){wOff=1.9375;topCl=0.28125;botCl=0.5625;}
+ else{wOff=1.0;topCl=0.5;botCl=0.5;}
+ var L=slideLen(slide,D-b-1);
+ var opens=rowOpenings(usable,preset,rows);
+ var rowList=[],i,rowTop=H-p,dr=0,sh=0;
+ for(i=0;i<rows.length;i++){
+  var o=opens[i];
+  rowList.push({type:rows[i].type,opening:o,top:rowTop,bottom:rowTop-o,boxW:opening-wOff,boxH:o-topCl-botCl});
+  rowTop-=o;
+  if(rows[i].type=="drawer")dr++;else sh++;
+ }
+ var m={W:W,H:H,D:D,p:p,b:b,t:t,td:td,sw:sw,stile:stile,rail:rail,
+  joint:joint,back:back,top:top,frame:frame,slide:slide,shelf:shelf,kick:kick,preset:preset,
+  usable:usable,caseOpening:caseOpening,opening:opening,tongue:tongue,backW:backW,backH:backH,
+  wOff:wOff,topCl:topCl,botCl:botCl,L:L,opens:opens,rows:rowList,drawerCount:dr,shelfCount:sh};
+ m.parts=buildParts(m);
+ var cnt=0;
+ for(i=0;i<m.parts.length;i++)cnt+=m.parts[i].qty;
+ m.partCount=cnt;
+ return m;
+}
+function buildParts(m){
+ var order=[],map={},i;
+ function add(name,qty,w,h){
+  if(!(w>0)||!(h>0))return;
+  var size=fmt(w)+" x "+fmt(h),k=name+"|"+size,ex=map[k];
+  if(ex)ex.qty+=qty;
+  else{var it={name:name,qty:qty,size:size};map[k]=it;order.push(it);}
+ }
+ if(m.frame){add("Frame stile",2,m.stile,m.H);add("Frame rail",2,m.W-2*m.stile,m.rail);}
+ add("Side",2,m.D,m.H);
+ add("Bottom",1,m.tongue,m.D-m.b);
+ add("Back",1,m.backW,m.backH);
+ if(m.top=="full")add("Top",1,m.tongue,m.D-m.b);
+ if(m.top=="stretchers")add("Stretcher",2,m.tongue,m.sw);
+ for(i=0;i<m.rows.length;i++){
+  var r=m.rows[i];
+  if(r.type=="shelf"){
+   if(m.shelf=="dado")add("Shelf",1,m.W-m.p,m.D-m.b-0.5);
+   else add("Shelf",1,m.caseOpening,m.D-m.b-0.5);
+  }else{
+   add("Drawer side",2,m.L,r.boxH);
+   add("Drawer front",1,r.boxW,r.boxH);
+   add("Drawer back",1,r.boxW,r.boxH-(m.slide=="undermount"?0.5:0));
+   add("Drawer bottom",1,r.boxW-0.75,m.L-0.5);
   }
+ }
+ return order;
 }
-
-function onToeKickChange() {
-  var cb = document.getElementById("toeKickCheck");
-  document.getElementById("useToeKick").value = cb.checked ? "yes" : "no";
-  var cls = cb.checked ? "row" : "row dimmed";
-  document.getElementById("rowTKH").className = cls;
-  document.getElementById("rowTKD").className = cls;
-}
-
-function onPresetChange(sel) {
-  document.getElementById("preset").value = sel.value;
-  var isCustom = (sel.value === "custom");
-  document.getElementById("presetCountRow").className =
-    (!isCustom) ? "row" : "row dimmed";
-  document.getElementById("customBuilder").style.display =
-    isCustom ? "block" : "none";
-  if (!isCustom) syncRowString();
-}
-
-function onNumRowsChange() { syncRowString(); }
-
-var rowData = [];
-
-function addRow() {
-  rowData.push({type:"drawer", height:""});
-  renderRows();
-}
-
-function deleteRow(idx) {
-  rowData.splice(idx, 1);
-  renderRows();
-}
-
-function onRowTypeChange(idx, sel) {
-  rowData[idx].type = sel.value;
-  syncRowString();
-}
-
-function onRowHeightChange(idx, inp) {
-  rowData[idx].height = inp.value;
-  syncRowString();
-}
-
-function renderRows() {
-  var container = document.getElementById("rowBuilder");
-  container.innerHTML = "";
-
-  var hdr = document.createElement("div");
-  hdr.className = "rb-row";
-  hdr.innerHTML =
-    "<span class='rb-type' style='font-weight:bold'>Type</span>" +
-    "<span class='rb-ht'  style='font-weight:bold'>Height\" (blank=fill)</span>" +
-    "<span class='rb-del'></span>";
-  container.appendChild(hdr);
-
-  for (var i=0; i<rowData.length; i++) {
-    (function(idx) {
-      var row = document.createElement("div");
-      row.className = "rb-row";
-
-      var typeSel = "<span class='rb-type'><select onchange='onRowTypeChange(" + idx + ",this)'>" +
-        "<option value='drawer'" + (rowData[idx].type==="drawer"?" selected":"") + ">Drawer</option>" +
-        "<option value='shelf'"  + (rowData[idx].type==="shelf" ?" selected":"") + ">Shelf</option>" +
-        "</select></span>";
-
-      var htInp = "<span class='rb-ht'><input type='text' value='" + rowData[idx].height +
-        "' onchange='onRowHeightChange(" + idx + ",this)' /></span>";
-
-      var delBtn = "<span class='rb-del'><button onclick='deleteRow(" + idx + ")'>X</button></span>";
-
-      row.innerHTML = typeSel + htInp + delBtn;
-      container.appendChild(row);
-    })(i);
+function problems(){
+ var ps=[],i;
+ var W=num(el("cabWidth").value),H=num(el("cabHeight").value),D=num(el("cabDepth").value),
+     p=num(el("plyThick").value),b=num(el("backThick").value);
+ if(!(W>0))ps.push({ids:["cabWidth"],text:"Check the width."});
+ if(!(H>0))ps.push({ids:["cabHeight"],text:"Check the height."});
+ if(!(D>0))ps.push({ids:["cabDepth"],text:"Check the depth."});
+ if(!(p>0))ps.push({ids:["plyThick"],text:"Check the plywood thickness."});
+ if(!(b>0))ps.push({ids:["backThick"],text:"Check the back thickness."});
+ var oc=num(el("overcutAmt").value);
+ if(!(oc>=0))ps.push({ids:["overcutAmt"],text:"Check the dado overcut."});
+ var frame=el("frameType").value=="faceframe",stile=0;
+ if(frame){
+  stile=num(el("ffStileW").value);
+  var rail=num(el("ffRailH").value);
+  if(!(stile>0))ps.push({ids:["ffStileW"],text:"Check the face frame."});
+  if(!(rail>0))ps.push({ids:["ffRailH"],text:"Check the face frame."});
+  if(stile>0&&W>0&&p>0&&!(W-2*p-2*stile>0))
+   ps.push({ids:["ffStileW"],text:"The face frame leaves no opening."});
+  if(rail>0&&H>0&&p>0&&2*rail>=H)
+   ps.push({ids:["ffRailH"],text:"The face frame leaves no opening."});
+ }
+ if(el("topType").value=="stretchers"){
+  var sw=num(el("stretcherW").value);
+  if(!(sw>0))ps.push({ids:["stretcherW"],text:"Check the stretcher width."});
+  else if(D>0&&b>0&&!(2*sw<=D-b))ps.push({ids:["stretcherW"],text:"Check the stretcher width."});
+ }
+ var kick=el("useToeKick").value=="yes",t=kick?num(el("toeKickH").value):0;
+ if(kick){
+  var td=num(el("toeKickD").value);
+  if(!(t>0))ps.push({ids:["toeKickH"],text:"Check the toe kick."});
+  if(D>0&&!(td>0&&td<D))ps.push({ids:["toeKickD"],text:"Check the toe kick."});
+ }
+ var tallOk=H>0&&p>0&&(!kick||t>0);
+ if(tallOk&&!(H>t+2*p))
+  ps.push({ids:["cabHeight"],text:"The cabinet is too short for the toe kick and panels."});
+ var preset=el("presetSel").value;
+ if(preset=="equal"||preset=="shelves"){
+  var nv=trim(el("numRowsInput").value),n=Number(nv);
+  if(!(nv!==""&&isFinite(n)&&n%1==0&&n>=1&&n<=20))
+   ps.push({ids:["numRowsInput"],text:"Use 1 to 20 rows."});
+ }
+ if(preset=="custom"){
+  var given=0,blanks=0,filled=[];
+  for(i=0;i<rows.length;i++){
+   var s=trim(rows[i].height);
+   if(s===""){blanks++;continue;}
+   var h=Number(s);
+   if(!(h>0))ps.push({ids:[i],text:"Row "+(i+1)+": check the height."});
+   else{given+=h;filled.push(i);}
   }
-
-  syncRowString();
-}
-
-function syncRowString() {
-  var preset = document.getElementById("presetSel").value;
-  var str = "";
-
-  if (preset === "custom") {
-    var parts = [];
-    for (var i=0; i<rowData.length; i++) {
-      var h = rowData[i].height.trim();
-      parts.push(rowData[i].type + (h ? ":"+h : ""));
+  if(filled.length&&tallOk){
+   var usable=H-t-2*p;
+   if(usable>0&&(given>usable+1e-6||(blanks>0&&given>=usable-1e-6)))
+    ps.push({ids:filled,text:"The rows need more than the "+fmt(usable)+" in opening."});
+  }
+ }
+ var hasDrawer=false;
+ for(i=0;i<rows.length;i++)if(rows[i].type=="drawer")hasDrawer=true;
+ if(hasDrawer){
+  var slide=el("slideType").value,um=slide=="undermount";
+  var wOff=um?1.9375:1.0,cl=um?0.28125+0.5625:1.0;
+  if(W>0&&p>0&&(!frame||stile>0)){
+   var opening=W-2*p-(frame?2*stile:0);
+   if(!(opening-wOff>0.75))ps.push({ids:["cabWidth"],text:"The cabinet is too narrow for drawers."});
+  }
+  if(D>0&&b>0&&!(D-b-1>=(um?9:12)))
+   ps.push({ids:["cabDepth"],text:"The cabinet is too shallow for the slides."});
+  if(W>0&&p>0&&tallOk&&(!frame||stile>0)){
+   var usable2=H-t-2*p;
+   if(usable2>0){
+    var opens=rowOpenings(usable2,preset,rows);
+    var lowId=preset=="custom"?null:preset=="equal"||preset=="shelves"?["numRowsInput"]:[];
+    for(i=0;i<rows.length;i++){
+     if(rows[i].type!="drawer")continue;
+     if(!(opens[i]-cl>(um?0.5:0)))
+      ps.push({ids:preset=="custom"?[i]:lowId,text:"Row "+(i+1)+": too low for a drawer box."});
     }
-    str = parts.join(",");
-  } else {
-    var n = parseInt(document.getElementById("numRowsInput").value, 10) || 1;
-    var presetMap = {
-      "shelves"     : "shelf",
-      "equal"       : "drawer",
-      "1large2equal": "drawer,drawer,drawer",
-      "1large3equal": "drawer,drawer,drawer,drawer",
-      "2equal1large": "drawer,drawer,drawer"
-    };
-    if (presetMap[preset]) {
-      if (preset === "shelves" || preset === "equal") {
-        var parts = [];
-        for (var j=0; j<n; j++) parts.push(presetMap[preset]);
-        str = parts.join(",");
-      } else {
-        str = presetMap[preset];
-      }
-    } else {
-      str = "drawer";
-    }
+   }
   }
-
-  document.getElementById("rowString").value = str;
-  document.getElementById("numRows").value = str.split(",").length.toString();
+ }
+ return ps;
 }
-
-function setHidden(id, val) {
-  document.getElementById(id).value = val;
+function problemIds(ps){
+ var ids=[],i,j;
+ for(i=0;i<ps.length;i++)for(j=0;j<ps[i].ids.length;j++)ids.push(ps[i].ids[j]);
+ return ids;
 }
-
-function init() {
-  showTab('Cabinet');
-  rowData = [{type:"drawer",height:""},{type:"drawer",height:""},{type:"drawer",height:""}];
-  renderRows();
-  onToeKickChange();
-  syncRowString();
+function rowHeightInputs(){
+ var tb=el("rows"),a=[],i;
+ for(i=0;i<tb.rows.length;i++){
+  var ins=tb.rows[i].cells[2].getElementsByTagName("input");
+  if(ins.length)a.push(ins[0]);
+ }
+ return a;
 }
+function markInputs(){
+ var ps=problems(),ids=problemIds(ps),i;
+ var all=rowHeightInputs();
+ for(i=0;i<all.length;i++)all[i].className="";
+ for(i=0;i<fields.length;i++)el(fields[i]).className="";
+ el("numRowsInput").className="";
+ for(i=0;i<ids.length;i++){
+  var id=ids[i];
+  if(typeof id=="number"){if(id<all.length)all[id].className="bad";}
+  else el(id).className="bad";
+ }
+ return ps;
+}
+function cutNote(m){
+ var a=[];
+ if(m&&(m.joint=="dado"||(m.shelf=="dado"&&m.shelfCount>0)))a.push("Cut dados "+fmt(m.p/2)+" in deep");
+ if(m&&m.back=="rabbet")a.push("rabbet "+fmt(m.b)+" in");
+ var s=a.join(", ");
+ if(s)s=s.charAt(0).toUpperCase()+s.slice(1);
+ return s;
+}
+function renderParts(m){
+ var tb=el("parts");
+ while(tb.rows.length)tb.deleteRow(0);
+ el("cutNote").textContent=m?cutNote(m):"";
+ if(!m)return;
+ for(var i=0;i<m.parts.length;i++){
+  var r=tb.insertRow(-1);
+  r.insertCell(-1).textContent=m.parts[i].name;
+  r.insertCell(-1).textContent=String(m.parts[i].qty);
+  r.insertCell(-1).textContent=m.parts[i].size;
+ }
+}
+function setStatus(m){
+ var s=el("status");
+ var ps=markInputs(),bad=ps.length?ps[0].text:null;
+ s.className=bad?"warn":"";
+ if(bad){s.textContent=bad;return;}
+ if(!m){s.textContent="";return;}
+ var t=m.partCount+" part"+(m.partCount==1?"":"s");
+ if(m.drawerCount>0)t+=", "+m.drawerCount+" drawer"+(m.drawerCount==1?"":"s")+" with "+fmt(m.L)+" in slides";
+ if(m.shelfCount>0)t+=", "+m.shelfCount+" "+(m.shelfCount==1?"shelf":"shelves");
+ s.textContent=t;
+}
+function drawCabinet(m){
+ var d=el("drawing");
+ while(d.firstChild)d.removeChild(d.firstChild);
+ function cap(txt){var c=document.createElement("div");c.className="drawcap";c.textContent=txt;d.appendChild(c);}
+ if(!m){cap("Enter valid sizes to see the cabinet.");return;}
+ var W=m.W,H=m.H,D=m.D,p=m.p,b=m.b,t=m.t,td=m.td,sw=m.sw;
+ var s=Math.min(190/H,296/(W+D));
+ var contentW=W*s+24+D*s;
+ var ox=(350-contentW)/2;
+ var cabY=(210-H*s)/2;
+ var base=cabY+H*s;
+ var sideX=ox+W*s+24;
+ function fx(x){return Math.round((ox+x*s)*1000)/1000;}
+ function fs(dd){return Math.round((sideX+dd*s)*1000)/1000;}
+ function fy(h){return Math.round((base-h*s)*1000)/1000;}
+ function rw(w){return Math.round(w*s*1000)/1000;}
+ var NS="http://www.w3.org/2000/svg";
+ var svg=document.createElementNS(NS,"svg");
+ svg.setAttribute("width","350");
+ svg.setAttribute("height","210");
+ svg.setAttribute("role","img");
+ svg.setAttribute("aria-label","Front view. Side panel, front edge at the left.");
+ function rect(cls,x,yBot,w,h){
+  if(!(w>0)||!(h>0))return;
+  var r=document.createElementNS(NS,"rect");
+  r.setAttribute("class",cls);
+  r.setAttribute("x",x);r.setAttribute("y",fy(yBot+h));
+  r.setAttribute("width",rw(w));r.setAttribute("height",rw(h));
+  svg.appendChild(r);
+ }
+ function circle(cx,cy,rr){
+  var c=document.createElementNS(NS,"circle");
+  c.setAttribute("class","hole");
+  c.setAttribute("cx",cx);c.setAttribute("cy",fy(cy));
+  c.setAttribute("r",String(rr));
+  svg.appendChild(c);
+ }
+ function rowline(y){
+  var l=document.createElementNS(NS,"line");
+  l.setAttribute("class","rowline");
+  l.setAttribute("x1",fx(p));l.setAttribute("x2",fx(W-p));
+  l.setAttribute("y1",fy(y));l.setAttribute("y2",fy(y));
+  svg.appendChild(l);
+ }
+ var i,j,r;
+ // front view body
+ rect("cab",fx(0),0,W,H);
+ if(t>0)rect("kick",fx(0),0,W,t);
+ // case sides, bottom, top (ply)
+ rect("ply",fx(0),0,p,H);
+ rect("ply",fx(W-p),0,p,H);
+ rect("ply",fx(p),t,W-2*p,p);
+ if(m.top!="none")rect("ply",fx(p),H-p,W-2*p,p);
+ // shelves (before the face frame)
+ for(i=0;i<m.rows.length;i++){
+  r=m.rows[i];
+  if(r.type=="shelf")rect("shelf",fx(p),r.top-r.opening/2-p/2,W-2*p,p);
+ }
+ // face frame
+ if(m.frame){
+  rect("frame",fx(0),0,m.stile,H);
+  rect("frame",fx(W-m.stile),0,m.stile,H);
+  rect("frame",fx(m.stile),H-m.rail,W-2*m.stile,m.rail);
+  rect("frame",fx(m.stile),0,W-2*m.stile,m.rail);
+ }
+ // drawer boxes
+ for(i=0;i<m.rows.length;i++){
+  r=m.rows[i];
+  if(r.type=="drawer")rect("box",fx((W-r.boxW)/2),r.bottom+m.botCl,r.boxW,r.boxH);
+ }
+ // row lines between rows
+ for(i=0;i<m.rows.length-1;i++)rowline(m.rows[i].bottom);
+ // side panel, front edge at the left
+ rect("side",fs(0),0,D,H);
+ if(t>0)rect("kick",fs(0),0,td,t);
+ // grooves and holes on the side
+ if(m.joint=="dado"){
+  rect("groove",fs(0),t,D,p);
+  if(m.top=="full")rect("groove",fs(0),H-p,D,p);
+  else if(m.top=="stretchers"){
+   rect("groove",fs(0),H-p,sw,p);
+   rect("groove",fs(D-b-sw),H-p,sw,p);
+  }
+ }
+ if(m.back=="rabbet")rect("groove",fs(D-b),0,b,H);
+ for(i=0;i<m.rows.length;i++){
+  r=m.rows[i];
+  var rc=r.top-r.opening/2;
+  if(r.type=="shelf"){
+   if(m.shelf=="pins"){
+    for(j=0;j<6;j++){
+     var hh=rc-r.opening/2+r.opening*(j+1)/7;
+     circle(fs(1.5),hh,1.5);
+     circle(fs(D-1.5),hh,1.5);
+    }
+   }else if(m.shelf=="dado"){
+    rect("groove",fs(0),rc-p/2,D,p);
+   }else if(m.shelf=="kv"){
+    rect("groove",fs(1.5-0.3125),rc-r.opening/2,0.625,r.opening);
+    rect("groove",fs(D-1.5-0.3125),rc-r.opening/2,0.625,r.opening);
+   }
+  }else{
+   var hy=m.slide=="undermount"?r.bottom+0.9375:rc;
+   circle(fs(1.456),hy,1.5);
+   circle(fs(D/2),hy,1.5);
+   circle(fs(D-2),hy,1.5);
+  }
+ }
+ d.appendChild(svg);
+ cap("Front view. Side panel, front edge at the left.");
+}
+function makeRow(i){
+ var tb=el("rows"),r=tb.insertRow(-1),o=rows[i],locked=el("presetSel").value!="custom";
+ var td=r.insertCell(-1);td.className="num";
+ td=r.insertCell(-1);
+ var sel=document.createElement("select");
+ sel.appendChild(new Option("Drawer","drawer"));
+ sel.appendChild(new Option("Shelf","shelf"));
+ sel.value=o.type;
+ sel.disabled=locked;
+ (function(oo){sel.onchange=function(){oo.type=sel.value;sync();};})(o);
+ td.appendChild(sel);
+ td=r.insertCell(-1);
+ var inp=document.createElement("input");
+ inp.type="text";
+ inp.value=o.height;
+ inp.disabled=locked;
+ inp.title=tips.height;
+ (function(oo){
+  inp.oninput=inp.onkeyup=inp.onchange=function(){oo.height=inp.value;sync();};
+ })(o);
+ td.appendChild(inp);
+ td=r.insertCell(-1);
+ td=r.insertCell(-1);
+ var cp=document.createElement("button");
+ cp.type="button";cp.setAttribute("data-act","copy");cp.textContent="Copy";cp.disabled=locked;
+ (function(oo){cp.onclick=function(){
+  var at=rows.indexOf(oo);
+  rows.splice(at+1,0,{type:oo.type,height:oo.height});
+  rebuild();
+ };})(o);
+ var rm=document.createElement("button");
+ rm.type="button";rm.setAttribute("data-act","remove");rm.textContent="Remove";rm.disabled=locked;
+ (function(oo){rm.onclick=function(){
+  var at=rows.indexOf(oo);
+  if(at<0)return;
+  rows.splice(at,1);
+  rebuild();
+ };})(o);
+ td.appendChild(cp);td.appendChild(rm);
+ r._o=o;
+}
+function rebuild(){
+ var tb=el("rows");
+ while(tb.rows.length)tb.deleteRow(0);
+ for(var i=0;i<rows.length;i++)makeRow(i);
+ sync();
+}
+function applyStates(){
+ var p=el("presetSel").value,eq=p=="equal"||p=="shelves",locked=p!="custom";
+ el("numRowsInput").disabled=!eq;
+ el("addRow").disabled=locked;
+ el("rowHint").textContent=locked?"Choose Custom rows to edit types and heights.":"Leave a height blank to share the space that is left.";
+ var ff=el("frameType").value=="faceframe";
+ el("ffStileW").disabled=!ff;
+ el("ffRailH").disabled=!ff;
+ el("stretcherW").disabled=el("topType").value!="stretchers";
+ var kick=el("useToeKick").value=="no";
+ el("toeKickH").disabled=kick;
+ el("toeKickD").disabled=kick;
+}
+function sync(){
+ var p=el("presetSel").value;
+ if(p=="custom"&&custom==null){
+  custom=[];
+  var old=el("preset").value,n=patCount(old),i;
+  for(i=0;i<n;i++)custom.push({type:patType(old),height:""});
+ }
+ el("preset").value=p;
+ el("numRows").value=String(p=="custom"?rows.length:patCount());
+ if(p!="equal"&&p!="shelves")el("numRowsInput").value=String(p=="custom"?rows.length:patCount());
+ el("rowString").value=rowStringOf();
+ applyStates();
+ var m=model();
+ var opens=m?m.opens:null;
+ var tb=el("rows");
+ for(var i=0;i<tb.rows.length;i++){
+  var o=tb.rows[i]._o;
+  tb.rows[i].cells[0].textContent=String(i+1);
+  if(opens&&i<opens.length&&isFinite(opens[i]))tb.rows[i].cells[3].textContent=fmt(opens[i])+" in";
+  else tb.rows[i].cells[3].textContent="";
+ }
+ renderParts(m);
+ drawCabinet(m);
+ setStatus(m);
+}
+function reset(){
+ var p=el("preset").value;
+ el("presetSel").value=p;
+ if(p=="equal"||p=="shelves"){
+  var n=parseInt(el("numRows").value,10);
+  if(isNaN(n))n=3;
+  typedRows=String(n);
+  el("numRowsInput").value=String(n);
+ }else el("numRowsInput").value="3";
+ for(var i=0;i<segs.length;i++)setSeg(segs[i][0],el(segs[i][1]).value);
+ if(p=="custom"){
+  custom=parseRowString(el("rowString").value);
+  rows=custom;
+ }else{
+  custom=null;
+  rows=patternRows();
+ }
+ rebuild();
+}
+function switchTab(m){
+ document.body.className=m;
+ el("tab0").className=m=="cabinet"?"active":"";
+ el("tab1").className=m=="interior"?"active":"";
+}
+function fillTopics(){
+ for(var i=0;i<topics.length;i++){
+  var box=el("topic"+i);
+  while(box.childNodes.length>1)box.removeChild(box.lastChild);
+  var dl=document.createElement("dl");
+  for(var j=0;j<topics[i][1].length;j++){
+   var k=topics[i][1][j];
+   var dt=document.createElement("dt");dt.textContent=labels[k];
+   var dd=document.createElement("dd");dd.textContent=tips[k];
+   dl.appendChild(dt);dl.appendChild(dd);
+  }
+  box.appendChild(dl);
+ }
+}
+function openHelp(i){
+ for(var j=0;j<4;j++)el("topic"+j).style.display=j==i?"block":"none";
+ for(j=0;j<4;j++)el("ht"+j).className=j==i?"btn on":"btn";
+ el("help").style.display="block";
+}
+function closeHelp(){el("help").style.display="none";el("helpOpen").focus();}
+function helpKey(e){
+ e=e||window.event;
+ if(e.keyCode==27&&el("help").style.display!="none"){
+  if(e.preventDefault)e.preventDefault();
+  e.returnValue=false;
+  if(e.stopPropagation)e.stopPropagation();
+  e.cancelBubble=true;
+  closeHelp();
+  return false;
+ }
+}
+function scrollRow(tr){
+ var left=el("left");
+ var rowBox=tr.getBoundingClientRect(),leftBox=left.getBoundingClientRect();
+ if(rowBox.bottom>leftBox.bottom)left.scrollTop+=rowBox.bottom-leftBox.bottom;
+ else if(rowBox.top<leftBox.top)left.scrollTop-=leftBox.top-rowBox.top;
+}
+function init(){
+ if(!el("preset").value||!el("frameType").value||!el("cabWidth").value){window.setTimeout(init,50);return;}
+ if(!attached){
+  attached=true;
+  for(var i=0;i<fields.length;i++){
+   (function(id){
+    var e=el(id);
+    e.onkeyup=e.oninput=e.onchange=function(){sync();};
+   })(fields[i]);
+  }
+  for(i=0;i<segs.length;i++){
+   (function(segId,hiddenId){
+    var bs=el(segId).getElementsByTagName("button");
+    for(var b=0;b<bs.length;b++){
+     (function(btn){
+      btn.onclick=function(){
+       el(hiddenId).value=btn.getAttribute("data-v");
+       setSeg(segId,btn.getAttribute("data-v"));
+       sync();
+      };
+     })(bs[b]);
+    }
+   })(segs[i][0],segs[i][1]);
+  }
+  el("presetSel").onchange=function(){
+   var p=el("presetSel").value,old=el("preset").value;
+   if(old=="custom")custom=rows;
+   if(p=="custom"){
+    if(custom==null){
+     custom=[];
+     var n=patCount(old),i;
+     for(i=0;i<n;i++)custom.push({type:patType(old),height:""});
+    }
+    rows=custom;
+   }else{
+    if((p=="equal"||p=="shelves")&&typedRows!=null)el("numRowsInput").value=typedRows;
+    rows=patternRows();
+   }
+   rebuild();
+  };
+  el("numRowsInput").onkeyup=el("numRowsInput").oninput=el("numRowsInput").onchange=function(){
+   var n=patCount();
+   typedRows=trim(el("numRowsInput").value);
+   if(rows.length!=n){
+    rows=patternRows();
+    rebuild();
+   }else sync();
+  };
+  el("addRow").onclick=function(){
+   rows.push({type:"drawer",height:""});
+   rebuild();
+   var tb=el("rows");
+   if(tb.rows.length)scrollRow(tb.rows[tb.rows.length-1]);
+  };
+  el("tab0").onclick=function(){switchTab("cabinet");};
+  el("tab1").onclick=function(){switchTab("interior");};
+  el("helpOpen").onclick=function(){openHelp(0);};
+  el("helpClose").onclick=closeHelp;
+  document.addEventListener("keydown",helpKey,false);
+  for(var t=0;t<4;t++){
+   (function(k){el("ht"+k).onclick=function(){openHelp(k);};})(t);
+  }
+  fillTopics();
+  for(i=0;i<segs.length;i++)el(segs[i][0]).title=tips[segs[i][1]];
+  for(i=0;i<fields.length;i++)el(fields[i]).title=tips[fields[i]];
+  el("presetSel").title=tips.presetSel;
+  el("numRowsInput").title=tips.numRowsInput;
+ }
+ reset();
+ window.setTimeout(sync,400);
+}
+</script></head>
+<body class="cabinet" onload="init()">
+<input type="text" id="jointType" style="display:none"><input type="text" id="backType" style="display:none"><input type="text" id="topType" style="display:none"><input type="text" id="useToeKick" style="display:none"><input type="text" id="frameType" style="display:none"><input type="text" id="slideType" style="display:none"><input type="text" id="shelfType" style="display:none"><input type="text" id="preset" style="display:none"><input type="text" id="numRows" style="display:none"><input type="text" id="rowString" style="display:none">
 
-</script>
-<title>Cabinet Builder</title>
-</head>
-<body bgcolor="#efefef" onload="init()">
-
-<input type="hidden" id="useToeKick" name="useToeKick" value="yes"/>
-<input type="hidden" id="jointType"  name="jointType"  value="dado"/>
-<input type="hidden" id="backType"   name="backType"   value="butt"/>
-<input type="hidden" id="topType"    name="topType"    value="stretchers"/>
-<input type="hidden" id="stretcherW" name="stretcherW" value="4.0"/>
-<input type="hidden" id="frameType"  name="frameType"  value="frameless"/>
-<input type="hidden" id="slideType"  name="slideType"  value="undermount"/>
-<input type="hidden" id="shelfType"  name="shelfType"  value="pins"/>
-<input type="hidden" id="preset"     name="preset"     value="equal"/>
-<input type="hidden" id="numRows"    name="numRows"    value="3"/>
-<input type="hidden" id="rowString"  name="rowString"  value="drawer,drawer,drawer"/>
-<input type="hidden" id="overcutAmt" name="overcutAmt" value="0.125"/>
-<input type="hidden" id="ffStileW"   name="ffStileW"   value="1.5"/>
-<input type="hidden" id="ffRailH"    name="ffRailH"    value="1.5"/>
-
-<div class="tab-bar">
-  <span class="tab-btn active" id="btnCabinet"  onclick="showTab('Cabinet')">Cabinet</span>
-  <span class="tab-btn"        id="btnInterior" onclick="showTab('Interior')">Interior</span>
-  <span class="tab-btn"        id="btnHardware" onclick="showTab('Hardware')">Hardware</span>
+<div id="head">
+<h1><span id="GadgetTitle">Cabinet Builder</span></h1>
+<div id="headRight"><span id="unitsInfo">Units&nbsp; <b>inches</b></span><span id="versionInfo">Version&nbsp; <span id="GadgetVersion"></span></span><button type="button" id="helpOpen">? Help</button></div>
 </div>
 
-<div class="tab-pane active" id="tabCabinet">
-  <div class="hint" style="margin-top:6px">All dimensions in inches.</div>
-
-  <h3>Material</h3>
-  <div class="row">
-    <span class="lbl">Plywood Thickness:</span>
-    <span class="fld"><input type="text" id="plyThick" name="plyThick" value="0.75"/></span>
-  </div>
-
-  <h3>Cabinet Dimensions</h3>
-  <div class="row">
-    <span class="lbl">Width (left to right):</span>
-    <span class="fld"><input type="text" id="cabWidth" name="cabWidth" value="18.0"/></span>
-  </div>
-  <div class="row">
-    <span class="lbl">Height (floor to top):</span>
-    <span class="fld"><input type="text" id="cabHeight" name="cabHeight" value="34.5"/></span>
-  </div>
-  <div class="row">
-    <span class="lbl">Depth (front to back):</span>
-    <span class="fld"><input type="text" id="cabDepth" name="cabDepth" value="24.0"/></span>
-  </div>
-
-  <h3>CNC Machining</h3>
-  <div class="row">
-    <span class="lbl">Dado Over-cut:</span>
-    <span class="fld"><input type="text" onchange="setHidden('overcutAmt',this.value)" value="0.125"/></span>
-  </div>
-
-  <h3>Joinery</h3>
-  <div class="row">
-    <span class="lbl">Side Joint Type:</span>
-    <span class="fld">
-      <select onchange="setHidden('jointType',this.value)">
-        <option value="dado" selected>Dado</option>
-        <option value="butt">Butt Joint</option>
-      </select>
-    </span>
-  </div>
-  <div class="row">
-    <span class="lbl">Back Attachment:</span>
-    <span class="fld">
-      <select onchange="setHidden('backType',this.value)">
-        <option value="butt" selected>Butt (flush)</option>
-        <option value="rabbet">Rabbet (inset)</option>
-      </select>
-    </span>
-  </div>
-  <div class="row">
-    <span class="lbl">Back Panel Thickness:</span>
-    <span class="fld"><input type="text" id="backThick" name="backThick" value="0.25"/></span>
-  </div>
-
-  <h3>Top Construction</h3>
-  <div class="row">
-    <span class="lbl">Top Style:</span>
-    <span class="fld">
-      <select onchange="setHidden('topType',this.value); document.getElementById('rowStretcher').className = (this.value==='stretchers') ? 'row' : 'row dimmed';">
-        <option value="none">None (Open Top)</option>
-        <option value="stretchers" selected>Stretchers (Web Frame)</option>
-        <option value="full">Full Plywood Top</option>
-      </select>
-    </span>
-  </div>
-  <div class="row" id="rowStretcher">
-    <span class="lbl">Stretcher Width:</span>
-    <span class="fld"><input type="text" onchange="setHidden('stretcherW',this.value)" value="4.0"/></span>
-  </div>
-
-  <h3>Toe Kick</h3>
-  <div class="row">
-    <span class="lbl">
-      <input type="checkbox" id="toeKickCheck" checked onchange="onToeKickChange()"/>
-      Include Toe Kick
-    </span>
-  </div>
-  <div class="row" id="rowTKH">
-    <span class="lbl">Toe Kick Height:</span>
-    <span class="fld"><input type="text" id="toeKickH" name="toeKickH" value="3.5"/></span>
-  </div>
-  <div class="row" id="rowTKD">
-    <span class="lbl">Toe Kick Depth:</span>
-    <span class="fld"><input type="text" id="toeKickD" name="toeKickD" value="3.0"/></span>
-  </div>
+<div id="tabs">
+<button type="button" id="tab0" class="active">Cabinet</button><button type="button" id="tab1">Rows &amp; slides</button>
+<span id="tabHint"><span class="only-cabinet">One cabinet, outside dimensions.</span><span class="only-interior">Rows run from the top of the cabinet down.</span></span>
 </div>
 
-<div class="tab-pane" id="tabInterior">
-  <div class="hint" style="margin-top:6px">Define shelf and drawer layout top to bottom.</div>
+<div id="main">
+<div id="left">
 
-  <h3>Layout Preset</h3>
-  <div class="row preset-section">
-    <span class="lbl">Pattern:</span>
-    <span class="fld">
-      <select id="presetSel" onchange="onPresetChange(this)">
-        <option value="equal"        selected>Equal Drawers</option>
-        <option value="shelves">Equal Shelves</option>
-        <option value="1large2equal">1 Large + 2 Equal (bottom large)</option>
-        <option value="1large3equal">1 Large + 3 Equal (bottom large)</option>
-        <option value="2equal1large">2 Equal + 1 Large (top large)</option>
-        <option value="custom">Custom...</option>
-      </select>
-    </span>
-  </div>
-  <div class="row" id="presetCountRow">
-    <span class="lbl">Number of Rows:</span>
-    <span class="fld">
-      <input type="text" id="numRowsInput" value="3"
-             onchange="onNumRowsChange()" style="width:50px"/>
-    </span>
-  </div>
-
-  <div id="customBuilder" style="display:none">
-    <h3>Custom Rows (top to bottom)</h3>
-    <div id="rowBuilder"></div>
-    <button id="addRowBtn" onclick="addRow()">+ Add Row</button>
-  </div>
-
-  <h3>Shelf Support (when rows contain shelves)</h3>
-  <div class="row">
-    <span class="lbl">Shelf Support Type:</span>
-    <span class="fld">
-      <select onchange="setHidden('shelfType',this.value)">
-        <option value="pins" selected>Shelf Pins</option>
-        <option value="dado">Dado (fixed)</option>
-        <option value="kv">KV Rail</option>
-      </select>
-    </span>
-  </div>
+<div class="card only-cabinet">
+<h2>Size</h2>
+<div class="row four">
+<div class="field"><label for="cabWidth">Width</label><input type="text" id="cabWidth" title="Outside width of the cabinet from left to right, in inches."></div>
+<div class="field"><label for="cabHeight">Height</label><input type="text" id="cabHeight" title="Outside height from the floor to the top of the sides, toe kick included."></div>
+<div class="field"><label for="cabDepth">Depth</label><input type="text" id="cabDepth" title="Outside depth of the sides from front to back, without doors or drawer fronts."></div>
+<div class="field"><label for="plyThick">Plywood</label><input type="text" id="plyThick" title="Actual thickness of the sheet used for the case. Measure it, plywood is often thinner than its name."></div>
+</div>
 </div>
 
-<div class="tab-pane" id="tabHardware">
-  <div class="hint" style="margin-top:6px">Hardware settings affect drawer box sizing.</div>
-
-  <h3>Frame Type</h3>
-  <div class="row">
-    <span class="lbl">Construction Style:</span>
-    <span class="fld">
-      <select onchange="setHidden('frameType',this.value)">
-        <option value="frameless" selected>Frameless (European)</option>
-        <option value="faceframe">Face Frame</option>
-      </select>
-    </span>
-  </div>
-  <div class="row">
-    <span class="lbl">Face Stile Width:</span>
-    <span class="fld"><input type="text" onchange="setHidden('ffStileW',this.value)" value="1.5"/></span>
-  </div>
-  <div class="row">
-    <span class="lbl">Face Rail Height:</span>
-    <span class="fld"><input type="text" onchange="setHidden('ffRailH',this.value)" value="1.5"/></span>
-  </div>
-
-  <h3>Drawer Slides</h3>
-  <div class="row">
-    <span class="lbl">Slide Type:</span>
-    <span class="fld">
-      <select onchange="setHidden('slideType',this.value)">
-        <option value="undermount" selected>Blum Undermount (Tandem)</option>
-        <option value="sidemount">Blum Side Mount</option>
-      </select>
-    </span>
-  </div>
+<div class="card only-cabinet">
+<h2>Construction</h2>
+<div class="row">
+<div class="field"><label>Frame</label><div id="frameTypeSeg" class="seg" title="Face frame adds two stiles and two rails to the layout and narrows the opening by both stiles."><button type="button" data-v="frameless" class="on" aria-pressed="true">Frameless</button><button type="button" data-v="faceframe" aria-pressed="false">Face frame</button></div></div>
+<div class="field">
+<div class="subfield"><label for="ffStileW">Stile width</label><input type="text" id="ffStileW" title="Width of the two upright frame pieces."></div>
+<div class="subfield"><label for="ffRailH">Rail height</label><input type="text" id="ffRailH" title="Height of the top and bottom frame pieces."></div>
+</div>
+</div>
+<div class="row">
+<div class="field"><label>Side joints</label><div id="jointTypeSeg" class="seg" title="Dado draws grooves on the sides for the bottom and the top. Butt draws none."><button type="button" data-v="dado" class="on" aria-pressed="true">Dado</button><button type="button" data-v="butt" aria-pressed="false">Butt</button></div></div>
+<div class="field"><label for="overcutAmt">Dado overcut</label><input type="text" id="overcutAmt" title="Extra length past the panel edges for dados and the back rabbet, so the bit clears the corners."></div>
+</div>
+<div class="row">
+<div class="field"><label>Back</label><div id="backTypeSeg" class="seg" title="Rabbet draws a rabbet along the back edge of each side and widens the back to match. Flush fits the back between the sides."><button type="button" data-v="butt" class="on" aria-pressed="true">Flush</button><button type="button" data-v="rabbet" aria-pressed="false">Rabbet</button></div></div>
+<div class="field"><label for="backThick">Back thickness</label><input type="text" id="backThick" title="Actual thickness of the back panel."></div>
+</div>
 </div>
 
-<table border="0" bgcolor="#efefef"
-       style="width:100%; margin:0; font-family:'Lucida Sans Unicode','Lucida Grande',sans-serif;">
-  <tr><td colspan="5"><hr width="100%"></td></tr>
-  <tr>
-    <td style="width:20%"></td>
-    <td style="width:20%">
-      <input class="FormButton" type="button"
-        style="font-weight:bold;width:100%;font-family:'Lucida Sans Unicode','Lucida Grande',sans-serif;font-size:12px;"
-        id="ButtonOK" value="OK">
-    </td>
-    <td style="width:20%"></td>
-    <td style="width:20%">
-      <input class="FormButton" type="button"
-        style="font-weight:bold;width:100%;font-family:'Lucida Sans Unicode','Lucida Grande',sans-serif;font-size:12px;"
-        id="ButtonCancel" value="Cancel">
-    </td>
-    <td align="right" valign="bottom"
-        style="width:20%; color:#999999; font-size:10px; padding-right:6px;">
-      <span id="GadgetVersion"></span>
-    </td>
-  </tr>
-</table>
-</body>
-</html>
+<div class="card only-cabinet">
+<h2>Top and toe kick</h2>
+<div class="row">
+<div class="field"><label>Top</label><div id="topTypeSeg" class="seg" title="Stretchers are two strips, front and back. Full top is one panel. Open draws no top."><button type="button" data-v="none" class="on" aria-pressed="true">Open</button><button type="button" data-v="stretchers" aria-pressed="false">Stretchers</button><button type="button" data-v="full" aria-pressed="false">Full top</button></div></div>
+<div class="field"><label for="stretcherW">Stretcher width</label><input type="text" id="stretcherW" title="Front-to-back width of each stretcher."></div>
+</div>
+<div class="row">
+<div class="field"><label>Toe kick</label><div id="useToeKickSeg" class="seg" title="Draws a notch at the lower front corner of each side and raises the bottom panel."><button type="button" data-v="yes" class="on" aria-pressed="true">Yes</button><button type="button" data-v="no" aria-pressed="false">No</button></div></div>
+<div class="field">
+<div class="subfield"><label for="toeKickH">Kick height</label><input type="text" id="toeKickH" title="Height of the notch from the floor."></div>
+<div class="subfield"><label for="toeKickD">Kick depth</label><input type="text" id="toeKickD" title="Depth of the notch from the front edge."></div>
+</div>
+</div>
+</div>
+
+<div class="card only-interior">
+<h2>Layout</h2>
+<div class="row">
+<div class="field"><label for="presetSel">Pattern</label><select id="presetSel" title="Choose a ready pattern, or Custom rows to set the type and height of each row.">
+<option value="equal">Equal drawers</option>
+<option value="shelves">Equal shelves</option>
+<option value="1large2equal">2 equal, 1 large at the bottom</option>
+<option value="1large3equal">3 equal, 1 large at the bottom</option>
+<option value="2equal1large">1 large at the top, 2 equal</option>
+<option value="custom">Custom rows</option>
+</select></div>
+<div class="field"><label for="numRowsInput">Number of rows</label><input type="text" id="numRowsInput" title="Rows in an equal pattern, 1 to 20."></div>
+</div>
+</div>
+
+<div class="card only-interior">
+<h2>Rows, top to bottom</h2>
+<table><colgroup><col style="width:30px"><col style="width:120px"><col style="width:120px"><col><col style="width:132px"></colgroup>
+<thead><tr><th>#</th><th>Type</th><th>Height</th><th>Opening</th><th></th></tr></thead>
+<tbody id="rows"></tbody></table>
+<div style="margin-top:10px"><button type="button" id="addRow" class="btn">Add row</button></div>
+<span class="hint" id="rowHint"></span>
+</div>
+
+<div class="card only-interior">
+<h2>Hardware</h2>
+<div class="row">
+<div class="field"><label>Drawer slides</label><div id="slideTypeSeg" class="seg" title="Sets the clearances and lengths of the drawer boxes. Undermount uses Blum Tandem lengths of 9 to 21 inches. Side mount uses 12 to 22 inches."><button type="button" data-v="undermount" class="on" aria-pressed="true">Undermount</button><button type="button" data-v="sidemount" aria-pressed="false">Side mount</button></div></div>
+<div class="field"><label>Shelf support</label><div id="shelfTypeSeg" class="seg" title="Pins draws two columns of six holes in each shelf row. Dado draws one fixed groove. KV rail draws two upright channels."><button type="button" data-v="pins" class="on" aria-pressed="true">Pins</button><button type="button" data-v="dado" aria-pressed="false">Dado</button><button type="button" data-v="kv" aria-pressed="false">KV rail</button></div></div>
+</div>
+</div>
+
+</div>
+<div id="right">
+
+<div class="card">
+<h2>This cabinet</h2>
+<div id="drawing"><p class="drawcap" id="drawingCap"></p></div>
+</div>
+
+<div class="card" id="partsCard">
+<h2>Parts<span id="cutNote" class="hint"></span></h2>
+<div id="partsBox">
+<table><colgroup><col style="width:46%"><col style="width:16%"><col></colgroup><thead><tr><th>Part</th><th>Qty</th><th>Size</th></tr></thead>
+<tbody id="parts"></tbody></table>
+</div>
+</div>
+
+</div>
+</div>
+
+<div id="foot">
+<span id="status"></span>
+<input class="FormButton" id="ButtonOK" type="button" value="Create parts">
+<input class="FormButton" id="ButtonCancel" type="button" value="Cancel">
+</div>
+
+<div id="help" role="dialog" aria-label="Cabinet help"><div id="helpCard"><button type="button" id="helpClose">Close</button>
+<div id="helpTopics"><button type="button" id="ht0" class="btn">Size</button><button type="button" id="ht1" class="btn">Construction</button><button type="button" id="ht2" class="btn">Rows</button><button type="button" id="ht3" class="btn">Hardware</button></div>
+<div id="topic0"><h2>Size</h2></div>
+<div id="topic1"><h2>Construction</h2></div>
+<div id="topic2"><h2>Rows</h2></div>
+<div id="topic3"><h2>Hardware</h2></div>
+</div></div>
+</body></html>
