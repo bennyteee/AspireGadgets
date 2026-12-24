@@ -53,10 +53,11 @@ function DrawCircle(layer, cx, cy, r)
   layer:AddObject(CreateCadContour(c), false)
 end
 
--- Dado groove: runs full panel width, overcut extends left and right
-function DrawDadoGroove(layer, panel_x, panel_w, y_bottom, groove_depth, overcut)
+-- Dado groove: runs full panel width, overcut extends left and right.
+-- groove_h is the drawn groove height (ply); dado_depth stays the cutting depth.
+function DrawDadoGroove(layer, panel_x, panel_w, y_bottom, groove_h, overcut)
   local ex = overcut or 0.0
-  DrawRect(layer, panel_x - ex, y_bottom, panel_w + (ex * 2), groove_depth)
+  DrawRect(layer, panel_x - ex, y_bottom, panel_w + (ex * 2), groove_h)
 end
 
 -- Rabbet along one vertical edge of the side panel.
@@ -297,14 +298,15 @@ function BuildCabinet(job, params)
     if joint_type == "dado" then
       -- Bottom dado runs full width — overcut direction flips with mirror
       -- but since DrawDadoGroove extends equally left and right, no change needed
-      DrawDadoGroove(l_dad, sx, side_w, eff_tk_h, dado_depth, overcut)
+      DrawDadoGroove(l_dad, sx, side_w, eff_tk_h, ply, overcut)
 
       if top_type == "full" then
-        DrawDadoGroove(l_dad, sx, side_w, side_h - ply, dado_depth, overcut)
+        DrawDadoGroove(l_dad, sx, side_w, side_h - ply, ply, overcut)
       elseif top_type == "stretchers" then
         -- Front stretcher pocket: near front edge
         -- Back stretcher pocket: near back edge
-        -- These flip with mirror
+        -- These flip with mirror. Nominal starts (not mirrored), then each
+        -- pocket extends by overcut at both ends so the stretcher seats fully.
         local front_sx, back_sx
         if mirrored then
           -- front = right side, back = left side
@@ -312,11 +314,11 @@ function BuildCabinet(job, params)
           back_sx  = sx + back_thick
         else
           -- front = left side, back = right side
-          front_sx = sx - overcut
+          front_sx = sx
           back_sx  = sx + side_w - back_thick - stretcher_w
         end
-        DrawRect(l_dad, front_sx, side_h - ply, stretcher_w + overcut, dado_depth)
-        DrawRect(l_dad, back_sx,  side_h - ply, stretcher_w + overcut, dado_depth)
+        DrawRect(l_dad, front_sx - overcut, side_h - ply, stretcher_w + (2 * overcut), ply)
+        DrawRect(l_dad, back_sx  - overcut, side_h - ply, stretcher_w + (2 * overcut), ply)
       end
     end
 
@@ -325,14 +327,17 @@ function BuildCabinet(job, params)
       DrawRabbetNotch(l_dad, sx, side_w, side_h, back_thick, overcut, mirrored)
     end
 
-    -- Interior shelf / drawer joinery
-    local cursor_y = floor_y
+    -- Interior shelf / drawer joinery.
+    -- Rows are listed top to bottom; walk down from the top so row 1
+    -- touches the top of the cabinet and any free space stays at the bottom.
+    local cursor_y = ceil_y
     for _, row in ipairs(rows) do
       local rh = row.height
+      cursor_y = cursor_y - rh
       if row.rtype == "shelf" then
         if shelf_type == "dado" then
           DrawDadoGroove(l_dad, sx, side_w,
-                         cursor_y + (rh / 2) - (dado_depth / 2), dado_depth, overcut)
+                         cursor_y + (rh / 2) - (ply / 2), ply, overcut)
         elseif shelf_type == "pins" then
           -- Pin holes are symmetric — no mirror needed
           DrawShelfPinHoles(l_hol, sx, side_w, cursor_y, cursor_y + rh, 6, hw_inset)
@@ -350,7 +355,6 @@ function BuildCabinet(job, params)
         -- Drawer holes: front/back positions flip with mirror
         DrawDrawerHoles(l_hol, sx, side_w, slide_hole_y, mirrored)
       end
-      cursor_y = cursor_y + rh
     end
   end
 
@@ -362,8 +366,9 @@ function BuildCabinet(job, params)
   DrawSidePanel(cx, true)
   cx = cx + side_w + gap
 
-  -- Bottom panel
-  local bot_w = cab_w - (2 * ply)
+  -- Bottom panel. Panels reach into the dados with a tongue of two groove depths.
+  local tongue = (joint_type == "dado") and (2 * dado_depth) or 0
+  local bot_w = cab_w - (2 * ply) + tongue
   local bot_d = cab_d - back_thick
   DrawRect(l_cab, cx, 0, bot_w, bot_d)
   cx = cx + bot_w + gap
@@ -379,8 +384,8 @@ function BuildCabinet(job, params)
   DrawRect(l_cab, cx, 0, back_w, back_h)
   cx = cx + back_w + gap
 
-  -- Top panel or stretchers
-  local top_w = cab_w - (2 * ply)
+  -- Top panel or stretchers (same tongue as the bottom panel)
+  local top_w = cab_w - (2 * ply) + tongue
   if top_type == "full" then
     local top_d = cab_d - back_thick
     DrawRect(l_cab, cx, 0, top_w, top_d)
@@ -392,9 +397,14 @@ function BuildCabinet(job, params)
     cx = cx + top_w + gap
   end
 
-  -- Shelf and drawer box panels
+  -- Shelf and drawer box panels.
+  -- Shelves span the opening between the sides regardless of face frame or
+  -- joint type; a face frame would otherwise leave them short of the pins.
   local shelf_d = cab_d - back_thick - 0.5
-  local shelf_w = opening_w
+  local shelf_w = cab_w - (2 * ply)
+  if shelf_type == "dado" then
+    shelf_w = shelf_w + (2 * dado_depth)
+  end
 
   for _, row in ipairs(rows) do
     local rh = row.height
@@ -425,7 +435,24 @@ function BuildCabinet(job, params)
   end
 
   job:Refresh2DView()
-  return true, box_depth, slide_data.name
+
+  -- Cut-depth notes for the final message, returned for main to append.
+  local has_shelf_dado = false
+  if shelf_type == "dado" then
+    for _, row in ipairs(rows) do
+      if row.rtype == "shelf" then has_shelf_dado = true break end
+    end
+  end
+  local dado_note = nil
+  if joint_type == "dado" or has_shelf_dado then
+    dado_note = string.format('Cut dados %.3f" deep.', dado_depth)
+  end
+  local rabbet_note = nil
+  if back_type == "rabbet" then
+    rabbet_note = string.format('Cut the back rabbet %.3f" deep.', back_thick)
+  end
+
+  return true, box_depth, slide_data.name, dado_note, rabbet_note
 end
 
 -- ============================================================
@@ -439,7 +466,7 @@ function main(script_path)
   end
 
   local html_path = "file:" .. script_path .. "\\CabinetBuilder_Dialog.htm"
-  local dialog = HTML_Dialog(false, html_path, 480, 750, g_title)
+  local dialog = HTML_Dialog(false, html_path, 1040, 760, g_title)
 
   dialog:AddLabelField("GadgetTitle",   g_title)
   dialog:AddLabelField("GadgetVersion", g_version)
@@ -509,9 +536,12 @@ function main(script_path)
     return false
   end
 
-  local ok, hw_size, hw_name = BuildCabinet(job, p)
+  local ok, hw_size, hw_name, dado_note, rabbet_note = BuildCabinet(job, p)
 
   if ok then
+    local extra = ""
+    if dado_note then extra = extra .. "\n" .. dado_note end
+    if rabbet_note then extra = extra .. "\n" .. rabbet_note end
     DisplayMessageBox(string.format(
       "Cabinet Builder v%s complete!\n\n" ..
       "Cabinet: %.2f\" W x %.2f\" H x %.2f\" D\n" ..
@@ -521,7 +551,7 @@ function main(script_path)
       "   - CB - Cutout\n" ..
       "   - CB - Dados\n" ..
       "   - CB - Holes\n" ..
-      "   - CB - Drawers",
+      "   - CB - Drawers" .. extra,
       g_version, p.cab_w, p.cab_h, p.cab_d,
       p.top_type, hw_name, hw_size))
   end
