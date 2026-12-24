@@ -14,6 +14,7 @@ Face Builder V2 has a separate download for each Aspire version. Box Creator V2 
 
 ## What's new
 
+- **2026-12-23** — New Face Builder V2 window with a row list, a side panel for face and hinges, a scale drawing and error marks.
 - **2026-12-23** — Rebuilt the Modified Box Creator V2 window around a row list and a side panel with a front-wall drawing.
 - **2026-12-20** — Added Beadboard faces to Door & Drawer Face Builder V2: paired V-grooves and trim guides for applied moulding.
 - **2026-12-20** — Added a separate Face Builder V2 download for Aspire 12, with tool selection that works the way Aspire 12 expects.
@@ -41,7 +42,7 @@ Lays out a batch of inset cabinet doors and drawer fronts on a sheet, machines s
 ### Features
 
 - **Face styles** — Slab, Shaker and Beadboard rows in one batch. Beadboard cuts paired V-grooves and leaves trim guides so applied moulding fits inside the pocket.
-- **Pulls and matched pairs** — Pull holes with a chosen diameter and spacing, centered or at a custom position. A matched pair enters one leaf size; the right leaf mirrors the pull.
+- **Pulls and pairs** — Pull holes with a chosen diameter and spacing, centered or at a custom position. A row set to **Pair** enters one leaf size; the right leaf mirrors the pull.
 - **Blum hinges and mounts** — 110° inset CLIP top hinges with screw-on, press-in or INSERTA fixings, and flush blocking, extended plate, direct frame or frameless mounting.
 - **Hinge spacing** — Even spacing from the top and bottom, or your own cup centers measured from the door top.
 - **Jigs** — Compact reversible or full-height drilling templates drawn on a separate sheet.
@@ -49,9 +50,9 @@ Lays out a batch of inset cabinet doors and drawer fronts on a sheet, machines s
 
 ### Hinges
 
-Set hinges per row: hand, mount, fixing, door thickness, reveal and spacing. The gadget checks the reveal against the Blum minimum table for your door thickness.
+Choose the hinge settings per row in the side panel: side, mount, fixing, door thickness, reveal and spacing. The gadget checks the reveal against the Blum minimum table for your door thickness.
 
-![Hinge settings panel for a matched-pair shaker door](images/face-builder-v2-hinges.png)
+![Hinge settings in the side panel for a paired shaker door](images/face-builder-v2-hinges.png)
 
 ### Report
 
@@ -63,8 +64,8 @@ The hardware summary shows totals by part number, blocking thicknesses for each 
 
 1. Open a job with material. For hinge work, start on the front of an empty double-sided sheet and set the flip direction and actual stock thickness.
 2. Enter finished sizes in job units, with reveals already deducted. The gadget never resizes a door.
-3. Click **Set hinges** on a row to choose hand, mount, fixing and spacing.
-4. Pick the three tools for shaker and beadboard rows: two end mills and a V-bit.
+3. Select a row and open **Hinges** in the side panel to choose side, mount, fixing and spacing.
+4. On the **Frame & tools** tab, pick the three cutters for shaker and beadboard rows: two end mills and a V-bit.
 5. Choose an output mode, then preview the toolpaths before cutting.
 
 ### What you still do

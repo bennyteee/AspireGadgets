@@ -1,223 +1,921 @@
 <!DOCTYPE html>
-<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><title>Door &amp; Drawer Face Builder V2</title>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="utf-8"><title>Door &amp; Drawer Face Builder V2</title>
 <style>
-body{font:14px Arial,sans-serif;color:#243831;background:#f6f5ef;margin:22px}
-h1{font-size:23px;margin:0 0 6px}p{line-height:1.5}table{border-collapse:collapse;background:white;width:100%}
-th,td{padding:5px 2px;text-align:left;border-bottom:1px solid #cad1cb}th{font-size:12px}
-input,select,button{font:13px Arial;padding:4px}td input{width:49px}input:disabled{background:#eee;color:#888}
-#list{max-height:260px;overflow:auto}.actions{margin:16px 0}.FormButton{padding:6px 16px}
-.helpBtn{font-size:12px;padding:2px 6px;color:#145a4b;cursor:pointer}
-#helpBox{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:#66736f;background:rgba(26,42,38,.55);z-index:99;overflow:auto}
-#helpCard{width:76%;max-width:620px;margin:18px auto;padding:16px 22px;background:white;border:1px solid #52675e}
-#helpCard h2{margin:0 0 8px}#helpCard svg{display:block;width:100%;height:145px;background:#f4f8f6}#helpCard dt{font-weight:bold;margin-top:7px}#helpCard dd{margin:2px 0 0;line-height:1.35}
-#hardware,#run{background:#e4efe9;padding:10px;border-left:4px solid #23624d;margin-top:8px}
-#hardware label,#run label{display:inline-block;margin:4px 9px 4px 0;font-size:12px}
-#hardware input,#run input{width:68px}#hardware #a8{width:184px}
-#hardware button,#ButtonOK{background:#185944;color:white;border:1px solid #185944;padding:6px 14px}
-#hardware p,#run p{margin:3px;font-size:12px}#list{max-height:170px}
-body{margin:14px} .actions{margin:7px 0} fieldset{margin:6px 0}
+html,body{height:100%;margin:0;overflow:hidden}
+*{box-sizing:border-box}
+body{font:14px/1.4 "Segoe UI",Arial,sans-serif;color:#1f2b27;background:#eef1ee}
+button,input,select{font:14px "Segoe UI",Arial;color:#1f2b27}
+button,.FormButton,.ToolPicker{cursor:pointer}
+button:focus,input:focus,select:focus{outline:2px solid #1f8a70;outline-offset:-2px}
+.btn{height:32px;padding:0 14px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+.btn:hover{background:#eef4f1}
+#head{position:absolute;top:0;left:0;right:0;height:52px;background:#165849;color:#fff;padding:0 16px}
+#head h1{font-size:18px;font-weight:bold;margin:0;line-height:52px;float:left}
+#headRight{float:right;line-height:52px}
+#unitsInfo{color:#fff;font-size:13px;margin-right:14px}
+#unitsInfo b{font-weight:bold}
+#helpOpen{height:32px;padding:0 14px;background:#fff;color:#165849;border:0;border-radius:3px;font-weight:bold;vertical-align:middle}
+#helpOpen:hover{background:#dceee6}
+#tabs{position:absolute;top:52px;left:0;right:0;height:44px;background:#fff;border-bottom:1px solid #d5dcd8;padding:0 16px}
+#tabs button{height:43px;padding:0 14px;background:none;border:0;border-bottom:3px solid transparent;font-size:14px;color:#5b6b64}
+#tabs button:hover{color:#165849}
+#tabs button.active{color:#165849;font-weight:bold;border-bottom-color:#165849}
+#tabHint{float:right;font-size:12px;color:#5b6b64;line-height:40px;margin:0}
+#main{position:absolute;top:96px;bottom:56px;left:0;right:0}
+#left{position:absolute;top:0;bottom:0;left:0;right:396px;overflow-y:auto;padding:12px 16px}
+#right{position:absolute;top:0;bottom:0;right:0;width:396px;overflow-y:auto;padding:12px 16px 12px 0}
+#foot{position:absolute;bottom:0;left:0;right:0;height:56px;background:#fff;border-top:1px solid #d5dcd8;padding:0 16px}
+#status{float:left;line-height:55px;font-size:13px;color:#5b6b64}
+#status.warn{color:#b3261e}
+#foot .FormButton{float:right;height:32px;padding:0 18px;margin-top:12px;margin-left:8px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+#foot .FormButton:hover{background:#eef4f1}
+#foot #ButtonOK{background:#165849;border-color:#165849;color:#fff;font-weight:bold}
+#foot #ButtonOK:hover{background:#1d6b59}
+.card{background:#fff;border:1px solid #d5dcd8;border-radius:4px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;font-weight:bold;margin:0 0 8px}
+.row{overflow:hidden;margin-bottom:8px}
+.row.four>.field{width:calc(25% - 9px)}
+.row.three>.field{width:calc(33.33% - 8px)}
+.row>.field{float:left;width:calc(50% - 6px)}
+.row>.field+.field{margin-left:12px}
+.row>.field:only-child{width:100%}
+.row:last-child,.card:last-child{margin-bottom:0}
+label{display:block;font-size:12px;color:#5b6b64;margin-bottom:3px}
+input[type=text],select{width:100%;height:32px;padding:0 8px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+input[type=text]:disabled,select:disabled{background:#eef1ee;color:#5b6b64}
+.hint{display:block;font-size:12px;color:#5b6b64;margin-top:10px}
+#jig .row{margin-bottom:2px}
+#jig .hint{margin-top:4px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{font-size:12px;color:#5b6b64;text-align:left;font-weight:bold;padding:4px 3px;border-bottom:1px solid #d5dcd8}
+#faces th:first-child,#faces td:first-child{font-weight:bold;padding-left:8px}
+td{padding:5px 3px;text-align:left;border-bottom:1px solid #e3e9e5;font-size:13px;vertical-align:middle}
+td input{width:100%;height:28px;padding:0 6px;border:1px solid #a9b7b0;border-radius:3px;font-size:13px}
+#faces tr:nth-child(odd){background:#f7faf8}
+#faces td button{height:26px;padding:0 8px;margin-right:4px;border:1px solid #a9b7b0;border-radius:3px;background:#fff;font-size:12px;white-space:nowrap}
+#faces td:last-child{white-space:nowrap}
+#faces td button:hover{background:#eef4f1}
+#faces tr.sel{background:#e2f0ea}
+#faces tr.sel td:first-child{box-shadow:inset 3px 0 0 #165849}
+#faces tr.sel td{border-bottom-color:#bcd4c9}
+input.bad{border:1px solid #b3261e;box-shadow:inset 0 0 0 1px #b3261e}
+.toolRow{overflow:hidden;margin-bottom:8px}
+.toolRow label{float:left;width:210px;line-height:32px;margin:0;font-size:13px;color:#1f2b27}
+.toolRow .btn{float:left;width:80px;padding:0}
+.toolRow span{float:left;line-height:32px;margin-left:8px;font-size:12px;color:#5b6b64;white-space:nowrap}
+.seg{overflow:hidden}
+.seg button{float:left;line-height:30px;height:32px;padding:0;width:50%;border:1px solid #a9b7b0;border-left-width:0;background:#fff;font-size:13px;color:#1f2b27;white-space:nowrap}
+.seg button:first-child{border-left-width:1px;border-radius:3px 0 0 3px}
+.seg button:last-child{border-radius:0 3px 3px 0}
+.seg button.on{background:#165849;border-color:#165849;color:#fff;font-weight:bold}
+#f9 button{width:33.33%}
+#f3 button,#a0 button{width:25%}
+#inspLine{overflow:hidden;margin-bottom:8px}
+#inspTitle{float:left;margin:0;line-height:32px}
+#sub{float:right;width:190px}
+#drawing{min-height:112px;margin-bottom:6px}
+#drawing svg{display:block;background:#f4f8f6;border:1px solid #d5dcd8;border-radius:4px}
+#drawing .leaf{fill:#dceee6;stroke:#165849;stroke-width:1.25}
+#drawing .frame{fill:none;stroke:#165849;stroke-width:1.25}
+#drawing .groove{stroke:#5b6b64;stroke-width:1.25}
+#drawing .pull{fill:none;stroke:#253d38;stroke-width:1.5}
+#drawing .cup{fill:none;stroke:#253d38;stroke-width:1}
+.drawcap{font-size:12px;color:#5b6b64;margin-top:4px}
+.drawcap.warn{color:#b3261e}
+#right .card{padding:12px 14px}
+#right .row{margin-bottom:6px}
+#sectionCard svg{display:block;width:344px;height:148px;background:#f4f8f6;border:1px solid #d5dcd8;border-radius:4px;overflow:hidden}
+#toolNote{min-height:20px}
+#help{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(20,43,38,.6);z-index:5;overflow:auto}
+#helpCard{width:700px;max-width:95%;background:#fff;margin:25px auto;padding:20px;border-radius:4px}
+#helpCard h2{font-size:16px;margin:0 0 6px}
+#helpCard svg{display:block;width:100%;height:145px;background:#f4f8f6;margin:9px 0;overflow:hidden}
+#helpCard dl{margin:7px 0}
+#helpCard dt{font-weight:bold;margin-top:7px}
+#helpCard dd{margin:2px 0 0;line-height:1.35}
+#helpTopics{overflow:hidden;margin-bottom:4px}
+#helpTopics .btn{float:left;margin:0 6px 6px 0;padding:0 12px}
+#helpTopics .btn.on{background:#165849;border-color:#165849;color:#fff;font-weight:bold}
+#helpClose{float:right;height:32px;padding:0 14px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+#helpClose:hover{background:#eef4f1}
+.only-faces,.only-tools{display:none}
+body.faces .only-faces{display:block}
+body.tools .only-tools{display:block}
+#hingePane{display:none}
+#hingePane .row{margin-bottom:2px}
+body.sub-hinge #facePane{display:none}
+body.sub-hinge #hingePane{display:block}
 </style>
-<script type="text/javascript">
+<script>
 var fieldHelp={"Width": "Finished outside dimension from the left edge to the right edge.", "Height": "Finished outside dimension from the bottom edge to the top edge.", "Quantity": "Number of identical faces to lay out for this row. Enter a positive whole number. Add another row when dimensions or hardware differ.", "Face style": "Slab creates a flat face. Shaker adds a recessed panel and three machining operations. Beadboard pockets the panel and cuts paired grooves in its floor for applied trim. All styles use the pull settings on their row.", "Pull": "Choose no holes, one screw, or two screws. Horizontal aligns the pair left to right. Vertical aligns it bottom to top.", "Hole diameter": "Finished diameter of each screw hole. Match the clearance hole required by your hardware. The gadget draws a circle for each hole.", "Hole spacing": "Distance between screw centers for a two-screw pull. Each hole sits half this distance from the pull center along the selected direction.", "Position": "Centered places the pull at half the face width and height. Custom enables X and Y. For one screw the pull center is the hole center. For two it is the midpoint.", "X from left": "Horizontal distance from the finished left edge to the pull center, viewed from the front.", "Y from bottom": "Vertical distance from the finished bottom edge to the pull center, viewed from the front.", "Rails": "Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary.", "Stiles": "Width of each vertical frame member. Measure inward from the left or right edge to the pocket boundary.", "Recess depth": "Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire.", "Chamfer offset": "Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel.", "Clear panel": "Choose the larger flat cutter for clearing the panel floor. Its diameter must fit within the recessed panel.", "Finish corners": "Choose the smaller end mill for material left in the four corners. The example uses a 1/8 inch cutter. Its radius determines the remaining floor-corner radius.", "V-bit": "For Beadboard choose a pointed V-bit for both cuts per pair. For Shaker choose the V-bit that will cut the inside bevel. Aspire sharpens the inside corners by raising the tip. The example uses a 60-degree included angle.", "Tool number": "Each picker opens the Aspire tool database. Select the entry with the tool number, diameter, and cutting settings for the cutter in your machine.", "Gap": "Clear distance between adjacent face outlines and the minimum margin at the sheet edges, in job units. The gap is measured between finished outlines. Allow room for your cutout tool.", "Placement": "The first face starts at the lower left. Copies are placed across the sheet in row order and wrap above the tallest face in the preceding band."};
-var fields=["Width","Height","Quantity","Pull","Hole diameter","Hole spacing","Position","X from left","Y from bottom","Face style"];
 function el(id){return document.getElementById(id);}
+function clean(v){return String(v).replace(/[,;]/g,"?");}
+function num(v){var s=String(v).replace(/^\s+|\s+$/g,"");if(s==="")return NaN;return Number(s);}
 function rows(){return el("faces").rows;}
-function widget(row,i){return row.cells[i].firstChild;}
-var active=null;
+function idxOf(o){return list.indexOf(o);}
+var list=[],cur=0;
+var paneIds=["f4","f5","f7","f8","a3","a4","a5","a6","a7","a8","a9","a10","a11","a12"];
+var sharedIds=["gap","rail","stile","depth","offset","trimWidth","pitch","pairGap","vDepth","o1","o2","o3"];
+
 function metric(){return /millimeters/i.test(el("units").innerHTML);}
+function toMM(v){var n=num(v);return isNaN(n)?NaN:metric()?n:n*25.4;}
 function defaults(){
-  return metric()?["none","block","screw","19.05","0","3","88.9","88.9","","2.38125","19.05","2.5","9.525"]:
-  ["none","block","screw","0.75","0","3","3.5","3.5","","0.09375","0.75","0.0984","0.375"];
+ return metric()?["none","block","screw","19.05","0","3","88.9","88.9","","2.38125","19.05","2.5","9.525"]:
+ ["none","block","screw","0.75","0","3","3.5","3.5","","0.09375","0.75","0.0984","0.375"];
 }
-function caption(r){
-  var h=r.hardware;
-  return h[0]=="none"?"Set hinges":(h[0]=="pair"?"Pair":h[0]=="left"?"Left":"Right")+" / "+(h[8].match(/\S+/g)||[]).length.toString().replace(/^0$/,h[5]);
+
+function addFace(a,at){
+ var o={v:[],h:[],tr:null},i;
+ for(i=0;i<10;i++)o.v.push(a[i]==null?"":String(a[i]));
+ var hw=a.length>=23?a.slice(10,23):defaults();
+ for(i=0;i<13;i++)o.h.push(hw[i]==null?"":String(hw[i]));
+ if(at==null||at<0||at>=list.length+1)at=list.length;
+ var r=el("faces").insertRow(at);o.tr=r;list.splice(at,0,o);
+ var td=r.insertCell(-1);
+ var keys=["0","1","2"],titles=["Width","Height","Quantity"];
+ for(i=0;i<3;i++){
+  td=r.insertCell(-1);
+  var w=document.createElement("input");
+  w.type="text";w.setAttribute("data-k",keys[i]);w.value=o.v[i];w.title=fieldHelp[titles[i]];
+  (function(obj,kk,input){
+   input.onkeyup=input.oninput=input.onchange=function(){obj.v[kk]=clean(input.value);sync();};
+   input.addEventListener("focus",function(){select(idxOf(obj));},false);
+  })(o,i,w);
+  td.appendChild(w);
+ }
+ td=r.insertCell(-1);
+ var cp=document.createElement("button");cp.type="button";cp.setAttribute("data-act","copy");cp.title="Duplicate all settings in this row.";cp.textContent="Copy";
+ var rm=document.createElement("button");rm.type="button";rm.setAttribute("data-act","remove");rm.title="Remove this row from the batch.";rm.textContent="Remove";
+ (function(obj){
+  cp.onclick=function(e){if(e.stopPropagation)e.stopPropagation();var at=idxOf(obj)+1;addFace(obj.v.concat(obj.h),at);select(at);sync();};
+  rm.onclick=function(e){if(e.stopPropagation)e.stopPropagation();removeFace(obj);};
+ })(o);
+ var ta=r.insertCell(-1);ta.appendChild(cp);ta.appendChild(rm);
+ r.addEventListener("click",function(){select(idxOf(o));},false);
+ return o;
 }
-// Use the same native hover help as the face table. Labels remain available
-// when the editor disables an input, including fields overridden by custom centers.
+
+function removeFace(o){
+ if(list.length<2){alert("Keep at least one face row.");return;}
+ var i=idxOf(o);
+ el("faces").removeChild(o.tr);
+ list.splice(i,1);
+ if(i<cur)cur--;
+ if(cur>=list.length)cur=list.length-1;
+ select(cur);sync();
+}
+
+function select(i){
+ if(i<0||i>=list.length)return;
+ cur=i;
+ fillInspector(list[i]);
+ markRows();
+ drawFace();
+}
+
+function setSeg(id,val){
+ var bs=el(id).getElementsByTagName("button");
+ for(var i=0;i<bs.length;i++){
+  var on=bs[i].getAttribute("data-v")==val;
+  bs[i].className=on?"on":"";
+  bs[i].setAttribute("aria-pressed",on?"true":"false");
+ }
+}
+
+function fillInspector(o){
+ el("inspTitle").textContent="Row "+(idxOf(o)+1);
+ setSeg("f9",o.v[9]);
+ setSeg("f3",o.v[3]);
+ setSeg("f6",o.v[6]);
+ el("f4").value=o.v[4];
+ el("f5").value=o.v[5];
+ el("f7").value=o.v[7];
+ el("f8").value=o.v[8];
+ applyPullState();
+ setSeg("a0",o.h[0]);
+ for(var i=1;i<13;i++)el("a"+i).value=o.h[i];
+ applyHingeState();
+}
+
+function applyPullState(){
+ var o=list[cur],pull=o.v[3],pos=o.v[6];
+ var no=pull=="none",single=pull=="single",centered=pos=="center";
+ el("f4").disabled=no;
+ el("f5").disabled=no||single;
+ var bs=el("f6").getElementsByTagName("button");
+ for(var i=0;i<bs.length;i++)bs[i].disabled=no;
+ el("f7").disabled=no||centered;
+ el("f8").disabled=no||centered;
+}
+
 function tip(id,text){
-  var control=el(id);
-  control.title=text;
-  control.parentNode.title=text;
+ var control=el(id);
+ control.title=text;
+ control.parentNode.title=text;
 }
+
+function hingeSide(){return list[cur].h[0];}
+
 function hingeTips(){
-  var mm=metric();
-  var mount=el("a1").value, fixed=mount=="direct"||mount=="flush";
-  var custom=el("a5").disabled?"Clear Custom centers to use this setting. ":"";
-  var unused=fixed?"This mount ignores overhang and offset. ":"";
-  tip("a0","Choose the hinge side as seen from the front. For a matched pair, enter one leaf's finished size and left leaf pull position. Quantity counts pairs.");
-  tip("a1",{
-    block:"Bring the mounting surface flush with the opening using blocking. Its thickness is the measured overhang plus the signed offset.",
-    extended:"Mount to the cabinet side or partition without blocking. V2 suggests a Blum plate for each adjusted overhang. Check the part numbers in the summary.",
-    direct:"Attach the adapter to the face frame with Blum PLATEMATE. The side drilling jigs do not apply to this mount.",
-    flush:"Use when the cabinet side is already flush with the opening. V2 uses a 0 mm plate and ignores overhang and offset."
-  }[mount]);
-  tip("a2","Match the cup attachment to your hinges. Screw-on uses your pilot diameter. Press-in and INSERTA use two 8 mm holes beside each 35 mm cup.");
-  tip("a3",unused+"Measure sideways from the inside face of the box side or partition to the opening edge. For a pair, enter the left side here.");
-  tip("a12",(el("a0").value!="pair"?"Available for matched pairs. ":unused)+"Enter the right leaf's hinge-side overhang. A centered "+(mm?"19.05 mm partition behind a 38.1 mm stile leaves 9.525 mm":"0.75 in partition behind a 1.5 in stile leaves 0.375 in")+" on each side.");
-  tip("a4",unused+"Enter a correction in job units. Positive adds to both overhangs and negative subtracts. Use zero if you entered actual measurements.");
-  tip("a5",custom+"Enter 2 to 12 hinges per door. V2 spaces them evenly between the top and bottom centers. Check door weight and size before choosing a count.");
-  tip("a6",custom+"Measure down from the finished top edge of the door to the center of the upper hinge cup.");
-  tip("a7",custom+"Measure up from the finished bottom edge of the door to the center of the lowest hinge cup.");
-  tip("a8","List every cup center measured down from the door top, separated by spaces. For example, "+(mm?"90 430 840 in millimeters":"3.5 17 33 in inches")+". Clear this field to restore equal spacing.");
-  tip("a9","Desired hinge-side gap between door and frame. Enter "+(mm?"2.38125 mm":"0.09375 in")+" for 3/32 inch. Full-height jigs use this gap at both ends. Finished door sizes stay unchanged.");
-  tip("a10","Enter the actual finished door thickness in job units. It sets the plate jig setback. For hinged faces, match the Aspire material thickness.");
-  tip("a11","Screw-on only. Enter the pilot hole diameter for the hinge cup screws in your material. Test the fit in scrap. Press-in and INSERTA use fixed dowel holes.");
+ var mm=metric();
+ var mount=el("a1").value, fixed=mount=="direct"||mount=="flush";
+ var custom=el("a5").disabled?"Clear Custom centers to use this setting. ":"";
+ var unused=fixed?"This mount ignores overhang and offset. ":"";
+ tip("a0","Choose the hinge side as seen from the front. For a matched pair, enter one leaf's finished size and left leaf pull position. Quantity counts pairs.");
+ tip("a1",{
+  block:"Bring the mounting surface flush with the opening using blocking. Its thickness is the measured overhang plus the signed offset.",
+  extended:"Mount to the cabinet side or partition without blocking. V2 suggests a Blum plate for each adjusted overhang. Check the part numbers in the summary.",
+  direct:"Attach the adapter to the face frame with Blum PLATEMATE. The side drilling jigs do not apply to this mount.",
+  flush:"Use when the cabinet side is already flush with the opening. V2 uses a 0 mm plate and ignores overhang and offset."
+ }[mount]);
+ tip("a2","Match the cup attachment to your hinges. Screw-on uses your pilot diameter. Press-in and INSERTA use two 8 mm holes beside each 35 mm cup.");
+ tip("a3",unused+"Measure sideways from the inside face of the box side or partition to the opening edge. For a pair, enter the left side here.");
+ tip("a12",(hingeSide()!="pair"?"Available for matched pairs. ":unused)+"Enter the right leaf's hinge-side overhang. A centered "+(mm?"19.05 mm partition behind a 38.1 mm stile leaves 9.525 mm":"0.75 in partition behind a 1.5 in stile leaves 0.375 in")+" on each side.");
+ tip("a4",unused+"Enter a correction in job units. Positive adds to both overhangs and negative subtracts. Use zero if you entered actual measurements.");
+ tip("a5",custom+"Enter 2 to 12 hinges per door. V2 spaces them evenly between the top and bottom centers. Check door weight and size before choosing a count.");
+ tip("a6",custom+"Measure down from the finished top edge of the door to the center of the upper hinge cup.");
+ tip("a7",custom+"Measure up from the finished bottom edge of the door to the center of the lowest hinge cup.");
+ tip("a8","List every cup center measured down from the door top, separated by spaces. For example, "+(mm?"90 430 840 in millimeters":"3.5 17 33 in inches")+". Clear this field to restore equal spacing.");
+ tip("a9","Desired hinge-side gap between door and frame. Enter "+(mm?"2.38125 mm":"0.09375 in")+" for 3/32 inch. Full-height jigs use this gap at both ends. Finished door sizes stay unchanged.");
+ tip("a10","Enter the actual finished door thickness in job units. It sets the plate jig setback. For hinged faces, match the Aspire material thickness.");
+ tip("a11","Screw-on only. Enter the pilot hole diameter for the hinge cup screws in your material. Test the fit in scrap. Press-in and INSERTA use fixed dowel holes.");
 }
-function saveRow(){
-  if(!active)return;
-  var a=active.hardware;
-  for(var i=0;i<a.length;i++)a[i]=el("a"+i).value.replace(/[,;]/g,"?");
-  widget(active,10).innerHTML=caption(active);
-  el("a12").disabled=a[0]!="pair"||a[1]=="direct"||a[1]=="flush";
-  el("a3").disabled=el("a4").disabled=a[1]=="direct"||a[1]=="flush";
-  el("a11").disabled=a[2]!="screw";
-  el("a5").disabled=el("a6").disabled=el("a7").disabled=/\S/.test(a[8]);
-  hingeTips();
-  el("hint").innerHTML=a[1]=="direct"?"Direct adapter requires Blum PLATEMATE. No side jig.":"Recess = overhang plus signed offset. Offset applies to both leaves.";
+
+function applyHingeState(){
+ var side=hingeSide(), mount=el("a1").value;
+ var fixed=mount=="direct"||mount=="flush";
+ el("hingeFields").style.display=side=="none"?"none":"block";
+ el("a3label").textContent=side=="pair"?"Left overhang":"Overhang";
+ el("a12").disabled=side!="pair"||fixed;
+ el("a3").disabled=el("a4").disabled=fixed;
+ el("a11").disabled=el("a2").value!="screw";
+ el("a5").disabled=el("a6").disabled=el("a7").disabled=/\S/.test(el("a8").value);
+ hingeTips();
 }
-function showRow(r){
-  sync();active=r;
-  for(var i=0;i<r.hardware.length;i++){
-    var e=el("a"+i);e.value=r.hardware[i];e.oninput=e.onkeyup=e.onchange=sync;
+
+function drawFace(){
+ var d=el("drawing");
+ while(d.firstChild)d.removeChild(d.firstChild);
+ if(!list.length)return;
+ var o=list[cur];
+ var W=num(o.v[0]),H=num(o.v[1]);
+ function cap(t,warn){
+  var c=document.createElement("div");
+  c.className=warn?"drawcap warn":"drawcap";
+  c.textContent=t;
+  d.appendChild(c);
+ }
+ if(!(W>0)||!(H>0)){cap("Enter valid sizes to see the face.");return;}
+ var pair=o.h[0]=="pair",gap=0.04*W,totalW=pair?2*W+gap:W;
+ var s=Math.min(320/totalW,88/H),ox=(344-totalW*s)/2,oy=(112-H*s)/2;
+ function fx(x){return Math.round((ox+x*s)*1000)/1000;}
+ function fy(y){return Math.round((oy+(H-y)*s)*1000)/1000;}
+ var NS="http://www.w3.org/2000/svg";
+ var svg=document.createElementNS(NS,"svg");
+ svg.setAttribute("width","344");
+ svg.setAttribute("height","112");
+ svg.setAttribute("role","img");
+ function rect(cls,x,y,w,h){
+  var r=document.createElementNS(NS,"rect");
+  r.setAttribute("class",cls);
+  r.setAttribute("x",fx(x));r.setAttribute("y",fy(y+h));
+  r.setAttribute("width",Math.round(w*s*1000)/1000);
+  r.setAttribute("height",Math.round(h*s*1000)/1000);
+  svg.appendChild(r);
+ }
+ function circle(cls,cx,cy,r){
+  var c=document.createElementNS(NS,"circle");
+  c.setAttribute("class",cls);
+  c.setAttribute("cx",fx(cx));c.setAttribute("cy",fy(cy));
+  c.setAttribute("r",Math.round(r*1000)/1000);
+  svg.appendChild(c);
+ }
+ function line(cls,x,y1,y2){
+  var l=document.createElementNS(NS,"line");
+  l.setAttribute("class",cls);
+  l.setAttribute("x1",fx(x));l.setAttribute("x2",fx(x));
+  l.setAttribute("y1",fy(y1));l.setAttribute("y2",fy(y2));
+  svg.appendChild(l);
+ }
+ var stile=num(el("stile").value),rail=num(el("rail").value);
+ var tw=num(el("trimWidth").value),pitch=num(el("pitch").value),pgap=num(el("pairGap").value);
+ var pull=o.v[3],pos=o.v[6];
+ var px,py;
+ if(pos=="custom"){px=num(o.v[7]);py=num(o.v[8]);}else{px=W/2;py=H/2;}
+ var spacing=num(o.v[5]),dia=num(o.v[4]);
+ var two=pull=="horizontal"||pull=="vertical";
+ var drawPull=pull!="none"&&!(isNaN(dia))&&!isNaN(px)&&!isNaN(py)&&(!two||!isNaN(spacing));
+ var cups=hingeCups(o,W);
+ svg.setAttribute("aria-label","Front view drawing");
+ var leaf,k;
+ for(k=0;k<(pair?2:1);k++){
+  var x0=k*(W+gap);
+  rect("leaf",x0,0,W,H);
+  if(o.v[9]!="slab"){
+   if(W-2*stile>0&&H-2*rail>0)rect("frame",x0+stile,rail,W-2*stile,H-2*rail);
+   if(o.v[9]=="bead"&&!(isNaN(rail)||isNaN(tw)||isNaN(pitch)||isNaN(pgap)||!(pitch>0)||!(pgap>=0))&&H-2*(rail+tw)>0){
+    var iw=W-2*(stile+tw);
+    if(iw>0){
+     var pairs=Math.max(1,Math.floor(iw/pitch+1e-9));
+     if(pairs<=60)for(var q=0;q<pairs;q++){
+      var cx=x0+W/2+(q-(pairs-1)/2)*pitch;
+      line("groove",cx-pgap/2,rail+tw,H-rail-tw);
+      line("groove",cx+pgap/2,rail+tw,H-rail-tw);
+     }
+    }
+   }
   }
-  el("which").innerHTML="Row "+(r.sectionRowIndex+1)+" &nbsp; / &nbsp; Blum CLIP top BLUMOTION 110&deg; inset";
-  el("hardware").style.display="block";saveRow();
-}
-function closeRow(){sync();active=null;el("hardware").style.display="none";}
-function setOptions(){
-  var a=[];
-  for(var i=0;i<4;i++)a.push(el("o"+i).value.replace(/[,;]/g,"?"));
-  el("settings").value=a.join(",");
-  var front=a[0]=="front", jig=a[0]=="compact"||a[0]=="full";
-  el("jig").style.display=jig?"block":"none";
-  el("sideNote").innerHTML=(el("sides").value=="single"?"Two sides not detected. ":"Double-sided job. ")+(front?"Front only keeps pairs and pulls. No hinge holes.":jig?"Jig vectors only.":"Start on the front for automatic backside placement.");
-  el("o2").disabled=a[0]=="full";
-  tip("o0","Choose front and back for hinge holes on a double-sided job. Front only skips hinge holes. Both jig modes draw templates on a separate empty sheet.");
-  tip("o1","Measure from the finished front plane toward the cabinet back. Leave enough material beyond the guide holes for the full bushing diameter.");
-  tip("o2",(a[0]=="full"?"Full height uses the door height plus two reveals. ":"")+"Compact jig length runs along the opening. The hinge center mark is halfway along this length.");
-  tip("o3","Enter the finished guide hole diameter in the jig. For a bushing, use its outside diameter with the fit allowance you need. Verify on scrap.");
-  el("ButtonOK").value=jig?"Create jigs only":front?"Create fronts only":"Create faces";
-}
-function loadOptions(){
-  var a=el("settings").value.split(",");
-  if(el("sides").value=="single"){
-    el("o0").options[0].disabled=true;
-    if(a[0]=="faces")a[0]="front";
+  if(drawPull){
+   var r=Math.max(1.5,dia/2*s);
+   var xs=pair&&k==1?W-px:px,ys=py;
+   if(pull=="horizontal"){
+    circle("pull",x0+xs-spacing/2,ys,r);
+    circle("pull",x0+xs+spacing/2,ys,r);
+   }else if(pull=="vertical"){
+    circle("pull",x0+xs,ys-spacing/2,r);
+    circle("pull",x0+xs,ys+spacing/2,r);
+   }else circle("pull",x0+xs,ys,r);
   }
-  for(var i=0;i<4;i++){var e=el("o"+i);e.value=a[i];e.oninput=e.onkeyup=e.onchange=setOptions;}
-  setOptions();
+  if(cups.length){
+   var u=metric()?1:1/25.4,inset=22.5*u,cr=Math.max(2.5,17.5*u*s);
+   for(var j=0;j<cups.length;j++){
+    var cy=cups[j];
+    if(pair){
+     var cx2=k==0?x0+inset:x0+W-inset;
+     circle("cup",cx2,cy,cr);
+    }else circle("cup",x0+(o.h[0]=="right"?W-inset:inset),cy,cr);
+   }
+  }
+ }
+ d.appendChild(svg);
+ var text="Front view, "+(pair?"2 leaves of "+o.v[0]+" x "+o.v[1]:o.v[0]+" x "+o.v[1])+".";
+ if(cups.length)text+=" "+(pair?2*cups.length:cups.length)+" hinge cups on the back.";
+ svg.setAttribute("aria-label",text);
+ cap(text);
+}
+
+function hingeCups(o,W){
+ if(o.h[0]=="none"||el("o0").value=="front")return [];
+ var custom=(o.h[8].match(/\S+/g)||[]),out=[],i;
+ for(i=0;i<custom.length;i++){
+  var c=num(custom[i]);
+  if(isNaN(c))return [];
+  out.push(H0(o)-c);
+ }
+ if(out.length)return out;
+ var n=num(o.h[5]),top=num(o.h[6]),bot=num(o.h[7]);
+ if(!(n>=2&&n<=12&&n%1==0)||isNaN(top)||isNaN(bot))return [];
+ var H=H0(o);
+ for(i=0;i<n;i++)out.push(H-top-(n>1?(H-top-bot)*i/(n-1):0));
+ return out;
+}
+function H0(o){return num(o.v[1]);}
+
+function styleName(v){return v=="shaker"?"Shaker":v=="bead"?"Beadboard":"Slab";}
+function pullName(v){return v=="single"?"1 screw":v=="horizontal"?"2 across":v=="vertical"?"2 up":"no pull";}
+function mountName(v){return v=="extended"?"extended plate":v=="direct"?"direct frame":v=="flush"?"frameless":"blocking";}
+function sideName(v){return v=="left"?"Left":v=="right"?"Right":"Pair";}
+function hingeCount(o){
+ var c=(o.h[8].match(/\S+/g)||[]).length;
+ if(c)return c;
+ var n=num(o.h[5]);
+ return isNaN(n)?0:n;
+}
+function summary(o){
+ var l1=styleName(o.v[9])+", "+pullName(o.v[3]);
+ var l2="No hinges";
+ if(o.h[0]!="none"){
+  var n=hingeCount(o);
+  l2=sideName(o.h[0])+", "+n+" hinge"+(n==1?"":"s")+(o.h[0]=="pair"?" each":"")+", "+mountName(o.h[1]);
+ }
+ return [l1,l2];
+}
+
+function fillSummary(o){
+ var td=o.tr.cells[4],s=summary(o);
+ while(td.firstChild)td.removeChild(td.firstChild);
+ td.appendChild(document.createTextNode(s[0]));
+ td.appendChild(document.createElement("br"));
+ td.appendChild(document.createTextNode(s[1]));
+ td.title=s[0]+"\n"+s[1];
+}
+
+function markRows(){
+ var rr=rows();
+ for(var j=0;j<rr.length;j++)rr[j].className=j==cur?"sel":"";
+ markInputs();
+}
+
+function badRow(o){
+ var ps=[],v=o.v,h=o.h,j;
+ var W=num(v[0]),H=num(v[1]),q=num(v[2]);
+ if(!(W>0))ps.push({ids:[0],text:"check the width."});
+ if(!(H>0))ps.push({ids:[1],text:"check the height."});
+ if(!(q>0&&q%1==0))ps.push({ids:[2],text:"check the quantity."});
+ var jigOut=el("o0").value=="compact"||el("o0").value=="full";
+ if(!jigOut&&(v[9]=="shaker"||v[9]=="bead")){
+  var fw=num(el("stile").value),fh=num(el("rail").value);
+  if(fh>0&&fw>0){
+   if(W-2*fw<=0)ps.push({ids:["stile"],text:"the frame leaves no panel."});
+   if(H-2*fh<=0)ps.push({ids:["rail"],text:"the frame leaves no panel."});
+  }
+ }
+ var pull=v[3],dia=num(v[4]),r=dia/2,two=pull=="horizontal"||pull=="vertical",spacing=num(v[5]);
+ if(pull!="none"&&!jigOut){
+  if(!(dia>0))ps.push({ids:["f4"],text:"check the hole diameter."});
+  if(two&&dia>0&&!(spacing>dia))ps.push({ids:["f5"],text:"check the hole spacing."});
+  var pos=v[6],cx=pos=="custom"?num(v[7]):W/2,cy=pos=="custom"?num(v[8]):H/2;
+  if(pos=="custom"){
+   var pids=[],x=num(v[7]),y=num(v[8]);
+   if(!(x>0))pids.push("f7");
+   if(!(y>0))pids.push("f8");
+   if(pids.length)ps.push({ids:pids,text:"check the pull position."});
+  }
+  if(W>0&&H>0&&dia>0&&(!two||spacing>0)&&!(isNaN(cx)||isNaN(cy))){
+   var dx=0,dy=0;
+   if(two){if(pull=="horizontal")dx=spacing/2;else dy=spacing/2;}
+   if(cx-dx-r<=0||cx+dx+r>=W||cy-dy-r<=0||cy+dy+r>=H)
+    ps.push({ids:pos=="custom"?["f7","f8"]:two?["f5"]:["f4"],text:"a pull hole touches the edge."});
+  }
+ }
+ if(h[0]!="none"&&el("o0").value!="front"){
+  var t=toMM(h[10]);
+  if(!(t>=16&&t<=26))ps.push({ids:["a10"],text:"door thickness must be 16 to 26 mm."});
+  if(h[2]=="screw"){
+   var p=toMM(h[11]);
+   if(!(p>0&&p<=4))ps.push({ids:["a11"],text:"check the screw pilot."});
+  }
+  var rev=num(h[9]);
+  if(!(rev>0))ps.push({ids:["a9"],text:"check the reveal."});
+  var pair=h[0]=="pair",oids=[];
+  if(isNaN(num(h[3])))oids.push("a3");
+  if(isNaN(num(h[4])))oids.push("a4");
+  if(pair&&isNaN(num(h[12])))oids.push("a12");
+  if(oids.length)ps.push({ids:oids,text:"check the overhang."});
+  else if(h[1]=="block"&&(num(h[3])+num(h[4])<0||(pair&&num(h[12])+num(h[4])<0)))
+   ps.push({ids:["a4"],text:"overhang plus offset cannot be negative."});
+  var custom=/\S/.test(h[8]),toks=(h[8].match(/\S+/g)||[]);
+  if(!custom){
+   var n=num(h[5]);
+   if(!(n>=2&&n<=12&&n%1==0))ps.push({ids:["a5"],text:"use 2 to 12 hinges."});
+  }else if(toks.length<2||toks.length>12)ps.push({ids:["a8"],text:"use 2 to 12 hinges."});
+  var ys=[],badC=false;
+  if(custom){
+   for(j=0;j<toks.length;j++){
+    var c=toMM(toks[j]);
+    if(isNaN(c)){badC=true;break;}
+    ys.push(c);
+   }
+  }else{
+   var n2=num(h[5]),a=toMM(h[6]),b=toMM(h[7]);
+   if(n2>=2&&n2<=12){
+    if(isNaN(a)||isNaN(b))badC=true;
+    else for(j=0;j<n2;j++)ys.push(a+(toMM(v[1])-a-b)*j/(n2-1));
+   }
+  }
+  if(!badC)for(j=0;j<ys.length;j++){
+   if(!(ys[j]>27&&ys[j]<toMM(v[1])-27&&(j==0||ys[j]-ys[j-1]>=55))){badC=true;break;}
+  }
+  if(badC)ps.push({ids:custom?["a8"]:["a6","a7"],text:"check the hinge centers."});
+  var out=el("o0").value;
+  if((out=="compact"||out=="full")&&h[1]=="direct")ps.push({ids:[],text:"direct frame has no drilling jig."});
+ }
+ return ps;
+}
+
+function sharedBad(){
+ var ps=[],i,j;
+ if(!(num(el("gap").value)>0))ps.push({ids:["gap"],text:"Check the gap between faces."});
+ var out=el("o0").value,jigOut=out=="compact"||out=="full";
+ if(!jigOut){
+  var shaker=false,bead=false;
+  for(i=0;i<list.length;i++){
+   if(list[i].v[9]=="shaker")shaker=true;
+   if(list[i].v[9]=="bead")bead=true;
+  }
+  if(shaker||bead){
+   if(!(num(el("rail").value)>0))ps.push({ids:["rail"],text:"Check the rails."});
+   if(!(num(el("stile").value)>0))ps.push({ids:["stile"],text:"Check the stiles."});
+   if(!(num(el("depth").value)>0))ps.push({ids:["depth"],text:"Check the recess depth."});
+  }
+  if(shaker&&!(num(el("offset").value)>0))ps.push({ids:["offset"],text:"Check the chamfer offset."});
+  if(bead){
+   var b=[["trimWidth","Check the trim width."],["pitch","Check the pair pitch."],["pairGap","Check the pair gap."],["vDepth","Check the groove depth."]];
+   for(j=0;j<b.length;j++)if(!(num(el(b[j][0]).value)>0))ps.push({ids:[b[j][0]],text:b[j][1]});
+  }
+ }
+ if(jigOut){
+  if(!(num(el("o1").value)>0))ps.push({ids:["o1"],text:"Check the jig width."});
+  if(out=="compact"&&!(num(el("o2").value)>0))ps.push({ids:["o2"],text:"Check the compact length."});
+  var d=toMM(el("o3").value);
+  if(!(d>0&&d<32))ps.push({ids:["o3"],text:"Check the guide diameter."});
+ }
+ return ps;
+}
+
+function firstBad(){
+ var ps,i,j;
+ for(i=0;i<list.length;i++){
+  ps=badRow(list[i]);
+  for(j=0;j<ps.length;j++)return "Row "+(i+1)+": "+ps[j].text;
+ }
+ ps=sharedBad();
+ if(ps.length)return ps[0].text;
+ return null;
+}
+
+function markInputs(){
+ var i,j,k,ps;
+ for(i=0;i<rows().length;i++){
+  var ins=rows()[i].getElementsByTagName("input");
+  for(j=0;j<ins.length;j++)ins[j].className="";
+ }
+ for(i=0;i<paneIds.length;i++)el(paneIds[i]).className="";
+ for(i=0;i<sharedIds.length;i++)el(sharedIds[i]).className="";
+ for(i=0;i<list.length;i++){
+  ps=badRow(list[i]);
+  for(j=0;j<ps.length;j++){
+   for(k=0;k<ps[j].ids.length;k++){
+    var id=ps[j].ids[k];
+    if(typeof id=="number"){
+     var cells=rows()[i].cells,ci;
+     for(ci=1;ci<cells.length;ci++){
+      var inp=cells[ci].getElementsByTagName("input")[0];
+      if(inp&&inp.getAttribute("data-k")==String(id))inp.className="bad";
+     }
+    }else if(i==cur)el(id).className="bad";
+   }
+  }
+ }
+ ps=sharedBad();
+ for(j=0;j<ps.length;j++)for(k=0;k<ps[j].ids.length;k++)el(ps[j].ids[k]).className="bad";
+}
+
+function scrollRow(o){
+ var left=el("left"),r=o.tr;
+ var top=r.offsetTop,leftBox=left.getBoundingClientRect(),rowBox=r.getBoundingClientRect();
+ if(rowBox.bottom>leftBox.bottom)left.scrollTop+=rowBox.bottom-leftBox.bottom;
+ else if(rowBox.top<leftBox.top)left.scrollTop-=leftBox.top-rowBox.top;
+}
+
+function faceCount(o){
+ var q=num(o.v[2]);
+ if(isNaN(q)||q<1)q=1;
+ return q*(o.h[0]=="pair"?2:1);
+}
+
+function statusText(){
+ var faces=0,rowsN=list.length,hinges=0,i;
+ for(i=0;i<list.length;i++){
+  var f=faceCount(list[i]);
+  faces+=f;
+  if(el("o0").value!="front"&&list[i].h[0]!="none")hinges+=f*hingeCount(list[i]);
+ }
+ var t=faces+" face"+(faces==1?"":"s")+" in "+(rowsN==1?"1 row":rowsN+" rows");
+ if(hinges>0)t+=", "+hinges+" hinge"+(hinges==1?"":"s");
+ var bad=firstBad();
+ return bad?bad:t;
+}
+
+function toolNoteText(){
+ var shaker=0,bead=0,i;
+ for(i=0;i<list.length;i++){
+  if(list[i].v[9]=="shaker")shaker++;
+  if(list[i].v[9]=="bead")bead++;
+ }
+ if(!shaker&&!bead)return "No Shaker or Beadboard rows. No cutters needed.";
+ var parts=[];
+ if(shaker)parts.push(shaker+" Shaker row"+(shaker==1?"":"s"));
+ if(bead)parts.push(bead+" Beadboard row"+(bead==1?"":"s"));
+ return parts.join(" and ")+". Select all three cutters.";
+}
+
+function switchTab(m){
+ document.body.className=document.body.className.replace(/\b(faces|tools)\b/,m);
+ el("tab0").className=m=="faces"?"active":"";
+ el("tab1").className=m=="tools"?"active":"";
+}
+
+function setStatus(){
+ var e=el("status"),bad=firstBad();
+ e.className=bad?"warn":"";
+ e.textContent=bad||statusText();
 }
 
 function sync(){
-  saveRow();
-  var data=[];
-  for(var j=0;j<rows().length;j++){
-    var r=rows()[j], v=[];
-    for(var i=0;i<fields.length;i++) v.push(widget(r,i).value.replace(/[,;]/g,"?"));
-    var no=v[3]=="none", custom=v[6]=="custom";
-    widget(r,4).disabled=no;
-    widget(r,5).disabled=no || v[3]=="single";
-    widget(r,6).disabled=no;
-    widget(r,7).disabled=widget(r,8).disabled=no || !custom;
-    data.push(v.concat(r.hardware).join(","));
-  }
-  el("batch").value=data.join(";");
+ var data=[],i;
+ for(i=0;i<list.length;i++){
+  var o=list[i];
+  data.push(o.v.join(",")+","+o.h.join(","));
+  o.tr.cells[0].textContent=String(i+1);
+  fillSummary(o);
+ }
+ el("batch").value=data.join(";");
+ var cfg=[el("o0").value];
+ for(i=1;i<=3;i++)cfg.push(clean(el("o"+i).value));
+ el("settings").value=cfg.join(",");
+ markRows();
+ setStatus();
+ el("toolNote").textContent=toolNoteText();
+ drawFace();
 }
-function add(values){
-  var r=el("faces").insertRow(-1);
-  for(var i=0;i<fields.length;i++){
-    var options=i==3?[["none","No holes"],["single","1 screw"],["horizontal","2 horizontal"],["vertical","2 vertical"]]:
-      (i==9?[["slab","Slab"],["shaker","Shaker"],["bead","Beadboard"]]:(i==6?[["center","Centered"],["custom","Custom"]]:null));
-    var w=document.createElement(options?"select":"input");
-    if(options){for(var k=0;k<options.length;k++) w.options.add(new Option(options[k][1],options[k][0]));}
-    else {w.type="text";w.onkeyup=sync;w.oninput=sync;}
-    w.title=fieldHelp[fields[i]];w.value=values[i];w.onchange=sync;
-    r.insertCell(-1).appendChild(w);
-  }
-  r.hardware=values.length>=23?values.slice(10):defaults();
-  var edit=document.createElement("button");
-  edit.type="button";edit.title="Set the hinge side, mounting method, reveal and cup positions for this row. The number shows hinges per door.";edit.innerHTML=caption(r);
-  edit.onclick=function(){showRow(r);};
-  r.insertCell(-1).appendChild(edit);
-  var remove=document.createElement("button");
-  remove.type="button";remove.innerHTML="Remove";
-  remove.onclick=function(){if(rows().length>1){if(active===r)closeRow();el("faces").removeChild(r);sync();}else{alert("Keep at least one face row.");}};
-  r.insertCell(-1).appendChild(remove);
+
+function setOptions(){
+ var a=[],i;
+ for(i=0;i<4;i++)a.push(clean(el("o"+i).value));
+ el("settings").value=a.join(",");
+ var front=a[0]=="front",jig=a[0]=="compact"||a[0]=="full";
+ el("jig").style.display=jig?"block":"none";
+ el("sideNote").textContent=(el("sides").value=="single"?"Two sides not detected. ":"Double-sided job. ")+(front?"Front only keeps pairs and pulls. No hinge holes.":jig?"Jig vectors only.":"Start on the front for automatic backside placement.");
+ el("o2").disabled=a[0]=="full";
+ el("ButtonOK").value=jig?"Create jigs only":front?"Create fronts only":"Create faces";
+ setStatus();
 }
-function duplicate(){
-  if(!rows().length)return;
-  var last=rows()[rows().length-1], v=[];
-  for(var i=0;i<fields.length;i++)v.push(widget(last,i).value);
-  sync();add(v.concat(last.hardware));sync();
+
+function loadOptions(){
+ var a=el("settings").value.split(",");
+ if(el("sides").value=="single"){
+  el("o0").options[0].disabled=true;
+  if(a[0]=="faces")a[0]="front";
+ }
+ for(var i=0;i<4;i++){
+  var e=el("o"+i);
+  e.value=a[i]==null?"":a[i];
+  e.oninput=e.onkeyup=e.onchange=function(){setOptions();sync();};
+ }
+ setOptions();
 }
-function init(){
-  if(!el("batch").value||!el("sides").value||!el("settings").value){window.setTimeout(init,50);return;}
-  loadOptions();
-  var data=el("batch").value.split(";");
-  for(var j=0;j<data.length;j++)add(data[j].split(","));
-  sync();
+
+function reset(batchText){
+ var rr=rows();
+ while(rr.length)el("faces").deleteRow(0);
+ list=[];cur=0;
+ var data=String(batchText).split(";");
+ for(var j=0;j<data.length;j++)if(data[j]!=="")addFace(data[j].split(","));
+ loadOptions();
+ select(0);
+ sync();
 }
-var helpOpener=null;
-function openHelp(i,btn){
- helpOpener=btn;
+
+function openHelp(i){
  for(var j=0;j<5;j++)el("topic"+j).style.display=j==i?"block":"none";
- el("helpBox").style.display="block";el("helpClose").focus();
+ for(j=0;j<5;j++)el("ht"+j).className=j==i?"btn on":"btn";
+ el("help").style.display="block";
 }
-function closeHelp(){el("helpBox").style.display="none";if(helpOpener)helpOpener.focus();}
+function closeHelp(){el("help").style.display="none";el("helpOpen").focus();}
 function helpKey(e){
  e=e||window.event;
- if(e.keyCode==27||e.keyCode==9){
-  if(e.preventDefault)e.preventDefault();e.returnValue=false;
-  if(e.stopPropagation)e.stopPropagation();e.cancelBubble=true;
-  if(e.keyCode==27)closeHelp();
+ if(e.keyCode==27&&el("help").style.display!="none"){
+  if(e.preventDefault)e.preventDefault();
+  e.returnValue=false;
+  if(e.stopPropagation)e.stopPropagation();
+  e.cancelBubble=true;
+  closeHelp();
   return false;
  }
 }
-</script></head><body onload="init()">
-<h1>Door &amp; Drawer Face Builder V2</h1>
-<p>Enter finished face dimensions in <strong id="units"></strong>. Start on the front. Select the Hinges button on a row to configure a door or pair.</p>
-<div id="list"><table><thead><tr><th colspan="3">Face dimensions <button class="helpBtn" type="button" onclick="openHelp(0,this)" aria-label="Help for Face size and style">? Help</button></th><th colspan="6">Pull hardware <button class="helpBtn" type="button" onclick="openHelp(1,this)" aria-label="Help for Pull holes and position">? Help</button></th><th colspan="3">Face style</th></tr>
-<tr><th>Width</th><th>Height</th><th>Qty</th><th>Screws</th><th>Hole dia.</th><th>Spacing</th><th>Position</th><th>X</th><th>Y</th><th>Style</th><th>Hinges</th><th></th></tr></thead><tbody id="faces"></tbody></table></div>
 
-<div id="hardware" style="display:none">
-<strong id="which"></strong> &nbsp; <button type="button" title="Keep this row's hinge settings and close the editor. Use Create to generate vectors." onclick="closeRow()">Done</button><br>
-<label>Front view <select id="a0"><option value="none">Drawer / none</option><option value="left">Left</option><option value="right">Right</option><option value="pair">Matched pair</option></select></label>
-<label>Mount <select id="a1"><option value="block">Flush blocking</option><option value="extended">Extended plate</option><option value="direct">Direct frame</option><option value="flush">Frameless</option></select></label>
-<label>Fixing <select id="a2"><option value="screw">Screw-on</option><option value="press">Press-in</option><option value="inserta">INSERTA</option></select></label>
-<label>Door thickness <input id="a10"></label><label>Screw pilot dia. <input id="a11"></label><br>
-<label>Overhang (pair L) <input id="a3"></label><label>Pair R <input id="a12"></label>
-<label>Offset +/- <input id="a4"></label><label>Reveal <input id="a9"></label>
-<p id="hint"></p>
-<label>Count <input id="a5"></label><label>Top <input id="a6"></label><label>Bottom <input id="a7"></label>
-<label>Custom centers from top <input id="a8"></label>
-<p>Use decimals. Space-separated custom centers override equal spacing. Pair quantity counts pairs. Enter one leaf size and the left leaf pull position.</p>
+function init(){
+ if(!el("batch").value||!el("sides").value||!el("settings").value){window.setTimeout(init,50);return;}
+ reset(el("batch").value);
+ el("addRow").onclick=function(){
+  var last=list[list.length-1];
+  addFace(last.v.concat(last.h));
+  select(list.length-1);
+  sync();
+  scrollRow(list[list.length-1]);
+ };
+ var segs=[["f9",9],["f3",3],["f6",6]];
+ for(var g=0;g<segs.length;g++){
+  (function(id,kk){
+   var bs=el(id).getElementsByTagName("button");
+   for(var b=0;b<bs.length;b++){
+    (function(btn){
+     btn.onclick=function(){
+      list[cur].v[kk]=btn.getAttribute("data-v");
+      setSeg(id,btn.getAttribute("data-v"));
+      applyPullState();
+      sync();
+     };
+    })(bs[b]);
+   }
+  })(segs[g][0],segs[g][1]);
+ }
+ (function(){
+  var bs=el("sub").getElementsByTagName("button");
+  for(var b=0;b<bs.length;b++){
+   (function(btn){
+    btn.onclick=function(){
+     var v=btn.getAttribute("data-v");
+     document.body.className=(document.body.className.replace(/\s*sub-(face|hinge)/,"")+(v=="hinge"?" sub-hinge":" sub-face"));
+     setSeg("sub",v);
+    };
+   })(bs[b]);
+  }
+ })();
+ el("tab0").onclick=function(){switchTab("faces");};
+ el("tab1").onclick=function(){switchTab("tools");};
+ var tips=[["f9","Face style"],["f3","Pull"],["f6","Position"],["f4","Hole diameter"],["f5","Hole spacing"],["f7","X from left"],["f8","Y from bottom"]];
+ for(var p=0;p<tips.length;p++)el(tips[p][0]).title=fieldHelp[tips[p][1]];
+ var pane=[["f4",4],["f5",5],["f7",7],["f8",8]];
+ for(p=0;p<pane.length;p++){
+  (function(id,kk){
+   var e=el(id);
+   e.onkeyup=e.oninput=e.onchange=function(){list[cur].v[kk]=clean(e.value);sync();};
+  })(pane[p][0],pane[p][1]);
+ }
+ var shFields=["gap","rail","stile","depth","offset","trimWidth","pitch","pairGap","vDepth"];
+ for(var s2=0;s2<shFields.length;s2++){
+  (function(id){
+   var e=el(id);
+   e.onkeyup=e.oninput=e.onchange=function(){sync();};
+  })(shFields[s2]);
+ }
+ (function(){
+  var bs=el("a0").getElementsByTagName("button");
+  for(var b=0;b<bs.length;b++){
+   (function(btn){
+    btn.onclick=function(){
+     list[cur].h[0]=btn.getAttribute("data-v");
+     setSeg("a0",btn.getAttribute("data-v"));
+     applyHingeState();
+     sync();
+    };
+   })(bs[b]);
+  }
+ })();
+ [["a1",1],["a2",2]].forEach(function(pair){
+  var e=el(pair[0]),kk=pair[1];
+  e.oninput=e.onkeyup=e.onchange=function(){list[cur].h[kk]=clean(e.value);applyHingeState();sync();};
+ });
+ for(var k2=3;k2<13;k2++){
+  (function(kk){
+   var e=el("a"+kk);
+   e.onkeyup=e.oninput=e.onchange=function(){list[cur].h[kk]=clean(e.value);applyHingeState();sync();};
+  })(k2);
+ }
+ el("helpOpen").onclick=function(){openHelp(0);};
+ el("helpClose").onclick=closeHelp;
+ document.addEventListener("keydown",helpKey,false);
+ for(var t=0;t<5;t++){
+  (function(k){el("ht"+k).onclick=function(){openHelp(k);};})(t);
+ }
+ sync();
+ window.setTimeout(sync,400);
+}
+</script></head>
+<body class="faces sub-face" onload="init()">
+<input type="text" id="batch" style="display:none"><input type="text" id="settings" style="display:none"><input type="text" id="sides" style="display:none">
+
+<div id="head">
+<h1>Door &amp; Drawer Face Builder V2</h1>
+<div id="headRight"><span id="unitsInfo">Units&nbsp; <b id="units"></b></span><button type="button" id="helpOpen">? Help</button></div>
 </div>
-<div id="run"><input type="text" style="display:none" id="settings">
-<label>Output <select id="o0"><option value="faces">Faces + back hinge vectors</option><option value="front">Front only (no hinge holes)</option><option value="compact">Compact reversible jig only</option><option value="full">Full-height jig only</option></select></label>
-<input id="sides" type="text" style="display:none"><strong id="sideNote"></strong>
-<span id="jig"><label>Width <input id="o1"></label><label>Compact length <input id="o2"></label><label>Guide / bushing OD <input id="o3"></label>
-<p>Left edge references the finished front. Full length = door height + two reveals. Duplicate templates are combined. Use a separate empty sheet.</p></span>
+
+<div id="tabs">
+<button type="button" id="tab0" class="active">Doors &amp; drawers</button><button type="button" id="tab1">Frame &amp; tools</button>
+<span id="tabHint"><span class="only-faces">Enter finished sizes, reveals already deducted.</span><span class="only-tools">Used by Shaker and Beadboard rows.</span></span>
 </div>
-<div class="actions"><button type="button" onclick="duplicate()">Add row like last</button></div>
-<p>Spacing is measured center to center. For a custom position, measure X from the left edge and Y from the bottom edge to the center of the pull, viewed from the front.</p>
-<fieldset><legend>Frame and tools (Shaker and Beadboard) <button class="helpBtn" type="button" onclick="openHelp(2,this)" aria-label="Help for Shaker frame and recess">? Help</button></legend>
-<label>Rails <input type="text" id="rail" title="Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary." size="5"></label> <label>Stiles <input type="text" id="stile" title="Width of each vertical frame member. Measure inward from the left or right edge to the pocket boundary." size="5"></label>
-<label>Recess depth <input type="text" id="depth" title="Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire." size="5"></label> <label>Chamfer offset per side <input type="text" id="offset" title="Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel." size="5"></label>
-<p>Select database tools with the tool numbers and cutting settings used on your machine. <button class="helpBtn" type="button" onclick="openHelp(3,this)" aria-label="Help for Shaker tools">? Help</button></p>
-<table><tr><td>1. Clear panel</td><td><input type="button" class="ToolPicker" id="clear" title="Choose the larger flat cutter for clearing the panel floor. Its diameter must fit within the recessed panel." value="Select end mill"></td><td><span id="clearName"></span></td></tr>
-<tr><td>2. Finish pocket / corners</td><td><input type="button" class="ToolPicker" id="finish" title="Choose the smaller end mill for material left in the four corners. The example uses a 1/8 inch cutter. Its radius determines the remaining floor-corner radius." value="Select end mill"></td><td><span id="finishName"></span></td></tr>
-<tr><td>3. Bevel / beadboard grooves</td><td><input type="button" class="ToolPicker" id="vee" title="Choose the V-bit that will cut the inside bevel. Aspire sharpens the inside corners by raising the tip. The example uses a 60-degree included angle." value="Select V-bit"></td><td><span id="veeName"></span></td></tr></table></fieldset>
-<fieldset><legend>Recessed MDF beadboard with applied moulding</legend>
-<p>Select all three tools. Rails, Stiles and Recess depth define the pocket. Beadboard skips the chamfer so trim seats against the wall. Groove depth is additional.</p>
-<label>Trim width <input type="text" id="trimWidth" title="Actual flat-backed moulding width across the face, measured outside to inside."></label>
-<label>Pair pitch <input type="text" id="pitch" title="Center distance from one pair to the next. Pairs are centered on the face."></label>
-<label>Within pair <input type="text" id="pairGap" title="Center distance between the two V cuts in one pair."></label>
-<label>Groove depth <input type="text" id="vDepth" title="Depth below the recessed pocket floor. Use a pointed V-bit."></label>
-<p>The pocket sets the outer miter lengths. Trim guides mark the inner edge only. Relieve the outside miter tips to fit rounded corners. Check pin length on scrap.</p></fieldset>
-<label>Gap between faces and at sheet edges <input id="gap" title="Clear distance between adjacent face outlines and the minimum margin at the sheet edges, in job units. The gap is measured between finished outlines. Allow room for your cutout tool." type="text" size="6"></label> <button class="helpBtn" type="button" onclick="openHelp(4,this)" aria-label="Help for Sheet layout">? Help</button>
-<p>Use an empty sheet. Faces start at the lower left and wrap in table order.</p>
-<input type="text" id="batch" style="display:none">
-<input class="FormButton" type="button" id="ButtonOK" value="Create">
-<input class="FormButton" type="button" id="ButtonCancel" value="Cancel">
-<div id="helpBox" role="dialog" aria-label="Drawer face help" onkeydown="return helpKey(event)"><div id="helpCard"><button id="helpClose" type="button" style="float:right" onclick="closeHelp()">Close</button><div id="topic0"><h2>Face size and style</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Face size and style drawing"><path d="M85 43h250v88h-250z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M85 24H335 M85 18v12 M335 18v12 M60 43v88 M54 43h12 M54 131h12" fill="none" stroke="#137663" stroke-width="2"/><text x="191" y="19" font-family="Arial" font-size="14" fill="#214c43">Width</text><text x="12" y="94" font-family="Arial" font-size="14" fill="#214c43">Height</text></svg><dl><dt>Width</dt><dd>Finished outside dimension from the left edge to the right edge.</dd><dt>Height</dt><dd>Finished outside dimension from the bottom edge to the top edge.</dd><dt>Quantity</dt><dd>Number of identical faces to lay out for this row. Enter a positive whole number. Add another row when dimensions or hardware differ.</dd><dt>Face style</dt><dd>Slab creates a flat face. Shaker adds a recessed panel and three machining operations. Beadboard pockets the panel and cuts paired grooves in its floor for applied trim. All styles use the pull settings on their row.</dd></dl></div><div id="topic1"><h2>Pull holes and position</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Pull holes and position drawing"><path d="M45 18h320v125h-320z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M45 99H210 M45 94v10 M210 94v10 M210 68v75 M205 68h10 M205 143h10 M165 47h90 M165 42v10 M255 42v10" fill="none" stroke="#137663" stroke-width="2"/><circle cx="165" cy="68" r="7" fill="none" stroke="#253d38" stroke-width="2"/><circle cx="255" cy="68" r="7" fill="none" stroke="#253d38" stroke-width="2"/><path d="M165 68h90" fill="none" stroke="#137663" stroke-width="2"/><text x="183" y="39" font-family="Arial" font-size="14" fill="#214c43">Spacing</text><text x="110" y="94" font-family="Arial" font-size="14" fill="#214c43">X</text><text x="218" y="119" font-family="Arial" font-size="14" fill="#214c43">Y</text><text x="47" y="164" font-family="Arial" font-size="14" fill="#214c43">Front view - horizontal pair</text></svg><dl><dt>Pull</dt><dd>Choose no holes, one screw, or two screws. Horizontal aligns the pair left to right. Vertical aligns it bottom to top.</dd><dt>Hole diameter</dt><dd>Finished diameter of each screw hole. Match the clearance hole required by your hardware. The gadget draws a circle for each hole.</dd><dt>Hole spacing</dt><dd>Distance between screw centers for a two-screw pull. Each hole sits half this distance from the pull center along the selected direction.</dd><dt>Position</dt><dd>Centered places the pull at half the face width and height. Custom enables X and Y. For one screw the pull center is the hole center. For two it is the midpoint.</dd><dt>X from left</dt><dd>Horizontal distance from the finished left edge to the pull center, viewed from the front.</dd><dt>Y from bottom</dt><dd>Vertical distance from the finished bottom edge to the pull center, viewed from the front.</dd></dl></div><div id="topic2"><h2>Shaker frame and recess</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Shaker frame and recess drawing"><path d="M16 28h158v104h-158z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M42 50h106v60h-106z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M17 80h25 M93 28v22" fill="none" stroke="#137663" stroke-width="2"/><text x="18" y="153" font-family="Arial" font-size="14" fill="#214c43">Stile</text><path d="M30 138V83 M96 19v9" fill="none" stroke="#137663" stroke-width="2"/><text x="76" y="16" font-family="Arial" font-size="14" fill="#214c43">Rail</text><path d="M210 51h65l23 40v14h87 M298 34v17 M275 34h23 M275 30v9 M377 51v54 M371 51h12 M371 105h12" fill="none" stroke="#137663" stroke-width="2"/><text x="221" y="25" font-family="Arial" font-size="14" fill="#214c43">Chamfer offset</text><text x="311" y="78" font-family="Arial" font-size="14" fill="#214c43">Depth</text><text x="226" y="153" font-family="Arial" font-size="14" fill="#214c43">Section through frame</text></svg><dl><dt>Rails</dt><dd>Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary.</dd><dt>Stiles</dt><dd>Width of each vertical frame member. Measure inward from the left or right edge to the pocket boundary.</dd><dt>Recess depth</dt><dd>Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire.</dd><dt>Chamfer offset</dt><dd>Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel.</dd></dl></div><div id="topic3"><h2>Shaker tools</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Shaker tools drawing"><path d="M32 27h185v106h-185z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M55 48h137v13H55v13h137v13H55v13h137 M40 105v19h20 M202 105v19h-20" fill="none" stroke="#137663" stroke-width="2"/><text x="36" y="156" font-family="Arial" font-size="14" fill="#214c43">Panel clearing and corner cleanup</text><path d="M260 35l42 73 42-73 M252 58h21l29 50" fill="none" stroke="#137663" stroke-width="2"/><text x="265" y="135" font-family="Arial" font-size="14" fill="#214c43">V-bit section</text></svg><dl><dt>Clear panel</dt><dd>Choose the larger flat cutter for clearing the panel floor. Its diameter must fit within the recessed panel.</dd><dt>Finish corners</dt><dd>Choose the smaller end mill for material left in the four corners. The example uses a 1/8 inch cutter. Its radius determines the remaining floor-corner radius.</dd><dt>V-bit</dt><dd>Choose the V-bit that will cut the inside bevel. Aspire sharpens the inside corners by raising the tip. The example uses a 60-degree included angle.</dd><dt>Tool number</dt><dd>Each picker opens the Aspire tool database. Select the entry with the tool number, diameter, and cutting settings for the cutter in your machine.</dd></dl></div><div id="topic4"><h2>Sheet layout</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Sheet layout drawing"><path d="M38 14h320v137h-320z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M60 72h115v59h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M198 72h115v59h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M60 33h115v23h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M175 104h23 M175 98v12 M198 98v12 M38 113h22 M60 108v10 M100 56v16" fill="none" stroke="#137663" stroke-width="2"/><text x="175" y="95" font-family="Arial" font-size="14" fill="#214c43">Gap</text><text x="239" y="50" font-family="Arial" font-size="14" fill="#214c43">Sheet</text></svg><dl><dt>Gap</dt><dd>Clear distance between adjacent face outlines and the minimum margin at the sheet edges, in job units. The gap is measured between finished outlines. Allow room for your cutout tool.</dd><dt>Placement</dt><dd>The first face starts at the lower left. Copies are placed across the sheet in row order and wrap above the tallest face in the preceding band.</dd></dl></div></div></div></body></html>
+
+<div id="main">
+<div id="left">
+
+<div class="card only-faces">
+<h2>Rows</h2>
+<table><colgroup><col style="width:30px"><col style="width:62px"><col style="width:62px"><col style="width:46px"><col><col style="width:132px"></colgroup>
+<thead><tr><th>#</th><th>Width</th><th>Height</th><th>Qty</th><th>Construction</th><th></th></tr></thead>
+<tbody id="faces"></tbody></table>
+<div style="margin-top:10px"><button type="button" id="addRow" class="btn">Add row like last</button></div>
+</div>
+
+<div class="card only-faces">
+<h2>Output</h2>
+<div class="row">
+<div class="field"><label for="o0">Create</label><select id="o0">
+<option value="faces">Faces + back hinge vectors</option>
+<option value="front">Front only, no hinge holes</option>
+<option value="compact">Compact jig, reversible</option>
+<option value="full">Full-height jig</option>
+</select></div>
+<div class="field"><label for="gap">Gap between faces</label><input type="text" id="gap" title="Clear distance between adjacent face outlines and the minimum margin at the sheet edges, in job units. The gap is measured between finished outlines. Allow room for your cutout tool."></div>
+</div>
+<span class="hint" id="sideNote"></span>
+<div id="jig" style="display:none">
+<div class="row three">
+<div class="field"><label for="o1">Jig width</label><input type="text" id="o1"></div>
+<div class="field"><label for="o2">Compact length</label><input type="text" id="o2"></div>
+<div class="field"><label for="o3">Guide / bushing OD</label><input type="text" id="o3"></div>
+</div>
+<span class="hint">Left edge is the finished front. Use a separate empty sheet.</span>
+</div>
+</div>
+
+<div class="card only-tools">
+<h2>Frame</h2>
+<div class="row four">
+<div class="field"><label for="rail">Rails</label><input type="text" id="rail" title="Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary."></div>
+<div class="field"><label for="stile">Stiles</label><input type="text" id="stile" title="Width of each vertical frame member. Measure inward from the left or right edge to the pocket boundary."></div>
+<div class="field"><label for="depth">Recess depth</label><input type="text" id="depth" title="Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire."></div>
+<div class="field"><label for="offset">Chamfer offset</label><input type="text" id="offset" title="Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel."></div>
+</div>
+</div>
+
+<div class="card only-tools">
+<h2>Cutters</h2>
+<div class="toolRow"><label for="clear">1. Clear panel, larger end mill</label><input type="button" class="btn ToolPicker" id="clear" value="Select" title="Choose the larger flat cutter for clearing the panel floor. Its diameter must fit within the recessed panel."> <span id="clearName"></span></div>
+<div class="toolRow"><label for="finish">2. Corners, smaller end mill</label><input type="button" class="btn ToolPicker" id="finish" value="Select" title="Choose the smaller end mill for material left in the four corners. The example uses a 1/8 inch cutter. Its radius determines the remaining floor-corner radius."> <span id="finishName"></span></div>
+<div class="toolRow"><label for="vee">3. Bevel and grooves, V-bit</label><input type="button" class="btn ToolPicker" id="vee" value="Select" title="Choose the V-bit that will cut the inside bevel. Aspire sharpens the inside corners by raising the tip. The example uses a 60-degree included angle."> <span id="veeName"></span></div>
+</div>
+
+<div class="card only-tools">
+<h2>Beadboard</h2>
+<div class="row four">
+<div class="field"><label for="trimWidth">Trim width</label><input type="text" id="trimWidth" title="Actual flat-backed moulding width across the face, measured outside to inside."></div>
+<div class="field"><label for="pitch">Pair pitch</label><input type="text" id="pitch" title="Center distance from one pair to the next. Pairs are centered on the face."></div>
+<div class="field"><label for="pairGap">Within pair</label><input type="text" id="pairGap" title="Center distance between the two V cuts in one pair."></div>
+<div class="field"><label for="vDepth">Groove depth</label><input type="text" id="vDepth" title="Depth below the recessed pocket floor. Use a pointed V-bit."></div>
+</div>
+<span class="hint">Beadboard skips the chamfer so the trim sits against the wall. Check pin length on scrap.</span>
+</div>
+
+</div>
+<div id="right">
+
+<div class="card only-faces">
+<div id="inspLine"><h2 id="inspTitle">Row 1</h2><div id="sub" class="seg"><button type="button" data-v="face" class="on" aria-pressed="true">Face</button><button type="button" data-v="hinge" aria-pressed="false">Hinges</button></div></div>
+<div id="drawing"></div>
+<div id="facePane">
+<div class="row"><div class="field"><label for="f9">Style</label><div id="f9" class="seg"><button type="button" data-v="slab" class="on" aria-pressed="true">Slab</button><button type="button" data-v="shaker" aria-pressed="false">Shaker</button><button type="button" data-v="bead" aria-pressed="false">Beadboard</button></div></div></div>
+<div class="row"><div class="field"><label for="f3">Pull holes</label><div id="f3" class="seg"><button type="button" data-v="none" class="on" aria-pressed="true">None</button><button type="button" data-v="single" aria-pressed="false">1 screw</button><button type="button" data-v="horizontal" aria-pressed="false">2 across</button><button type="button" data-v="vertical" aria-pressed="false">2 up</button></div></div></div>
+<div class="row">
+<div class="field"><label for="f4">Hole diameter</label><input type="text" id="f4"></div>
+<div class="field"><label for="f5">Hole spacing</label><input type="text" id="f5"></div>
+</div>
+<div class="row"><div class="field"><label for="f6">Pull position</label><div id="f6" class="seg"><button type="button" data-v="center" class="on" aria-pressed="true">Centered</button><button type="button" data-v="custom" aria-pressed="false">Custom</button></div></div></div>
+<div class="row">
+<div class="field"><label for="f7">X from left</label><input type="text" id="f7"></div>
+<div class="field"><label for="f8">Y from bottom</label><input type="text" id="f8"></div>
+</div>
+</div>
+<div id="hingePane">
+<div class="row"><div class="field"><label for="a0">Hinge side, seen from the front</label><div id="a0" class="seg"><button type="button" data-v="none" class="on" aria-pressed="true">None</button><button type="button" data-v="left" aria-pressed="false">Left</button><button type="button" data-v="right" aria-pressed="false">Right</button><button type="button" data-v="pair" aria-pressed="false">Pair</button></div></div></div>
+<div id="hingeFields">
+<div class="row">
+<div class="field"><label for="a1">Mount</label><select id="a1">
+<option value="block">Flush blocking</option>
+<option value="extended">Extended plate</option>
+<option value="direct">Direct frame</option>
+<option value="flush">Frameless</option>
+</select></div>
+<div class="field"><label for="a2">Cup fixing</label><select id="a2">
+<option value="screw">Screw-on</option>
+<option value="press">Press-in</option>
+<option value="inserta">INSERTA</option>
+</select></div>
+</div>
+<div class="row three">
+<div class="field"><label for="a10">Door thickness</label><input type="text" id="a10"></div>
+<div class="field"><label for="a11">Screw pilot</label><input type="text" id="a11"></div>
+<div class="field"><label for="a9">Reveal</label><input type="text" id="a9"></div>
+</div>
+<div class="row three">
+<div class="field"><label for="a3" id="a3label">Overhang</label><input type="text" id="a3"></div>
+<div class="field"><label for="a12">Right overhang</label><input type="text" id="a12"></div>
+<div class="field"><label for="a4">Offset +/-</label><input type="text" id="a4"></div>
+</div>
+<div class="row three">
+<div class="field"><label for="a5">Hinges</label><input type="text" id="a5"></div>
+<div class="field"><label for="a6">From top</label><input type="text" id="a6"></div>
+<div class="field"><label for="a7">From bottom</label><input type="text" id="a7"></div>
+</div>
+<div class="row">
+<div class="field"><label for="a8">Custom centers from top</label><input type="text" id="a8"></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card only-tools" id="sectionCard">
+<h2>Section</h2>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Shaker frame and recess drawing"><path d="M16 28h158v104h-158z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M42 50h106v60h-106z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M17 80h25 M93 28v22" fill="none" stroke="#137663" stroke-width="2"/><text x="18" y="153" font-family="Arial" font-size="14" fill="#214c43">Stile</text><path d="M30 138V83 M96 19v9" fill="none" stroke="#137663" stroke-width="2"/><text x="76" y="16" font-family="Arial" font-size="14" fill="#214c43">Rail</text><path d="M210 51h65l23 40v14h87 M298 34v17 M275 34h23 M275 30v9 M377 51v54 M371 51h12 M371 105h12" fill="none" stroke="#137663" stroke-width="2"/><text x="221" y="25" font-family="Arial" font-size="14" fill="#214c43">Chamfer offset</text><text x="311" y="78" font-family="Arial" font-size="14" fill="#214c43">Depth</text><text x="226" y="153" font-family="Arial" font-size="14" fill="#214c43">Section through frame</text></svg>
+</div>
+
+<div class="card only-tools">
+<h2>This run</h2>
+<p id="toolNote" style="margin:0;font-size:13px"></p>
+</div>
+
+</div>
+</div>
+
+<div id="foot">
+<span id="status"></span>
+<input class="FormButton" id="ButtonOK" type="button" value="Create faces">
+<input class="FormButton" id="ButtonCancel" type="button" value="Cancel">
+</div>
+
+<div id="help" role="dialog" aria-label="Drawer face help"><div id="helpCard"><button type="button" id="helpClose">Close</button>
+<div id="helpTopics"><button type="button" id="ht0" class="btn">Sizes</button><button type="button" id="ht1" class="btn">Pulls</button><button type="button" id="ht2" class="btn">Frame</button><button type="button" id="ht3" class="btn">Cutters</button><button type="button" id="ht4" class="btn">Layout</button></div>
+<div id="topic0"><h2>Face size and style</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Face size and style drawing"><path d="M85 43h250v88h-250z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M85 24H335 M85 18v12 M335 18v12 M60 43v88 M54 43h12 M54 131h12" fill="none" stroke="#137663" stroke-width="2"/><text x="191" y="19" font-family="Arial" font-size="14" fill="#214c43">Width</text><text x="12" y="94" font-family="Arial" font-size="14" fill="#214c43">Height</text></svg><dl><dt>Width</dt><dd>Finished outside dimension from the left edge to the right edge.</dd><dt>Height</dt><dd>Finished outside dimension from the bottom edge to the top edge.</dd><dt>Quantity</dt><dd>Number of identical faces to lay out for this row. Enter a positive whole number. Add another row when dimensions or hardware differ.</dd><dt>Face style</dt><dd>Slab creates a flat face. Shaker adds a recessed panel and three machining operations. Beadboard pockets the panel and cuts paired grooves in its floor for applied trim. All styles use the pull settings on their row.</dd></dl></div><div id="topic1"><h2>Pull holes and position</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Pull holes and position drawing"><path d="M45 18h320v125h-320z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M45 99H210 M45 94v10 M210 94v10 M210 68v75 M205 68h10 M205 143h10 M165 47h90 M165 42v10 M255 42v10" fill="none" stroke="#137663" stroke-width="2"/><circle cx="165" cy="68" r="7" fill="none" stroke="#253d38" stroke-width="2"/><circle cx="255" cy="68" r="7" fill="none" stroke="#253d38" stroke-width="2"/><path d="M165 68h90" fill="none" stroke="#137663" stroke-width="2"/><text x="183" y="39" font-family="Arial" font-size="14" fill="#214c43">Spacing</text><text x="110" y="94" font-family="Arial" font-size="14" fill="#214c43">X</text><text x="218" y="119" font-family="Arial" font-size="14" fill="#214c43">Y</text><text x="47" y="164" font-family="Arial" font-size="14" fill="#214c43">Front view - horizontal pair</text></svg><dl><dt>Pull</dt><dd>Choose no holes, one screw, or two screws. Horizontal aligns the pair left to right. Vertical aligns it bottom to top.</dd><dt>Hole diameter</dt><dd>Finished diameter of each screw hole. Match the clearance hole required by your hardware. The gadget draws a circle for each hole.</dd><dt>Hole spacing</dt><dd>Distance between screw centers for a two-screw pull. Each hole sits half this distance from the pull center along the selected direction.</dd><dt>Position</dt><dd>Centered places the pull at half the face width and height. Custom enables X and Y. For one screw the pull center is the hole center. For two it is the midpoint.</dd><dt>X from left</dt><dd>Horizontal distance from the finished left edge to the pull center, viewed from the front.</dd><dt>Y from bottom</dt><dd>Vertical distance from the finished bottom edge to the pull center, viewed from the front.</dd></dl></div><div id="topic2"><h2>Shaker frame and recess</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Shaker frame and recess drawing"><path d="M16 28h158v104h-158z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M42 50h106v60h-106z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M17 80h25 M93 28v22" fill="none" stroke="#137663" stroke-width="2"/><text x="18" y="153" font-family="Arial" font-size="14" fill="#214c43">Stile</text><path d="M30 138V83 M96 19v9" fill="none" stroke="#137663" stroke-width="2"/><text x="76" y="16" font-family="Arial" font-size="14" fill="#214c43">Rail</text><path d="M210 51h65l23 40v14h87 M298 34v17 M275 34h23 M275 30v9 M377 51v54 M371 51h12 M371 105h12" fill="none" stroke="#137663" stroke-width="2"/><text x="221" y="25" font-family="Arial" font-size="14" fill="#214c43">Chamfer offset</text><text x="311" y="78" font-family="Arial" font-size="14" fill="#214c43">Depth</text><text x="226" y="153" font-family="Arial" font-size="14" fill="#214c43">Section through frame</text></svg><dl><dt>Rails</dt><dd>Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary.</dd><dt>Stiles</dt><dd>Width of each vertical frame member. Measure inward from the left or right edge to the pocket boundary.</dd><dt>Recess depth</dt><dd>Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire.</dd><dt>Chamfer offset</dt><dd>Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel.</dd></dl></div><div id="topic3"><h2>Shaker tools</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Shaker tools drawing"><path d="M32 27h185v106h-185z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M55 48h137v13H55v13h137v13H55v13h137 M40 105v19h20 M202 105v19h-20" fill="none" stroke="#137663" stroke-width="2"/><text x="36" y="156" font-family="Arial" font-size="14" fill="#214c43">Panel clearing and corner cleanup</text><path d="M260 35l42 73 42-73 M252 58h21l29 50" fill="none" stroke="#137663" stroke-width="2"/><text x="265" y="135" font-family="Arial" font-size="14" fill="#214c43">V-bit section</text></svg><dl><dt>Clear panel</dt><dd>Choose the larger flat cutter for clearing the panel floor. Its diameter must fit within the recessed panel.</dd><dt>Finish corners</dt><dd>Choose the smaller end mill for material left in the four corners. The example uses a 1/8 inch cutter. Its radius determines the remaining floor-corner radius.</dd><dt>V-bit</dt><dd>Choose the V-bit that will cut the inside bevel. Aspire sharpens the inside corners by raising the tip. The example uses a 60-degree included angle.</dd><dt>Tool number</dt><dd>Each picker opens the Aspire tool database. Select the entry with the tool number, diameter, and cutting settings for the cutter in your machine.</dd></dl></div><div id="topic4"><h2>Sheet layout</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Sheet layout drawing"><path d="M38 14h320v137h-320z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M60 72h115v59h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M198 72h115v59h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M60 33h115v23h-115z" fill="none" stroke="#253d38" stroke-width="2"/><path d="M175 104h23 M175 98v12 M198 98v12 M38 113h22 M60 108v10 M100 56v16" fill="none" stroke="#137663" stroke-width="2"/><text x="175" y="95" font-family="Arial" font-size="14" fill="#214c43">Gap</text><text x="239" y="50" font-family="Arial" font-size="14" fill="#214c43">Sheet</text></svg><dl><dt>Gap</dt><dd>Clear distance between adjacent face outlines and the minimum margin at the sheet edges, in job units. The gap is measured between finished outlines. Allow room for your cutout tool.</dd><dt>Placement</dt><dd>The first face starts at the lower left. Copies are placed across the sheet in row order and wrap above the tallest face in the preceding band.</dd></dl></div>
+</div></div>
+</body></html>
