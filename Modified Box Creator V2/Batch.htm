@@ -7,8 +7,8 @@ body{font:14px/1.4 "Segoe UI",Arial,sans-serif;color:#1f2b27;background:#eef1ee}
 button,input,select{font:14px "Segoe UI",Arial;color:#1f2b27}
 button,.FormButton,.ToolPicker{cursor:pointer}
 button:focus,input:focus,select:focus{outline:2px solid #1f8a70;outline-offset:-2px}
-.btn{height:32px;padding:0 14px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
-.btn:hover{background:#eef4f1}
+.btn,.ToolPicker{height:32px;padding:0 14px;border:1px solid #a9b7b0;border-radius:3px;background:#fff}
+.btn:hover,.ToolPicker:hover{background:#eef4f1}
 .offsetWrap{position:relative;padding-right:62px}
 .offsetWrap .btn{position:absolute;right:0;top:0;width:56px;padding:0}
 #head{position:absolute;top:0;left:0;right:0;height:52px;background:#165849;color:#fff;padding:0 16px}
@@ -552,7 +552,7 @@ function init(){
 </div>
 <div class="card">
 <h2>Machining</h2>
-<div class="row only-batch only-test"><div class="field"><label for="cutter">Cutter</label><input type="button" class="ToolPicker btn" id="cutter" value="Select end mill"> <span id="toolName"></span></div></div>
+<div class="row only-batch only-test"><div class="field"><label for="cutter">Cutter</label><input type="button" class="ToolPicker" name="cutter" id="cutter" value="Select end mill"> <span id="toolName"></span></div></div>
 <div class="row"><div class="field"><label for="c1">Part gap</label><input type="text" id="c1" title="Spacing and sheet margin. Allow at least twice the cutter diameter for wall or test layouts."></div>
 <div class="field only-batch only-test"><label for="c16">Dogbone offset</label><div class="offsetWrap"><input type="text" id="c16" title="Distance past the sharp corner along the diagonal, in job units. Auto uses 4% of cutter radius. Enter 0 to reach the corner or a positive value up to 25% of cutter diameter. This does not change the total joint gap."><button type="button" id="resetOffset" class="btn" title="Restore the original cutter-based dogbone relief">Reset</button></div></div></div>
 <div class="row only-batch"><div class="field"><label for="c13">Output</label><select id="c13" title="Choose vectors only for inspection, or generate the original style of profile and dovetail toolpaths."><option value="vectors">Vectors only</option><option value="auto">Create toolpaths</option></select></div></div>
