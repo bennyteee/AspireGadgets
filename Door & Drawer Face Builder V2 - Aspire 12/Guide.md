@@ -2,6 +2,14 @@
 
 Install DoorDrawerFaceBuilderV2-Aspire12.vgadget in Aspire 12 and open the Aspire 12 entry.
 
+## Test settings
+
+In a separate scrap job, set the actual thickness and origin. Open Frame & tools, choose a sample, select the three production tools and click Create test only. The sample starts at the sheet lower left regardless of XY origin. Allow extra room for workholding. Check the preview and post only the new TEST paths in numerical order.
+
+With default trim and pitch, Shaker uses 4 x 4 inches, Beadboard 6 x 4 and Both 10 x 4 (or 6 x 8 stacked when width is limited). Larger trim or pitch can increase the blank. The sample uses a 3/8 inch border instead of the production rails and stiles. Production rows, pulls, hinges, jigs and cutout are skipped. Reopen the gadget to return to normal output. Save any unsaved production rows separately before testing.
+
+Both styles clear the recess and clean all four corners. Shaker uses the selected chamfer mode. Beadboard keeps the square wall for moulding, draws trim guides and cuts paired vertical grooves from the recessed floor. The test follows production cutter clearance checks.
+
 ## Shaker corners
 
 Frame & tools defaults to Enhanced. Standard retains Aspire profile sharpening and ignores compensation. Enhanced uses a 3D external toolpath. Rebuild after changing stock, origin, vectors, bit or dimensions. Check the preview and posted coordinates before cutting scrap. Each face and depth pass has its own contour. The V-bit pass depth limits each pass. Use a sharp, centered V-bit.

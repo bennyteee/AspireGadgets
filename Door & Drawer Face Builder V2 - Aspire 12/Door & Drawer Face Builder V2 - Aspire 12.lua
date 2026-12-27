@@ -170,7 +170,7 @@ local function enhancedShaker(manager,position,faces,s,tool,job)
   local opts=ExternalToolpathOptions()
   opts.StartDepth=0
   opts.CreatePreview=true
-  local path=ExternalToolpath("03 Shaker inside chamfer - Enhanced",tool,position,opts,group)
+  local path=ExternalToolpath((s.test and "TEST " or "").."03 Shaker inside chamfer - Enhanced",tool,position,opts,group)
   assert(path and not path:Error() and manager:AddExternalToolpath(path),
     "Enhanced chamfer failed. Check tool and job settings or choose Standard.")
 end
@@ -246,6 +246,50 @@ local function shakerSettings(job,faces,fields,tools)
   return s
 end
 
+-- Test blanks share the production planners. Only the frame width and
+-- layout are synthetic. Keep the current batch and its hardware untouched.
+local function testPlan(job,mode,fields,tools)
+  local shaker=mode=="shaker" or mode=="both"
+  local bead=mode=="bead" or mode=="both"
+  assert(shaker or bead,"Choose a test style.")
+  local u=job.InMM and 25.4 or 1
+  local margin=0.375*u
+  local copy={}
+  for k,v in pairs(fields) do copy[k]=v end
+  copy.rail,copy.stile=margin,margin
+  local h,w=4*u,6*u
+  if bead then
+    local trim=assert(positive(fields.trimWidth),"Enter a positive trim width.")
+    local pitch=assert(positive(fields.pitch),"Enter a positive bead pitch.")
+    w=math.max(w,2*(margin+trim+pitch))
+    h=math.max(h,2*(margin+trim)+2*u)
+  end
+  local sw=4*u
+  local width=(shaker and sw or 0)+(bead and w or 0)
+  local height=bead and h or 4*u
+  local stack=mode=="both" and width>job.Width+1e-8
+  if stack then width,height=w,h+4*u end
+  if width>job.Width+1e-8 or height>job.Height+1e-8 then
+    local units=job.InMM and " mm" or " in"
+    local size=string.format("%.5g x %.5g",width,height)
+    if stack then size=size.." or "..string.format("%.5g x %.5g",w+sw,h) end
+    error("Test needs "..size..units..". Use a larger blank or test one style.",0)
+  end
+  local faces={}
+  local function sample(x,y,bw,bh,isShaker)
+    faces[#faces+1]={row=#faces+1,x=job.MinX+x,y=job.MinY+y,w=bw,h=bh,
+      shaker=isShaker,bead=not isShaker,holes={}}
+  end
+  if shaker then sample(0,0,sw,4*u,true) end
+  if bead then sample(shaker and not stack and sw or 0,stack and 4*u or 0,w,h,false) end
+  local s,msg=shakerSettings(job,faces,copy,tools)
+  if not s then error(msg,0) end
+  s.test=true
+  return faces,s,{},nil,""
+end
+
+
+
 local function rectangle(x,y,w,h)
   local c=Contour(0)
   c:AppendPoint(Point2D(x,y))
@@ -284,14 +328,14 @@ end
 local function draw(job,faces,s,added)
   local pockets,corners,edges,grooves={},{},{},{}
   local function add(name,contour)
-    local layer=job.LayerManager:GetLayerWithName("DFB V2 - "..name)
+    local layer=job.LayerManager:GetLayerWithName((s.test and "DFB V2 TEST - " or "DFB V2 - ")..name)
     local object=CreateCadContour(contour)
     layer:AddObject(object,false)
     added[#added+1]={layer,object}
     return object
   end
   for _,f in ipairs(faces) do
-    add("Profiles",rectangle(f.x,f.y,f.w,f.h))
+    if not s.test then add("Profiles",rectangle(f.x,f.y,f.w,f.h)) end
     for _,hole in ipairs(f.holes) do
       local x,y,r=f.x+hole[1],f.y+hole[2],hole[3]
       local c=Contour(0)
@@ -606,6 +650,7 @@ local function build(job,faces,s,tools,back,jigs)
       return objects
     end
     if jigs then emit(jigs) return end
+    local prefix=s.test and "TEST " or ""
     local pockets,corners,edges,grooves=draw(job,faces,s,added)
     local position=ToolpathPosData()
     local function profile(name,tool,vectors,side,depth,sharpen,startDepth)
@@ -623,7 +668,7 @@ local function build(job,faces,s,tools,back,jigs)
       local leads=LeadInOutData()
       leads.DoLeadIn=false
       leads.DoLeadOut=false
-      assert(manager:CreateProfilingToolpath(name,tool,data,ramp,leads,position,
+      assert(manager:CreateProfilingToolpath(prefix..name,tool,data,ramp,leads,position,
         GeometrySelector(),true,true),name.." failed.")
     end
     if #pockets>0 then
@@ -637,7 +682,7 @@ local function build(job,faces,s,tools,back,jigs)
       pocket.ProfilePassType=PocketParameterData.PROFILE_LAST
       pocket.CutDirection=ProfileParameterData.CLIMB_DIRECTION
       selectObjects(selection,pockets)
-      assert(manager:CreatePocketingToolpath(#grooves>0 and "01 MDF panel clear" or "01 Shaker panel clear",tools.clear,nil,
+      assert(manager:CreatePocketingToolpath(prefix..(#grooves>0 and "01 MDF panel clear" or "01 Shaker panel clear"),tools.clear,nil,
         pocket,position,GeometrySelector(),true,true),"Panel clearing failed.")
       profile(#grooves>0 and "02 MDF corner cleanup" or "02 Shaker corner cleanup",tools.finish,corners,ProfileParameterData.PROFILE_ON,s.depth,false)
     end
@@ -730,8 +775,10 @@ function main(script_path)
     local ok,id=pcall(function() return ToolDBId(toolSection,role) end)
     if ok then toolIds[role]=id end
   end
+  local sampleMode="off"
   while true do
     local d=HTML_Dialog(false,"file:"..script_path.."\\Faces.htm",1040,760,"Door & Drawer Face Builder V2 - Aspire 12")
+    d:AddTextField("sampleMode",sampleMode)
     d:AddTextField("batch",data)
     d:AddTextField("settings",options)
     d:AddTextField("sides",sides)
@@ -757,7 +804,9 @@ function main(script_path)
       if tools[role] then toolNames[role]=tools[role].Name end
     end
     options=d:GetTextField("settings")
+    sampleMode=d:GetTextField("sampleMode")
     local function prepare()
+      if sampleMode~="off" then return testPlan(job,sampleMode,fields,tools) end
       local o=split(options,",")
       local rows,notes=hardware(job,data,o[1],o,lib)
       if o[1]=="faces" then
@@ -780,8 +829,10 @@ function main(script_path)
     end
     local ok,faces,s,back,jigs,notes=pcall(prepare)
     if ok then
-      registry:SetString(unit..sides.."Jig",options)
-      registry:SetString(unit.."Rows",data)
+      if not s.test then
+        registry:SetString(unit..sides.."Jig",options)
+        registry:SetString(unit.."Rows",data)
+      end
       for _,role in ipairs(roles) do
         if tools[role] then
           registry:SetString(role,toolNames[role])

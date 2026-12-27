@@ -75,3 +75,44 @@ for _,scale in ipairs({1,25.4}) do
   end
 end
 print("Shaker geometry checks passed")
+local code=src:match("(local function positive.-)local function selectObjects")
+local plan,draw=assert(loadstring(code.."\nreturn testPlan,draw"))()
+function Point2D(x,y) return {x,y} end
+function CreateCadContour(c) return c end
+local layers={GetLayerWithName=function(_,name)
+  assert(name:find("^DFB V2 TEST") and not name:find("Profiles"))
+  return {AddObject=function() end}
+end}
+for _,u in ipairs({1,25.4}) do
+  function MaterialBlock() return {Thickness=.75*u} end
+  local tools={clear={ToolDia=1.25,InMM=false},finish={ToolDia=.125,Stepover=.02,InMM=false},
+    vee={ToolDia=1,VBit_Angle=60,InMM=false}}
+  local fields={rail=2.25*u,stile=2.25*u,depth=.197*u,offset=.1*u,cornerMode="Enhanced",
+    cornerTrim=0,trimWidth=.625*u,pairGap=.1875*u,pitch=2*u,vDepth=.05*u}
+  local job={InMM=u~=1,MinX=-2*u,MinY=-3*u,LayerManager=layers}
+  for _,case in ipairs({{"shaker",4,4,1,1,0},{"bead",6,4,1,0,4},
+      {"both",10,4,2,1,4},{"both",6,8,2,1,4}}) do
+    job.Width,job.Height=case[2]*u,case[3]*u
+    local faces,s,back,jig=plan(job,case[1],fields,tools)
+    assert(s.test and #faces==case[4] and #back==0 and not jig)
+    assert(fields.rail==2.25*u and fields.stile==2.25*u)
+    local p,c,e,g=draw(job,faces,s,{})
+    assert(#p==#faces and #c==4*#faces and #e==case[5] and #g==case[6])
+    for _,face in ipairs(faces) do
+      assert(#face.holes==0 and face.x>=job.MinX and face.y>=job.MinY)
+      assert(face.x+face.w<=job.MinX+job.Width+1e-7)
+      assert(face.y+face.h<=job.MinY+job.Height+1e-7)
+    end
+    if #g>0 then
+      near((g[2][1][1]-g[1][1][1])/u,.1875)
+      near((g[3][1][1]-g[1][1][1])/u,2)
+      for _,line in ipairs(g) do
+        near(line[1][1],line[2][1])
+        assert(line[2][2]>line[1][2])
+      end
+    end
+    job.Height=job.Height-.1*u
+    assert(not pcall(plan,job,case[1],fields,tools))
+  end
+end
+print("Sample layout and groove checks passed")

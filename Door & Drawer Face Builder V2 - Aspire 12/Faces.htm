@@ -581,7 +581,23 @@ function statusText(){
  return bad?bad:t;
 }
 
+function testing(){return el("sampleChoice").value!="off";}
+function sampleInfo(){
+ var choice=el("sampleChoice").value, both=choice=="both";
+ var metric=el("units").textContent.indexOf("millimeter")>=0,u=metric?25.4:1;
+ function size(w,h){return +(w.toFixed(4))+" x "+ +(h.toFixed(4));}
+ if(!testing())return "Select a style";
+ var w=4*u,h=4*u;
+ if(choice!="shaker"){
+  var trim=num(el("trimWidth").value),pitch=num(el("pitch").value);
+  if(!(trim>0&&pitch>0))return "Check trim and pitch";
+  w=Math.max(6*u,.75*u+2*(trim+pitch));
+  h=Math.max(h,2.75*u+2*trim);
+ }
+ return size(w+(both?4*u:0),h)+(both?" or "+size(w,h+4*u):"")+(metric?" mm":" in");
+}
 function toolNoteText(){
+ if(testing())return "Select all three cutters for the test.";
  var shaker=0,bead=0,i;
  for(i=0;i<list.length;i++){
   if(list[i].v[9]=="shaker")shaker++;
@@ -602,6 +618,13 @@ function switchTab(m){
 
 function setStatus(){
  var e=el("status"),bad=firstBad();
+ el("sampleSize").textContent=sampleInfo();
+ if(testing()){
+  e.className="";
+  e.textContent="Test only: "+sampleInfo()+" - production rows skipped";
+  el("ButtonOK").value="Create test only";
+  return;
+ }
  e.className=bad?"warn":"";
  e.textContent=bad||statusText();
 }
@@ -681,6 +704,10 @@ function helpKey(e){
 
 function init(){
  if(!el("batch").value||!el("sides").value||!el("settings").value){window.setTimeout(init,50);return;}
+ var sample=el("sampleChoice");
+ sample.value=el("sampleMode").value||"off";
+ sample.onchange=function(){el("sampleMode").value=sample.value;setOptions();sync();};
+ if(testing())window.setTimeout(function(){switchTab("tools");},0);
  var mode=el("cornerChoice"),stored=el("cornerMode"),trim=el("cornerTrim");
  mode.value=stored.value==="Standard"?"Standard":"Enhanced";
  function applyCornerMode(){
@@ -823,6 +850,14 @@ function init(){
 </div>
 </div>
 
+<div class="card only-tools">
+<h2>Test settings</h2>
+<input id="sampleMode" type="text" style="display:none">
+<div class="row"><div class="field"><label for="sampleChoice">Cut a sample</label>
+<select id="sampleChoice"><option value="off">Off - use production rows</option><option value="shaker">Shaker</option><option value="bead">Beadboard</option><option value="both">Both styles</option></select></div>
+<div class="field"><label>Minimum blank</label><span id="sampleSize"></span></div></div>
+<span class="hint">Use a fresh job. Tests start at the lower left with a 3/8 in (9.525 mm) border. No production rows, holes or cutout. Beadboard gets vertical grooves and square walls.</span>
+</div>
 <div class="card only-tools">
 <h2>Frame</h2>
 <div class="row four">
