@@ -170,7 +170,7 @@ local function enhancedShaker(manager,position,faces,s,tool,job)
   local opts=ExternalToolpathOptions()
   opts.StartDepth=0
   opts.CreatePreview=true
-  local path=ExternalToolpath((s.test and "TEST " or "").."03 Shaker inside chamfer - Enhanced",tool,position,opts,group)
+  local path=ExternalToolpath((s.test and "TEST " or "").."03 Shaker inside chamfer - Enhanced"..(s.rebuild and " (rebuilt)" or ""),tool,position,opts,group)
   assert(path and not path:Error() and manager:AddExternalToolpath(path),
     "Enhanced chamfer failed. Check tool and job settings or choose Standard.")
 end
@@ -285,6 +285,80 @@ local function testPlan(job,mode,fields,tools)
   local s,msg=shakerSettings(job,faces,copy,tools)
   if not s then error(msg,0) end
   s.test=true
+  return faces,s,{},nil,""
+end
+
+
+
+-- Offset the layout area, never the Aspire work coordinate system.
+local function layoutArea(job,dx,dy)
+  local x,y=tonumber(dx),tonumber(dy)
+  assert(x and y and x>=0 and y>=0 and x<job.Width and y<job.Height,
+    "Enter nonnegative layout offsets smaller than the sheet.")
+  return {MinX=job.MinX+x,MinY=job.MinY+y,Width=job.Width-x,Height=job.Height-y,InMM=job.InMM}
+end
+
+local function rectangleBounds(c)
+  local message="Select closed, axis-aligned four-line Shaker rectangles."
+  assert(c and not c.IsOpen,message)
+  local pos=c:GetHeadPosition()
+  local left,bottom,right,top=math.huge,math.huge,-math.huge,-math.huge
+  local n,previous=0,nil
+  while pos do
+    local span
+    span,pos=c:GetNext(pos)
+    assert(span.IsLineType,message)
+    local a,b=span.StartPoint2D,span.EndPoint2D
+    local vertical=math.abs(a.X-b.X)<1e-7
+    local horizontal=math.abs(a.Y-b.Y)<1e-7
+    assert(vertical~=horizontal and vertical~=previous,message)
+    previous=vertical
+    n=n+1
+    left,bottom=math.min(left,a.X),math.min(bottom,a.Y)
+    right,top=math.max(right,a.X),math.max(top,a.Y)
+  end
+  assert(n==4,message)
+  return left,bottom,right,top
+end
+
+-- Rebuild only the external moves. Never delete an existing path that
+-- may cover other parts. Require a single source layer to avoid duplicates.
+local function movedShaker(job,fields,tools)
+  local tool=assert(tools.vee,"Select the V-bit.")
+  local angle=tonumber(tool.VBit_Angle)
+  assert(angle and angle>0 and angle<180,"Check the V-bit angle.")
+  local s={rail=0,stile=0,rebuild=true,offset=positive(fields.offset),depth=positive(fields.depth)}
+  assert(fields.cornerMode=="Enhanced","Choose Enhanced to rebuild a moved chamfer.")
+  assert(s.offset and s.depth and s.depth<MaterialBlock().Thickness,"Check chamfer offset and recess depth.")
+  s.chamferDepth=s.offset/math.tan(math.rad(angle/2))
+  assert(s.chamferDepth<=s.depth+1e-9,"Chamfer exceeds the recess depth.")
+  local ok,msg=cornerSettings(s,fields,angle,diameter(tool,job),job.InMM and 25.4 or 1)
+  assert(ok,msg)
+  local faces,source={},nil
+  local selection=job.Selection
+  local pos=selection:GetHeadPosition()
+  local hint="Select only the moved rectangles on one Shaker Pocket or Shaker Chamfer layer."
+  assert(pos,hint)
+  while pos do
+    local obj
+    obj,pos=selection:GetNext(pos)
+    local layer=job.LayerManager:GetLayerWithId(obj.RawLayerId)
+    local name=layer and layer.Name
+    assert(name and (not source or source==name),hint)
+    source=name
+    s.test=name:find("^DFB V2 TEST %- ")~=nil
+    local prefix=s.test and "DFB V2 TEST - " or "DFB V2 - "
+    local pocket=name==prefix.."Shaker Pocket"
+    assert(pocket or name==prefix.."Shaker Chamfer",hint)
+    local l,b,r,t=rectangleBounds(obj:GetContour())
+    local a=s.offset
+    if not pocket then l,b,r,t=l+a,b+a,r-a,t-a end
+    assert(math.min(r-l,t-b)>2*a,"Selected rectangle is too small for this chamfer.")
+    assert(l-a>=job.MinX-1e-8 and b-a>=job.MinY-1e-8 and
+      r+a<=job.MinX+job.Width+1e-8 and t+a<=job.MinY+job.Height+1e-8,
+      "The moved chamfer crosses a sheet edge.")
+    faces[#faces+1]={x=l,y=b,w=r-l,h=t-b,shaker=true}
+  end
   return faces,s,{},nil,""
 end
 
@@ -649,6 +723,10 @@ local function build(job,faces,s,tools,back,jigs)
       end
       return objects
     end
+    if s.rebuild then
+      enhancedShaker(manager,ToolpathPosData(),faces,s,tools.vee,job)
+      return
+    end
     if jigs then emit(jigs) return end
     local prefix=s.test and "TEST " or ""
     local pockets,corners,edges,grooves=draw(job,faces,s,added)
@@ -775,9 +853,12 @@ function main(script_path)
     local ok,id=pcall(function() return ToolDBId(toolSection,role) end)
     if ok then toolIds[role]=id end
   end
+  local dx,dy="0","0"
   local sampleMode="off"
   while true do
     local d=HTML_Dialog(false,"file:"..script_path.."\\Faces.htm",1040,760,"Door & Drawer Face Builder V2 - Aspire 12")
+    d:AddTextField("layoutX",dx)
+    d:AddTextField("layoutY",dy)
     d:AddTextField("sampleMode",sampleMode)
     d:AddTextField("batch",data)
     d:AddTextField("settings",options)
@@ -804,9 +885,11 @@ function main(script_path)
       if tools[role] then toolNames[role]=tools[role].Name end
     end
     options=d:GetTextField("settings")
+    dx,dy=d:GetTextField("layoutX"),d:GetTextField("layoutY")
     sampleMode=d:GetTextField("sampleMode")
     local function prepare()
-      if sampleMode~="off" then return testPlan(job,sampleMode,fields,tools) end
+      if sampleMode=="rebuild" then return movedShaker(job,fields,tools) end
+      if sampleMode~="off" then return testPlan(layoutArea(job,dx,dy),sampleMode,fields,tools) end
       local o=split(options,",")
       local rows,notes=hardware(job,data,o[1],o,lib)
       if o[1]=="faces" then
@@ -820,7 +903,7 @@ function main(script_path)
         return {},{},nil,jigPlan(job,data,rows,lib,o,gap),notes
       end
       assert(o[1]=="front" or o[1]=="faces","Choose a valid output.")
-      local faces,msg=plan(job,data,gap)
+      local faces,msg=plan(layoutArea(job,dx,dy),data,gap)
       if not faces then error(msg,0) end
       local s
       s,msg=shakerSettings(job,faces,fields,tools)
@@ -829,7 +912,7 @@ function main(script_path)
     end
     local ok,faces,s,back,jigs,notes=pcall(prepare)
     if ok then
-      if not s.test then
+      if not s.test and not s.rebuild then
         registry:SetString(unit..sides.."Jig",options)
         registry:SetString(unit.."Rows",data)
       end
@@ -841,7 +924,10 @@ function main(script_path)
         end
       end
       local done=build(job,faces,s,tools,back,jigs)
-      if done and not jigs then
+      if done and s.rebuild then
+        DisplayMessageBox("Created a rebuilt chamfer. The previous toolpath is unchanged. Preview the new path and exclude the old one before posting.")
+      end
+      if done and not jigs and not s.rebuild then
         for key,value in pairs(fields) do registry:SetString(unit..key,value) end
       end
       if done and notes~="" then

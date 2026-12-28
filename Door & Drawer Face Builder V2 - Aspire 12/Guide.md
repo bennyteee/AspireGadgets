@@ -2,9 +2,17 @@
 
 Install DoorDrawerFaceBuilderV2-Aspire12.vgadget in Aspire 12 and open the Aspire 12 entry.
 
+## Moving an Enhanced chamfer
+
+Enhanced is an external XYZ toolpath. Aspire cannot recalculate it after a move. For a new layout enter additional X and Y offsets under Frame & tools, measured from the left and bottom of the sheet in job units. Production retains its gap and can reflow to fit the remaining width. Tests start directly at the offset. Offsets reset on reopening and do not affect jigs. Check previous cuts and clamps yourself.
+
+To repair a moved layout, move all related vectors together. Recalculate the native paths individually. Select the moved Shaker Pocket rectangles only, then open Frame & tools and choose Rebuild moved chamfer only. Alternatively select only Shaker Chamfer rectangles. Use the original offset, depth, compensation and V-bit. Axis-aligned rectangles from one gadget layer are required. The selection determines XY and layout offsets are ignored. Select every pocket needed in the replacement path, including any unmoved ones that shared the old path.
+
+Preview the rebuilt path alongside the recalculated pocket and corner cleanup. Exclude the original Enhanced path from the post. It is never deleted automatically. Rebuild after each move. Standard remains available for native recalculation.
+
 ## Test settings
 
-In a separate scrap job, set the actual thickness and origin. Open Frame & tools, choose a sample, select the three production tools and click Create test only. The sample starts at the sheet lower left regardless of XY origin. Allow extra room for workholding. Check the preview and post only the new TEST paths in numerical order.
+In a separate scrap job, set the actual thickness and origin. Open Frame & tools, choose a sample, select the three production tools and click Create test only. The sample starts at the specified offset from the sheet lower left regardless of XY origin. Allow extra room for workholding. Check the preview and post only the new TEST paths in numerical order.
 
 With default trim and pitch, Shaker uses 4 x 4 inches, Beadboard 6 x 4 and Both 10 x 4 (or 6 x 8 stacked when width is limited). Larger trim or pitch can increase the blank. The sample uses a 3/8 inch border instead of the production rails and stiles. Production rows, pulls, hinges, jigs and cutout are skipped. Reopen the gadget to return to normal output. Save any unsaved production rows separately before testing.
 

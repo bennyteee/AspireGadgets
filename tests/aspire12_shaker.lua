@@ -116,3 +116,58 @@ for _,u in ipairs({1,25.4}) do
   end
 end
 print("Sample layout and groove checks passed")
+local area,rebuild,trace,batch=assert(loadstring(code.."\nreturn layoutArea,movedShaker,traceShaker,plan"))()
+for _,u in ipairs({1,25.4}) do
+  function MaterialBlock() return {Thickness=.75*u} end
+  local job={MinX=-12*u,MinY=-6*u,Width=24*u,Height=12*u,InMM=u~=1}
+  local a=area(job,5*u,2*u)
+  near(a.MinX,-7*u)
+  near(a.MinY,-4*u)
+  assert(not pcall(area,job,-1,0))
+  assert(not pcall(area,job,0,job.Height))
+  local rows=assert(batch(a,table.concat({8*u,5*u,1,"none",0,0,"center",0,0,"shaker"},","),.25*u))
+  near(rows[1].x,-6.75*u)
+  near(rows[1].y,-3.75*u)
+  local tools={clear={ToolDia=1.25,InMM=false},finish={ToolDia=.125,Stepover=.02,InMM=false},
+    vee={ToolDia=1,VBit_Angle=60,Stepdown=.25,InMM=false}}
+  local fields={depth=.197*u,offset=.1*u,cornerMode="Enhanced",cornerTrim=0}
+  local samples=plan(a,"shaker",fields,tools)
+  near(samples[1].x,-7*u)
+  near(samples[1].y,-4*u)
+  local layer={}
+  job.LayerManager={GetLayerWithId=function(_,id) assert(id==42) return layer end}
+  local function rect(x,y,w,h)
+    local pts={{X=x,Y=y},{X=x+w,Y=y},{X=x+w,Y=y+h},{X=x,Y=y+h}}
+    local c={IsOpen=false,GetHeadPosition=function() return 1 end}
+    function c:GetNext(i)
+      return {StartPoint2D=pts[i],EndPoint2D=pts[i%4+1],IsLineType=true},i<4 and i+1 or nil
+    end
+    return {RawLayerId=42,GetContour=function() return c end}
+  end
+  local selected={}
+  job.Selection={GetHeadPosition=function() return selected[1] and 1 end,
+    GetNext=function(_,i) return selected[i],selected[i+1] and i+1 or nil end}
+  assert(not pcall(rebuild,job,fields,tools))
+  for _,pocket in ipairs({true,false}) do
+    local d=pocket and 0 or .1*u
+    layer.Name=pocket and "DFB V2 - Shaker Pocket" or "DFB V2 TEST - Shaker Chamfer"
+    selected={rect(-6*u-d,-3*u-d,3*u+2*d,2*u+2*d),rect(2*u-d,u-d,4*u+2*d,2*u+2*d)}
+    local faces,s=rebuild(job,fields,tools)
+    assert(s.rebuild and s.test~=pocket and #faces==2)
+    for i,f in ipairs(faces) do
+      local minX,minY=math.huge,math.huge
+      trace(f,s,function(x,y) minX,minY=math.min(x,minX),math.min(y,minY) end)
+      near(minX,(i==1 and -6.1 or 1.9)*u)
+      near(minY,(i==1 and -3.1 or .9)*u)
+    end
+  end
+  layer.Name="DFB V2 - Beadboard Pocket"
+  assert(not pcall(rebuild,job,fields,tools))
+  layer.Name="DFB V2 - Shaker Pocket"
+  selected={rect(job.MinX,0,3*u,2*u)}
+  assert(not pcall(rebuild,job,fields,tools))
+  selected={rect(0,0,3*u,2*u)}
+  selected[1]:GetContour().IsOpen=true
+  assert(not pcall(rebuild,job,fields,tools))
+end
+print("Remnant placement and moved chamfer checks passed")
