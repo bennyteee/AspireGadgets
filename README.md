@@ -6,13 +6,15 @@ Add-ons for Vectric Aspire that lay out cabinet doors, drawer fronts, drawer box
 
 | Gadget | Use it to | Aspire version | Download |
 |---|---|---|---|
-| [Door & Drawer Face Builder V2](#door--drawer-face-builder-v2) | Lay out inset doors and drawer fronts, machine shaker and beadboard pockets, and prepare Blum hinge drilling | 9.5 and 12 | [Aspire 9.5](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/DoorDrawerFaceBuilderV2.vgadget) · [Aspire 12](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/DoorDrawerFaceBuilderV2-Aspire12.vgadget) |
+| [Door & Drawer Face Builder V2](#door--drawer-face-builder-v2) | Lay out inset doors and drawer fronts, machine shaker and beadboard pockets, and prepare Blum hinge drilling | 9.5 and 12 | [DoorDrawerFaceBuilderV2.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/DoorDrawerFaceBuilderV2.vgadget) |
 | [Modified Box Creator V2](#modified-box-creator-v2) | Lay out a batch of drawer boxes and cut square-finger or dovetail joints | 9.5 and 12 | [ModifiedBoxCreatorV2.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/ModifiedBoxCreatorV2.vgadget) |
 | [Cbuilder 4.0](#cbuilder-40) | Generate flat part layouts for one cabinet | 9.5 | [Cbuilder4.0.vgadget](https://github.com/bennyteee/AspireGadgets/raw/refs/heads/main/Cbuilder4.0.vgadget) |
 
-Face Builder V2 has a separate download for each Aspire version. Box Creator V2 uses one download for both.
+Face Builder V2 and Box Creator V2 each have one installer for both Aspire versions.
 
 ## What's new
+
+- **2026-12-27** — Unified Face Builder V2 for Aspire 9.5 and 12. Includes native and custom Shaker chamfers, Standard mode, test samples and remnant offsets.
 
 - **2026-12-23** — New Cbuilder window with a scale drawing, a live parts list and error marks.
 - **2026-12-23** — Cbuilder cuts: the dados now match the plywood thickness, the panels are longer to reach into them, and the shelves in face frame cabinets now reach the pins on the sides.
@@ -41,9 +43,9 @@ Use one method only for each gadget.
 2. In Aspire, choose **Gadgets → Install New Gadget** and select the package.
 3. Open the gadget from the **Gadgets** menu; restart Aspire if it does not appear.
 
-For a manual install, copy the gadget's source folder into `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V9.5\` (for another version, use that version's gadgets folder) and restart Aspire. For Face Builder V2 on Aspire 12, use the package, because the source folder holds the Aspire 9.5 version.
+For a manual install, copy the gadget's source folder into `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V9.5\` (for another version, use that version's gadgets folder) and restart Aspire.
 
-On Aspire 12, the separate Face Builder package appears as "Door & Drawer Face Builder V2 - Aspire 12".
+Open **Door & Drawer Face Builder V2** in either version. If you also see the old **Door & Drawer Face Builder V2 - Aspire 12** entry, verify the combined version first, then close Aspire and move the old edition’s folder outside the Gadgets directory.
 
 ## Door & Drawer Face Builder V2
 

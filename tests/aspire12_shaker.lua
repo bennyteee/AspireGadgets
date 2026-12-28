@@ -1,5 +1,5 @@
--- Run with Lua 5.1 from the Aspire 12 source directory.
-local path="Door & Drawer Face Builder V2 - Aspire 12.lua"
+-- Run with Lua 5.1 from the combined source directory.
+local path="Door & Drawer Face Builder V2.lua"
 assert(loadfile(path))
 local file=assert(io.open(path))
 local src=file:read("*a")
@@ -227,3 +227,26 @@ for _,u in ipairs({1,25.4}) do
   assert(#standardLoops==2)
 end
 print("Native paired vectors, mixed samples and SDK argument checks passed")
+
+local profiles={}
+function Registry(key)
+  profiles[key]=profiles[key] or {GetString=function(self,k,fallback) return self[k] or fallback end}
+  return profiles[key]
+end
+local saved=assert(loadstring('local section="Door & Drawer Face Builder V2"\n'..
+  src:match("(local function savedProfile.-)function main").."return savedProfile"))()
+local old=Registry("Door & Drawer Face Builder V2")
+local newer=Registry("Door & Drawer Face Builder V2 - Aspire 12")
+local function check(unit,expected,toolSection)
+  local settings,tools=saved(unit)
+  assert(settings==expected and tools==toolSection)
+end
+check("inch",old,"DoorDrawerFaceBuilderV2")
+old.inchRows="original"
+newer.inchRows="updated"
+check("inch",newer,"DoorDrawerFaceBuilderV2A12")
+check("mm",old,"DoorDrawerFaceBuilderV2")
+newer.mmcornerModeV3="Native"
+check("mm",newer,"DoorDrawerFaceBuilderV2A12")
+assert(old.inchRows=="original")
+print("Settings and tool namespace checks passed")
