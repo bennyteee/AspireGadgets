@@ -498,6 +498,10 @@ function sharedBad(){
    if(!(num(el("stile").value)>0))ps.push({ids:["stile"],text:"Check the stiles."});
    if(!(num(el("depth").value)>0))ps.push({ids:["depth"],text:"Check the recess depth."});
   }
+  if(shaker&&el("cornerMode").value==="Enhanced"){
+   var cutback=num(el("cornerTrim").value);
+   if(!(cutback>=0&&cutback<num(el("offset").value)))ps.push({ids:["cornerTrim"],text:"Compensation must be zero or more and below the chamfer offset."});
+  }
   if(shaker&&!(num(el("offset").value)>0))ps.push({ids:["offset"],text:"Check the chamfer offset."});
   if(bead){
    var b=[["trimWidth","Check the trim width."],["pitch","Check the pair pitch."],["pairGap","Check the pair gap."],["vDepth","Check the groove depth."]];
@@ -577,7 +581,25 @@ function statusText(){
  return bad?bad:t;
 }
 
+function testing(){return el("sampleChoice").value!="off";}
+function sampleInfo(){
+ var choice=el("sampleChoice").value, both=choice=="both";
+ var metric=el("units").textContent.indexOf("millimeter")>=0,u=metric?25.4:1;
+ function size(w,h){return +(w.toFixed(4))+" x "+ +(h.toFixed(4));}
+ if(choice=="rebuild")return "Uses selected vectors";
+ if(!testing())return "See production rows";
+ var w=4*u,h=4*u;
+ if(choice!="shaker"){
+  var trim=num(el("trimWidth").value),pitch=num(el("pitch").value);
+  if(!(trim>0&&pitch>0))return "Check trim and pitch";
+  w=Math.max(6*u,.75*u+2*(trim+pitch));
+  h=Math.max(h,2.75*u+2*trim);
+ }
+ return size(w+(both?4*u:0),h)+(both?" or "+size(w,h+4*u):"")+(metric?" mm":" in");
+}
 function toolNoteText(){
+ if(el("sampleChoice").value=="rebuild")return "Select the original V-bit and Enhanced Custom mode.";
+ if(testing())return "Select all three cutters for the test.";
  var shaker=0,bead=0,i;
  for(i=0;i<list.length;i++){
   if(list[i].v[9]=="shaker")shaker++;
@@ -598,6 +620,23 @@ function switchTab(m){
 
 function setStatus(){
  var e=el("status"),bad=firstBad();
+ el("sampleSize").textContent=sampleInfo();
+ var rebuild=el("sampleChoice").value=="rebuild";
+ el("layoutFields").style.display=rebuild?"none":"block";
+ el("rebuildHelp").style.display=rebuild?"block":"none";
+ el("testHelp").style.display=testing()&&!rebuild?"block":"none";
+ if(rebuild){
+  e.className="warn";
+  e.textContent="Chamfer only. Exclude the original path before posting.";
+  el("ButtonOK").value="Rebuild chamfer";
+  return;
+ }
+ if(testing()){
+  e.className="";
+  e.textContent="Test only: "+sampleInfo()+" - production rows skipped";
+  el("ButtonOK").value="Create test only";
+  return;
+ }
  e.className=bad?"warn":"";
  e.textContent=bad||statusText();
 }
@@ -677,6 +716,19 @@ function helpKey(e){
 
 function init(){
  if(!el("batch").value||!el("sides").value||!el("settings").value){window.setTimeout(init,50);return;}
+ var sample=el("sampleChoice");
+ sample.value=el("sampleMode").value||"off";
+ sample.onchange=function(){el("sampleMode").value=sample.value;setOptions();sync();};
+ if(testing())window.setTimeout(function(){switchTab("tools");},0);
+ var mode=el("cornerChoice"),stored=el("cornerMode"),trim=el("cornerTrim");
+ mode.value=stored.value==="Standard"||stored.value==="Enhanced"?stored.value:"Native";
+ function applyCornerMode(){
+  stored.value=mode.value;
+  trim.readOnly=mode.value!=="Enhanced";
+  trim.style.backgroundColor=trim.readOnly?"#edf1ef":"#fff";
+ }
+ mode.onchange=function(){applyCornerMode();sync();};
+ applyCornerMode();
  reset(el("batch").value);
  el("addRow").onclick=function(){
   var last=list[list.length-1];
@@ -724,7 +776,7 @@ function init(){
    e.onkeyup=e.oninput=e.onchange=function(){list[cur].v[kk]=clean(e.value);sync();};
   })(pane[p][0],pane[p][1]);
  }
- var shFields=["gap","rail","stile","depth","offset","trimWidth","pitch","pairGap","vDepth"];
+ var shFields=["cornerTrim","gap","rail","stile","depth","offset","trimWidth","pitch","pairGap","vDepth"];
  for(var s2=0;s2<shFields.length;s2++){
   (function(id){
    var e=el(id);
@@ -811,6 +863,22 @@ function init(){
 </div>
 
 <div class="card only-tools">
+<h2>Placement &amp; test settings</h2>
+<input id="sampleMode" type="text" style="display:none">
+<div class="row"><div class="field"><label for="sampleChoice">Output</label>
+<select id="sampleChoice"><option value="off">Use production rows</option><option value="shaker">Shaker</option><option value="bead">Beadboard</option><option value="both">Both styles</option><option value="rebuild">Rebuild moved Custom only</option></select></div>
+<div class="field"><label>Minimum blank</label><span id="sampleSize"></span></div></div>
+<div id="layoutFields">
+<div class="row">
+<div class="field"><label for="layoutX">X from left</label><input type="text" id="layoutX"></div>
+<div class="field"><label for="layoutY">Y from bottom</label><input type="text" id="layoutY"></div>
+</div>
+<span class="hint">Extra offset in job units from the sheet lower left. Production keeps its layout gap. Jigs ignore offsets. Check for previous cuts and clamps.</span>
+</div>
+<span id="rebuildHelp" class="hint" style="display:none">Select moved Shaker Pocket or Shaker Chamfer rectangles before opening. Match the original settings. Only the new Enhanced Custom path is created. Exclude the old one.</span>
+<span id="testHelp" class="hint">Use a fresh job. Tests use a 3/8 in (9.525 mm) border. No production rows, holes or cutout. Beadboard gets vertical grooves and square walls.</span>
+</div>
+<div class="card only-tools">
 <h2>Frame</h2>
 <div class="row four">
 <div class="field"><label for="rail">Rails</label><input type="text" id="rail" title="Width of each horizontal frame member. Measure inward from the top or bottom edge to the pocket boundary."></div>
@@ -818,6 +886,13 @@ function init(){
 <div class="field"><label for="depth">Recess depth</label><input type="text" id="depth" title="Vertical distance from the original face surface to the flat panel floor. Must be less than the material thickness in Aspire."></div>
 <div class="field"><label for="offset">Chamfer offset</label><input type="text" id="offset" title="Horizontal distance from the pocket boundary to the top edge of the bevel. The V-bit angle and this offset set the cut depth. A larger offset produces a wider, deeper bevel."></div>
 </div>
+<div class="row">
+<div class="field"><label for="cornerChoice">Shaker corners</label>
+<input type="text" id="cornerMode" style="display:none">
+<select id="cornerChoice"><option value="Native">Enhanced Native</option><option value="Enhanced">Enhanced Custom</option><option value="Standard">Standard</option></select></div>
+<div class="field"><label for="cornerTrim">Corner compensation</label><input type="text" id="cornerTrim" title="Shorten the diagonal by this amount in each axis. Zero reaches the full corner."></div>
+</div>
+<span class="hint">Native: move both Shaker V-Carve boundaries with the pocket, then recalculate. Compensation applies only to Enhanced Custom, in steps of 0.001 in or 0.0254 mm.</span>
 </div>
 
 <div class="card only-tools">

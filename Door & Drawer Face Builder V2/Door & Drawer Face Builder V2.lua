@@ -71,6 +71,121 @@ local function diameter(tool,job)
   return tool.ToolDia / 25.4
 end
 
+-- A sharp V has radius depth*tan(angle/2). At extra radius u, keep
+-- the cone tangent to the wall and to the offset-wide corner blend:
+-- (offset-v)^2 = (offset+u)^2 - (offset-u)^2. Stop when v=u.
+local function cornerSettings(s,fields,angle,toolDiameter,scale)
+  if fields.cornerMode=="Standard" then return true end
+  if fields.cornerMode=="Native" then
+    -- A sharp rectangular ring can reach 4-2*sqrt(2) times the
+    -- straight radius, subject to the recess floor.
+    local radius=math.min(s.depth*math.tan(math.rad(angle/2)),s.offset*(4-2*math.sqrt(2)))
+    if 2*radius>toolDiameter+1e-9 then
+      return nil,"Native corners exceed the V-bit diameter. Choose a larger bit or Standard."
+    end
+    s.native=true
+    return true
+  end
+  if fields.cornerMode~="Enhanced" then return nil,"Choose a Shaker corner mode." end
+  local trim=tonumber(fields.cornerTrim)
+  local tick=0.001*scale
+  if not trim or trim<0 or trim>=s.offset or
+      math.abs(trim/tick-math.floor(trim/tick+0.5))>1e-6 then
+    return nil,"Use nonnegative corner compensation in steps of "..tick..
+      " below the chamfer offset, or choose Standard."
+  end
+  s.trim=trim
+  s.slope=math.tan(math.rad(angle/2))
+  s.extra=math.max(0,math.min(s.depth*s.slope-s.offset,
+    s.offset*(3-2*math.sqrt(2))))
+  if 2*(s.offset+s.extra)>toolDiameter+1e-9 then
+    return nil,"Enhanced corners exceed the V-bit diameter. Choose a larger bit or Standard."
+  end
+  return true
+end
+
+-- Coordinates relative to the pocket walls, positive inward. Walk down
+-- the left wall first, matching the existing inside climb profile.
+local function traceShaker(f,s,emit)
+  local l,b=f.x+s.stile,f.y+s.rail
+  local r,t=f.x+f.w-s.stile,f.y+f.h-s.rail
+  local a,k=s.offset,s.slope
+  local curve={}
+  for _,fraction in ipairs({0,0.125,0.25,0.5,1}) do
+    local u=s.extra*fraction
+    curve[#curve+1]={u,math.max(u,a-2*math.sqrt(a*u)),(a+u)/k}
+    if s.extra==0 then break end
+  end
+  local function corner(x,y,sx,sy,vertical)
+    local function move(u,v,d)
+      if not vertical then u,v=v,u end
+      emit(x+sx*u,y+sy*v,d)
+    end
+    for _,p in ipairs(curve) do move(p[1],p[2],p[3]) end
+    local u=s.extra
+    local depth=(a+u)/k
+    if curve[#curve][2]>u+1e-10 then move(u,u,depth) end
+    -- Stop short on the same diagonal, then lift clear of the face.
+    local endAt=s.trim-a
+    move(endAt,endAt,s.trim/k)
+    if s.trim>0 then
+      move(endAt,endAt,0)
+      move(endAt,endAt,s.trim/k)
+    end
+    move(u,u,depth)
+    for i=#curve,1,-1 do
+      local p=curve[i]
+      if i<#curve or p[2]>u+1e-10 then move(p[2],p[1],p[3]) end
+    end
+  end
+  emit(l,(b+t)/2,s.chamferDepth)
+  corner(l,b,1,1,true)
+  corner(r,b,-1,1,false)
+  corner(r,t,-1,-1,true)
+  corner(l,t,1,-1,false)
+  emit(l,(b+t)/2,s.chamferDepth)
+end
+
+local function enhancedShaker(manager,position,faces,s,tool,job)
+  local block=MaterialBlock()
+  local group=ContourGroup(true)
+  local step=assert(positive(tool.Stepdown),"Check V-bit pass depth.")*diameter(tool,job)/tool.ToolDia
+  local deepest=(s.offset+s.extra)/s.slope
+  local passes=math.ceil(deepest/step-1e-10)
+  assert(passes>=1 and passes<=1000,"Check V-bit pass depth.")
+  assert(position.SafeZGap>0,"Set a positive safe Z gap.")
+  for _,f in ipairs(faces) do
+    if f.shaker then
+      for pass=1,passes do
+        local c=Contour(0)
+        local first=true
+        local lastX,lastY,lastZ
+        local limit=pass==passes and deepest or pass*step
+        traceShaker(f,s,function(x,y,d)
+          local depth=math.min(d,limit)
+          assert(depth>=0 and depth<=s.depth+1e-9,"Invalid Shaker depth.")
+          local z=block:CalcAbsoluteZ(-depth)
+          if first then
+            c:AppendPoint(Point3D(x,y,z))
+            first=false
+          elseif x~=lastX or y~=lastY or z~=lastZ then
+            c:LineTo(Point3D(x,y,z))
+          end
+          lastX,lastY,lastZ=x,y,z
+        end)
+        group:AddTail(c)
+      end
+    end
+  end
+  local opts=ExternalToolpathOptions()
+  opts.StartDepth=0
+  opts.CreatePreview=true
+  local path=ExternalToolpath((s.test and "TEST " or "").."03 Shaker inside chamfer - Enhanced Custom"..(s.rebuild and " (rebuilt)" or ""),tool,position,opts,group)
+  assert(path and not path:Error() and manager:AddExternalToolpath(path),
+    "Enhanced chamfer failed. Check tool and job settings or choose Standard.")
+end
+
+
 local function shakerSettings(job,faces,fields,tools)
   local s = {}
   for _,face in ipairs(faces) do
@@ -132,12 +247,132 @@ local function shakerSettings(job,faces,fields,tools)
           return nil,"The chamfer exceeds the recess depth or V-bit diameter. Reduce the chamfer offset."
         end
         if s.offset >= math.min(s.rail,s.stile) then return nil,"Chamfer reaches the outer edge. Reduce its offset." end
+        local ok,why=cornerSettings(s,fields,angle,diameter(tools.vee,job),job.InMM and 25.4 or 1)
+        if not ok then return nil,prefix..why end
         if span<=2*s.offset then return nil,prefix.."Panel too small for chamfer." end
       end
     end
   end
   return s
 end
+
+-- Test blanks share the production planners. Only the frame width and
+-- layout are synthetic. Keep the current batch and its hardware untouched.
+local function testPlan(job,mode,fields,tools)
+  local shaker=mode=="shaker" or mode=="both"
+  local bead=mode=="bead" or mode=="both"
+  assert(shaker or bead,"Choose a test style.")
+  local u=job.InMM and 25.4 or 1
+  local margin=0.375*u
+  local copy={}
+  for k,v in pairs(fields) do copy[k]=v end
+  copy.rail,copy.stile=margin,margin
+  local h,w=4*u,6*u
+  if bead then
+    local trim=assert(positive(fields.trimWidth),"Enter a positive trim width.")
+    local pitch=assert(positive(fields.pitch),"Enter a positive bead pitch.")
+    w=math.max(w,2*(margin+trim+pitch))
+    h=math.max(h,2*(margin+trim)+2*u)
+  end
+  local sw=4*u
+  local width=(shaker and sw or 0)+(bead and w or 0)
+  local height=bead and h or 4*u
+  local stack=mode=="both" and width>job.Width+1e-8
+  if stack then width,height=w,h+4*u end
+  if width>job.Width+1e-8 or height>job.Height+1e-8 then
+    local units=job.InMM and " mm" or " in"
+    local size=string.format("%.5g x %.5g",width,height)
+    if stack then size=size.." or "..string.format("%.5g x %.5g",w+sw,h) end
+    error("Test needs "..size..units..". Use a larger blank or test one style.",0)
+  end
+  local faces={}
+  local function sample(x,y,bw,bh,isShaker)
+    faces[#faces+1]={row=#faces+1,x=job.MinX+x,y=job.MinY+y,w=bw,h=bh,
+      shaker=isShaker,bead=not isShaker,holes={}}
+  end
+  if shaker then sample(0,0,sw,4*u,true) end
+  if bead then sample(shaker and not stack and sw or 0,stack and 4*u or 0,w,h,false) end
+  local s,msg=shakerSettings(job,faces,copy,tools)
+  if not s then error(msg,0) end
+  s.test=true
+  return faces,s,{},nil,""
+end
+
+
+
+-- Offset the layout area, never the Aspire work coordinate system.
+local function layoutArea(job,dx,dy)
+  local x,y=tonumber(dx),tonumber(dy)
+  assert(x and y and x>=0 and y>=0 and x<job.Width and y<job.Height,
+    "Enter nonnegative layout offsets smaller than the sheet.")
+  return {MinX=job.MinX+x,MinY=job.MinY+y,Width=job.Width-x,Height=job.Height-y,InMM=job.InMM}
+end
+
+local function rectangleBounds(c)
+  local message="Select closed, axis-aligned four-line Shaker rectangles."
+  assert(c and not c.IsOpen,message)
+  local pos=c:GetHeadPosition()
+  local left,bottom,right,top=math.huge,math.huge,-math.huge,-math.huge
+  local n,previous=0,nil
+  while pos do
+    local span
+    span,pos=c:GetNext(pos)
+    assert(span.IsLineType,message)
+    local a,b=span.StartPoint2D,span.EndPoint2D
+    local vertical=math.abs(a.X-b.X)<1e-7
+    local horizontal=math.abs(a.Y-b.Y)<1e-7
+    assert(vertical~=horizontal and vertical~=previous,message)
+    previous=vertical
+    n=n+1
+    left,bottom=math.min(left,a.X),math.min(bottom,a.Y)
+    right,top=math.max(right,a.X),math.max(top,a.Y)
+  end
+  assert(n==4,message)
+  return left,bottom,right,top
+end
+
+-- Rebuild only the external moves. Never delete an existing path that
+-- may cover other parts. Require a single source layer to avoid duplicates.
+local function movedShaker(job,fields,tools)
+  local tool=assert(tools.vee,"Select the V-bit.")
+  local angle=tonumber(tool.VBit_Angle)
+  assert(angle and angle>0 and angle<180,"Check the V-bit angle.")
+  local s={rail=0,stile=0,rebuild=true,offset=positive(fields.offset),depth=positive(fields.depth)}
+  assert(fields.cornerMode=="Enhanced","Choose Enhanced Custom to rebuild a moved chamfer.")
+  assert(s.offset and s.depth and s.depth<MaterialBlock().Thickness,"Check chamfer offset and recess depth.")
+  s.chamferDepth=s.offset/math.tan(math.rad(angle/2))
+  assert(s.chamferDepth<=s.depth+1e-9,"Chamfer exceeds the recess depth.")
+  local ok,msg=cornerSettings(s,fields,angle,diameter(tool,job),job.InMM and 25.4 or 1)
+  assert(ok,msg)
+  local faces,source={},nil
+  local selection=job.Selection
+  local pos=selection:GetHeadPosition()
+  local hint="Select only the moved rectangles on one Shaker Pocket or Shaker Chamfer layer."
+  assert(pos,hint)
+  while pos do
+    local obj
+    obj,pos=selection:GetNext(pos)
+    local layer=job.LayerManager:GetLayerWithId(obj.RawLayerId)
+    local name=layer and layer.Name
+    assert(name and (not source or source==name),hint)
+    source=name
+    s.test=name:find("^DFB V2 TEST %- ")~=nil
+    local prefix=s.test and "DFB V2 TEST - " or "DFB V2 - "
+    local pocket=name==prefix.."Shaker Pocket"
+    assert(pocket or name==prefix.."Shaker Chamfer",hint)
+    local l,b,r,t=rectangleBounds(obj:GetContour())
+    local a=s.offset
+    if not pocket then l,b,r,t=l+a,b+a,r-a,t-a end
+    assert(math.min(r-l,t-b)>2*a,"Selected rectangle is too small for this chamfer.")
+    assert(l-a>=job.MinX-1e-8 and b-a>=job.MinY-1e-8 and
+      r+a<=job.MinX+job.Width+1e-8 and t+a<=job.MinY+job.Height+1e-8,
+      "The moved chamfer crosses a sheet edge.")
+    faces[#faces+1]={x=l,y=b,w=r-l,h=t-b,shaker=true}
+  end
+  return faces,s,{},nil,""
+end
+
+
 
 local function rectangle(x,y,w,h)
   local c=Contour(0)
@@ -177,14 +412,14 @@ end
 local function draw(job,faces,s,added)
   local pockets,corners,edges,grooves={},{},{},{}
   local function add(name,contour)
-    local layer=job.LayerManager:GetLayerWithName("DFB V2 - "..name)
+    local layer=job.LayerManager:GetLayerWithName((s.test and "DFB V2 TEST - " or "DFB V2 - ")..name)
     local object=CreateCadContour(contour)
     layer:AddObject(object,false)
     added[#added+1]={layer,object}
     return object
   end
   for _,f in ipairs(faces) do
-    add("Profiles",rectangle(f.x,f.y,f.w,f.h))
+    if not s.test then add("Profiles",rectangle(f.x,f.y,f.w,f.h)) end
     for _,hole in ipairs(f.holes) do
       local x,y,r=f.x+hole[1],f.y+hole[2],hole[3]
       local c=Contour(0)
@@ -219,7 +454,11 @@ local function draw(job,faces,s,added)
         end
       else
         local d=s.offset
-        edges[#edges+1]=add("Shaker Chamfer",rectangle(x-d,y-d,w+2*d,h+2*d))
+        local layer=s.native and "Shaker V-Carve" or "Shaker Chamfer"
+        edges[#edges+1]=add(layer,rectangle(x-d,y-d,w+2*d,h+2*d))
+        if s.native then
+          edges[#edges+1]=add(layer,rectangle(x+d,y+d,w-2*d,h-2*d))
+        end
       end
     end
   end
@@ -230,6 +469,27 @@ local function selectObjects(selection,objects)
   selection:Clear()
   for _,obj in ipairs(objects) do selection:Add(obj,true,true) end
   selection:GroupSelectionFinished()
+end
+
+-- Keep the selection associated with Aspire's native V-Carve operation.
+-- Do not include the pocket outline, which runs between these two loops.
+local function nativeShaker(manager,selection,position,edges,s,tool)
+  assert(#edges>0 and #edges%2==0,"Missing Shaker V-Carve boundary.")
+  selectObjects(selection,edges)
+  local data=VCarveParameterData()
+  data.StartDepth=0
+  data.DoFlatBottom=true
+  data.FlatDepth=s.depth
+  data.ProjectToolpath=false
+  data.UseAreaClearTool=false
+  local pocket=PocketParameterData()
+  pocket.UseAreaClearTool=false
+  pocket.CutDirection=ProfileParameterData.CLIMB_DIRECTION
+  pocket.DoRasterClearance=false
+  pocket.ProfilePassType=PocketParameterData.PROFILE_LAST
+  local name=(s.test and "TEST " or "").."03 Shaker inside chamfer - Enhanced Native"
+  assert(manager:CreateVCarvingToolpath(name,tool,nil,data,pocket,position,
+    GeometrySelector(),true,true),"Native Shaker V-Carve failed. Check the V-bit and boundary pair.")
 end
 
 local function paths(manager)
@@ -498,7 +758,12 @@ local function build(job,faces,s,tools,back,jigs)
       end
       return objects
     end
+    if s.rebuild then
+      enhancedShaker(manager,ToolpathPosData(),faces,s,tools.vee,job)
+      return
+    end
     if jigs then emit(jigs) return end
+    local prefix=s.test and "TEST " or ""
     local pockets,corners,edges,grooves=draw(job,faces,s,added)
     local position=ToolpathPosData()
     local function profile(name,tool,vectors,side,depth,sharpen,startDepth)
@@ -516,7 +781,7 @@ local function build(job,faces,s,tools,back,jigs)
       local leads=LeadInOutData()
       leads.DoLeadIn=false
       leads.DoLeadOut=false
-      assert(manager:CreateProfilingToolpath(name,tool,data,ramp,leads,position,
+      assert(manager:CreateProfilingToolpath(prefix..name,tool,data,ramp,leads,position,
         GeometrySelector(),true,true),name.." failed.")
     end
     if #pockets>0 then
@@ -530,12 +795,18 @@ local function build(job,faces,s,tools,back,jigs)
       pocket.ProfilePassType=PocketParameterData.PROFILE_LAST
       pocket.CutDirection=ProfileParameterData.CLIMB_DIRECTION
       selectObjects(selection,pockets)
-      assert(manager:CreatePocketingToolpath(#grooves>0 and "01 MDF panel clear" or "01 Shaker panel clear",tools.clear,nil,
+      assert(manager:CreatePocketingToolpath(prefix..(#grooves>0 and "01 MDF panel clear" or "01 Shaker panel clear"),tools.clear,nil,
         pocket,position,GeometrySelector(),true,true),"Panel clearing failed.")
       profile(#grooves>0 and "02 MDF corner cleanup" or "02 Shaker corner cleanup",tools.finish,corners,ProfileParameterData.PROFILE_ON,s.depth,false)
     end
     if #edges>0 then
-      profile("03 Shaker inside chamfer",tools.vee,edges,ProfileParameterData.PROFILE_INSIDE,s.chamferDepth,true)
+      if s.native then
+        nativeShaker(manager,selection,position,edges,s,tools.vee)
+      elseif s.trim~=nil then
+        enhancedShaker(manager,position,faces,s,tools.vee,job)
+      else
+        profile("03 Shaker inside chamfer",tools.vee,edges,ProfileParameterData.PROFILE_INSIDE,s.chamferDepth,true)
+      end
     end
     if #grooves>0 then
       profile("04 Beadboard grooves",tools.vee,grooves,ProfileParameterData.PROFILE_ON,s.vDepth,false,s.depth)
@@ -594,33 +865,53 @@ function OnLuaButton_SaveSummary(dialog)
 end
 
 
+-- Keep the database ID namespace paired with its saved preferences.
+-- Resolve independently per job unit. Never merge two different batches.
+local function savedProfile(unit)
+  local newer=Registry(section.." - Aspire 12")
+  for _,key in ipairs({"Rows","cornerModeV3","depth","singleJig","doubleJig"}) do
+    if newer:GetString(unit..key,"")~="" then
+      return newer,"DoorDrawerFaceBuilderV2A12"
+    end
+  end
+  return Registry(section),"DoorDrawerFaceBuilderV2"
+end
+
 function main(script_path)
   local job=VectricJob()
   if not job.Exists then DisplayMessageBox("Open a material job first.") return false end
   local scale=job.InMM and 25.4 or 1
-  local fields={rail=2.25*scale,stile=2.25*scale,depth=0.197*scale,offset=0.1*scale,
+  local fields={cornerMode="Native",cornerTrim=0,rail=2.25*scale,stile=2.25*scale,depth=0.197*scale,offset=0.1*scale,
     trimWidth=0.625*scale,pitch=2*scale,pairGap=0.1875*scale,vDepth=0.05*scale}
   local data=job.InMM and "450,150,1,single,5,96,center,225,75,slab" or "18,6,1,single,0.1875,3,center,9,3,slab"
   local gap=job.InMM and "10" or "0.375"
   local loaded,lib=pcall(dofile,script_path.."\\Blum.dat")
   if not loaded then DisplayMessageBox(tostring(lib)) return false end
-  local registry=Registry(section)
   local unit=job.InMM and "mm" or "inch"
-  for key,value in pairs(fields) do fields[key]=registry:GetString(unit..key,tostring(value)) end
+  local registry,toolSection=savedProfile(unit)
+  -- Use a fresh mode key so the legacy Enhanced default does not mask Native.
+  local function settingsKey(key)
+    return unit..(key=="cornerMode" and "cornerModeV3" or key)
+  end
+  for key,value in pairs(fields) do fields[key]=registry:GetString(settingsKey(key),tostring(value)) end
   local sides=doubleSided(job) and "double" or "single"
   local options=registry:GetString(unit..sides.."Jig",job.InMM and "faces,100,120,5" or "faces,4,5,0.1875")
   data=registry:GetString(unit.."Rows",data)
   -- Aspire 12 binds each picker to its own mutable ToolDBId.
   -- Keep these alive across retries and separate from legacy name strings.
-  local toolSection="DoorDrawerFaceBuilderV2"
   local toolNames,toolIds={},{}
   for _,role in ipairs(roles) do
     toolNames[role]=registry:GetString(role,"")
     local ok,id=pcall(function() return ToolDBId(toolSection,role) end)
     if ok then toolIds[role]=id end
   end
+  local dx,dy="0","0"
+  local sampleMode="off"
   while true do
     local d=HTML_Dialog(false,"file:"..script_path.."\\Faces.htm",1040,760,"Door & Drawer Face Builder V2")
+    d:AddTextField("layoutX",dx)
+    d:AddTextField("layoutY",dy)
+    d:AddTextField("sampleMode",sampleMode)
     d:AddTextField("batch",data)
     d:AddTextField("settings",options)
     d:AddTextField("sides",sides)
@@ -646,7 +937,11 @@ function main(script_path)
       if tools[role] then toolNames[role]=tools[role].Name end
     end
     options=d:GetTextField("settings")
+    dx,dy=d:GetTextField("layoutX"),d:GetTextField("layoutY")
+    sampleMode=d:GetTextField("sampleMode")
     local function prepare()
+      if sampleMode=="rebuild" then return movedShaker(job,fields,tools) end
+      if sampleMode~="off" then return testPlan(layoutArea(job,dx,dy),sampleMode,fields,tools) end
       local o=split(options,",")
       local rows,notes=hardware(job,data,o[1],o,lib)
       if o[1]=="faces" then
@@ -660,7 +955,7 @@ function main(script_path)
         return {},{},nil,jigPlan(job,data,rows,lib,o,gap),notes
       end
       assert(o[1]=="front" or o[1]=="faces","Choose a valid output.")
-      local faces,msg=plan(job,data,gap)
+      local faces,msg=plan(layoutArea(job,dx,dy),data,gap)
       if not faces then error(msg,0) end
       local s
       s,msg=shakerSettings(job,faces,fields,tools)
@@ -669,8 +964,10 @@ function main(script_path)
     end
     local ok,faces,s,back,jigs,notes=pcall(prepare)
     if ok then
-      registry:SetString(unit..sides.."Jig",options)
-      registry:SetString(unit.."Rows",data)
+      if not s.test and not s.rebuild then
+        registry:SetString(unit..sides.."Jig",options)
+        registry:SetString(unit.."Rows",data)
+      end
       for _,role in ipairs(roles) do
         if tools[role] then
           registry:SetString(role,toolNames[role])
@@ -679,8 +976,11 @@ function main(script_path)
         end
       end
       local done=build(job,faces,s,tools,back,jigs)
-      if done and not jigs then
-        for key,value in pairs(fields) do registry:SetString(unit..key,value) end
+      if done and s.rebuild then
+        DisplayMessageBox("Created a rebuilt chamfer. The previous toolpath is unchanged. Preview the new path and exclude the old one before posting.")
+      end
+      if done and not jigs and not s.rebuild then
+        for key,value in pairs(fields) do registry:SetString(settingsKey(key),value) end
       end
       if done and notes~="" then
         local tip=jigs and "Register the jig left edge at the finished front. Verify guide diameter." or
