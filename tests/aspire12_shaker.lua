@@ -171,3 +171,59 @@ for _,u in ipairs({1,25.4}) do
   assert(not pcall(rebuild,job,fields,tools))
 end
 print("Remnant placement and moved chamfer checks passed")
+local native,configure=assert(loadstring(src:match("(local function positive.-)local function paths")..
+  "\nreturn nativeShaker,shakerSettings"))()
+function VCarveParameterData() return {} end
+function GeometrySelector() return {} end
+ProfileParameterData={CLIMB_DIRECTION=1}
+PocketParameterData=setmetatable({PROFILE_LAST=2},{__call=function() return {} end})
+for _,u in ipairs({1,25.4}) do
+  function MaterialBlock() return {Thickness=.75*u} end
+  local job={Width=30*u,Height=15*u,MinX=-15*u,MinY=-7.5*u,InMM=u~=1,LayerManager=layers}
+  local opts={cornerMode="Native",cornerTrim="ignored",depth=.197*u,offset=.1*u,
+    trimWidth=.625*u,pairGap=.1875*u,pitch=2*u,vDepth=.05*u,rail=2.25*u,stile=2.25*u}
+  local tools={clear={ToolDia=1.25,InMM=false},finish={ToolDia=.125,Stepover=.02,InMM=false},
+    vee={ToolDia=1,VBit_Angle=60,InMM=false}}
+  local faces,s=plan(area(job,5*u,3*u),"both",opts,tools)
+  assert(s.native and s.trim==nil)
+  local p,c,e,g=draw(job,faces,s,{})
+  assert(#p==2 and #c==8 and #e==2 and #g==4)
+  for _,i in ipairs({1,2}) do
+    near(e[1][1][i],p[1][1][i]-.1*u)
+    near(e[2][1][i],p[1][1][i]+.1*u)
+    near(e[1][3][i],p[1][3][i]+.1*u)
+    near(e[2][3][i],p[1][3][i]-.1*u)
+  end
+  local selected={p[1]}
+  local sel={Clear=function() selected={} end,Add=function(_,o) table.insert(selected,o) end,
+    GroupSelectionFinished=function() end}
+  local calls=0
+  local m={CreateVCarvingToolpath=function(_,name,tool,clear,data,pocket,pos,selector,preview,warn)
+    assert(name:find("^TEST 03") and tool==tools.vee and not clear)
+    assert(data.StartDepth==0 and data.DoFlatBottom and data.FlatDepth==.197*u)
+    assert(data.ProjectToolpath==false and data.UseAreaClearTool==false)
+    assert(not pocket.UseAreaClearTool and selector and preview and warn)
+    assert(#selected==2 and selected[1]==e[1] and selected[2]==e[2])
+    calls=calls+1
+    return true
+  end}
+  native(m,sel,{},e,s,tools.vee)
+  assert(calls==1 and not pcall(native,m,sel,{},{e[1]},s,tools.vee))
+  local batchFaces=assert(batch(area(job,2*u,u),table.concat({9*u,8*u,2,"none",0,0,"center",0,0,"shaker"},","),.25*u))
+  local setup=assert(configure(job,batchFaces,opts,tools))
+  assert(setup.native and not setup.test)
+  local standardLayers={GetLayerWithName=function(_,name)
+    assert(not name:find("TEST"))
+    return {AddObject=function() end}
+  end}
+  job.LayerManager=standardLayers
+  local _,_,loops=draw(job,batchFaces,setup,{})
+  assert(#loops==4)
+  near(loops[3][1][1]-loops[1][1][1],9.25*u)
+  opts.cornerMode="Standard"
+  local standard=assert(configure(job,batchFaces,opts,tools))
+  assert(not standard.native and standard.trim==nil)
+  local _,_,standardLoops=draw(job,batchFaces,standard,{})
+  assert(#standardLoops==2)
+end
+print("Native paired vectors, mixed samples and SDK argument checks passed")

@@ -598,7 +598,7 @@ function sampleInfo(){
  return size(w+(both?4*u:0),h)+(both?" or "+size(w,h+4*u):"")+(metric?" mm":" in");
 }
 function toolNoteText(){
- if(el("sampleChoice").value=="rebuild")return "Select the original V-bit and Enhanced mode.";
+ if(el("sampleChoice").value=="rebuild")return "Select the original V-bit and Enhanced Custom mode.";
  if(testing())return "Select all three cutters for the test.";
  var shaker=0,bead=0,i;
  for(i=0;i<list.length;i++){
@@ -721,10 +721,10 @@ function init(){
  sample.onchange=function(){el("sampleMode").value=sample.value;setOptions();sync();};
  if(testing())window.setTimeout(function(){switchTab("tools");},0);
  var mode=el("cornerChoice"),stored=el("cornerMode"),trim=el("cornerTrim");
- mode.value=stored.value==="Standard"?"Standard":"Enhanced";
+ mode.value=stored.value==="Standard"||stored.value==="Enhanced"?stored.value:"Native";
  function applyCornerMode(){
   stored.value=mode.value;
-  trim.readOnly=mode.value==="Standard";
+  trim.readOnly=mode.value!=="Enhanced";
   trim.style.backgroundColor=trim.readOnly?"#edf1ef":"#fff";
  }
  mode.onchange=function(){applyCornerMode();sync();};
@@ -866,7 +866,7 @@ function init(){
 <h2>Placement &amp; test settings</h2>
 <input id="sampleMode" type="text" style="display:none">
 <div class="row"><div class="field"><label for="sampleChoice">Output</label>
-<select id="sampleChoice"><option value="off">Use production rows</option><option value="shaker">Shaker</option><option value="bead">Beadboard</option><option value="both">Both styles</option><option value="rebuild">Rebuild moved chamfer only</option></select></div>
+<select id="sampleChoice"><option value="off">Use production rows</option><option value="shaker">Shaker</option><option value="bead">Beadboard</option><option value="both">Both styles</option><option value="rebuild">Rebuild moved Custom only</option></select></div>
 <div class="field"><label>Minimum blank</label><span id="sampleSize"></span></div></div>
 <div id="layoutFields">
 <div class="row">
@@ -875,7 +875,7 @@ function init(){
 </div>
 <span class="hint">Extra offset in job units from the sheet lower left. Production keeps its layout gap. Jigs ignore offsets. Check for previous cuts and clamps.</span>
 </div>
-<span id="rebuildHelp" class="hint" style="display:none">Select moved Shaker Pocket or Shaker Chamfer rectangles before opening. Match the original settings. Only the new Enhanced path is created. Exclude the old one.</span>
+<span id="rebuildHelp" class="hint" style="display:none">Select moved Shaker Pocket or Shaker Chamfer rectangles before opening. Match the original settings. Only the new Enhanced Custom path is created. Exclude the old one.</span>
 <span id="testHelp" class="hint">Use a fresh job. Tests use a 3/8 in (9.525 mm) border. No production rows, holes or cutout. Beadboard gets vertical grooves and square walls.</span>
 </div>
 <div class="card only-tools">
@@ -889,10 +889,10 @@ function init(){
 <div class="row">
 <div class="field"><label for="cornerChoice">Shaker corners</label>
 <input type="text" id="cornerMode" style="display:none">
-<select id="cornerChoice"><option value="Enhanced">Enhanced</option><option value="Standard">Standard (Aspire)</option></select></div>
+<select id="cornerChoice"><option value="Native">Enhanced Native</option><option value="Enhanced">Enhanced Custom</option><option value="Standard">Standard</option></select></div>
 <div class="field"><label for="cornerTrim">Corner compensation</label><input type="text" id="cornerTrim" title="Shorten the diagonal by this amount in each axis. Zero reaches the full corner."></div>
 </div>
-<span class="hint">Enhanced only. Start at 0. Increase by 0.001 in or 0.0254 mm per axis to shorten the lift. Preview before cutting.</span>
+<span class="hint">Native: move both Shaker V-Carve boundaries with the pocket, then recalculate. Compensation applies only to Enhanced Custom, in steps of 0.001 in or 0.0254 mm.</span>
 </div>
 
 <div class="card only-tools">

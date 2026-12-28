@@ -76,6 +76,16 @@ end
 -- (offset-v)^2 = (offset+u)^2 - (offset-u)^2. Stop when v=u.
 local function cornerSettings(s,fields,angle,toolDiameter,scale)
   if fields.cornerMode=="Standard" then return true end
+  if fields.cornerMode=="Native" then
+    -- A sharp rectangular ring can reach 4-2*sqrt(2) times the
+    -- straight radius, subject to the recess floor.
+    local radius=math.min(s.depth*math.tan(math.rad(angle/2)),s.offset*(4-2*math.sqrt(2)))
+    if 2*radius>toolDiameter+1e-9 then
+      return nil,"Native corners exceed the V-bit diameter. Choose a larger bit or Standard."
+    end
+    s.native=true
+    return true
+  end
   if fields.cornerMode~="Enhanced" then return nil,"Choose a Shaker corner mode." end
   local trim=tonumber(fields.cornerTrim)
   local tick=0.001*scale
@@ -170,7 +180,7 @@ local function enhancedShaker(manager,position,faces,s,tool,job)
   local opts=ExternalToolpathOptions()
   opts.StartDepth=0
   opts.CreatePreview=true
-  local path=ExternalToolpath((s.test and "TEST " or "").."03 Shaker inside chamfer - Enhanced"..(s.rebuild and " (rebuilt)" or ""),tool,position,opts,group)
+  local path=ExternalToolpath((s.test and "TEST " or "").."03 Shaker inside chamfer - Enhanced Custom"..(s.rebuild and " (rebuilt)" or ""),tool,position,opts,group)
   assert(path and not path:Error() and manager:AddExternalToolpath(path),
     "Enhanced chamfer failed. Check tool and job settings or choose Standard.")
 end
@@ -328,7 +338,7 @@ local function movedShaker(job,fields,tools)
   local angle=tonumber(tool.VBit_Angle)
   assert(angle and angle>0 and angle<180,"Check the V-bit angle.")
   local s={rail=0,stile=0,rebuild=true,offset=positive(fields.offset),depth=positive(fields.depth)}
-  assert(fields.cornerMode=="Enhanced","Choose Enhanced to rebuild a moved chamfer.")
+  assert(fields.cornerMode=="Enhanced","Choose Enhanced Custom to rebuild a moved chamfer.")
   assert(s.offset and s.depth and s.depth<MaterialBlock().Thickness,"Check chamfer offset and recess depth.")
   s.chamferDepth=s.offset/math.tan(math.rad(angle/2))
   assert(s.chamferDepth<=s.depth+1e-9,"Chamfer exceeds the recess depth.")
@@ -444,7 +454,11 @@ local function draw(job,faces,s,added)
         end
       else
         local d=s.offset
-        edges[#edges+1]=add("Shaker Chamfer",rectangle(x-d,y-d,w+2*d,h+2*d))
+        local layer=s.native and "Shaker V-Carve" or "Shaker Chamfer"
+        edges[#edges+1]=add(layer,rectangle(x-d,y-d,w+2*d,h+2*d))
+        if s.native then
+          edges[#edges+1]=add(layer,rectangle(x+d,y+d,w-2*d,h-2*d))
+        end
       end
     end
   end
@@ -455,6 +469,27 @@ local function selectObjects(selection,objects)
   selection:Clear()
   for _,obj in ipairs(objects) do selection:Add(obj,true,true) end
   selection:GroupSelectionFinished()
+end
+
+-- Keep the selection associated with Aspire's native V-Carve operation.
+-- Do not include the pocket outline, which runs between these two loops.
+local function nativeShaker(manager,selection,position,edges,s,tool)
+  assert(#edges>0 and #edges%2==0,"Missing Shaker V-Carve boundary.")
+  selectObjects(selection,edges)
+  local data=VCarveParameterData()
+  data.StartDepth=0
+  data.DoFlatBottom=true
+  data.FlatDepth=s.depth
+  data.ProjectToolpath=false
+  data.UseAreaClearTool=false
+  local pocket=PocketParameterData()
+  pocket.UseAreaClearTool=false
+  pocket.CutDirection=ProfileParameterData.CLIMB_DIRECTION
+  pocket.DoRasterClearance=false
+  pocket.ProfilePassType=PocketParameterData.PROFILE_LAST
+  local name=(s.test and "TEST " or "").."03 Shaker inside chamfer - Enhanced Native"
+  assert(manager:CreateVCarvingToolpath(name,tool,nil,data,pocket,position,
+    GeometrySelector(),true,true),"Native Shaker V-Carve failed. Check the V-bit and boundary pair.")
 end
 
 local function paths(manager)
@@ -765,7 +800,9 @@ local function build(job,faces,s,tools,back,jigs)
       profile(#grooves>0 and "02 MDF corner cleanup" or "02 Shaker corner cleanup",tools.finish,corners,ProfileParameterData.PROFILE_ON,s.depth,false)
     end
     if #edges>0 then
-      if s.trim~=nil then
+      if s.native then
+        nativeShaker(manager,selection,position,edges,s,tools.vee)
+      elseif s.trim~=nil then
         enhancedShaker(manager,position,faces,s,tools.vee,job)
       else
         profile("03 Shaker inside chamfer",tools.vee,edges,ProfileParameterData.PROFILE_INSIDE,s.chamferDepth,true)
@@ -832,7 +869,7 @@ function main(script_path)
   local job=VectricJob()
   if not job.Exists then DisplayMessageBox("Open a material job first.") return false end
   local scale=job.InMM and 25.4 or 1
-  local fields={cornerMode="Enhanced",cornerTrim=0,rail=2.25*scale,stile=2.25*scale,depth=0.197*scale,offset=0.1*scale,
+  local fields={cornerMode="Native",cornerTrim=0,rail=2.25*scale,stile=2.25*scale,depth=0.197*scale,offset=0.1*scale,
     trimWidth=0.625*scale,pitch=2*scale,pairGap=0.1875*scale,vDepth=0.05*scale}
   local data=job.InMM and "450,150,1,single,5,96,center,225,75,slab" or "18,6,1,single,0.1875,3,center,9,3,slab"
   local gap=job.InMM and "10" or "0.375"
@@ -840,7 +877,11 @@ function main(script_path)
   if not loaded then DisplayMessageBox(tostring(lib)) return false end
   local registry=Registry(section)
   local unit=job.InMM and "mm" or "inch"
-  for key,value in pairs(fields) do fields[key]=registry:GetString(unit..key,tostring(value)) end
+  -- Use a fresh mode key so the legacy Enhanced default does not mask Native.
+  local function settingsKey(key)
+    return unit..(key=="cornerMode" and "cornerModeV3" or key)
+  end
+  for key,value in pairs(fields) do fields[key]=registry:GetString(settingsKey(key),tostring(value)) end
   local sides=doubleSided(job) and "double" or "single"
   local options=registry:GetString(unit..sides.."Jig",job.InMM and "faces,100,120,5" or "faces,4,5,0.1875")
   data=registry:GetString(unit.."Rows",data)
@@ -928,7 +969,7 @@ function main(script_path)
         DisplayMessageBox("Created a rebuilt chamfer. The previous toolpath is unchanged. Preview the new path and exclude the old one before posting.")
       end
       if done and not jigs and not s.rebuild then
-        for key,value in pairs(fields) do registry:SetString(unit..key,value) end
+        for key,value in pairs(fields) do registry:SetString(settingsKey(key),value) end
       end
       if done and notes~="" then
         local tip=jigs and "Register the jig left edge at the finished front. Verify guide diameter." or

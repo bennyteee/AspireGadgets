@@ -2,11 +2,17 @@
 
 Install DoorDrawerFaceBuilderV2-Aspire12.vgadget in Aspire 12 and open the Aspire 12 entry.
 
-## Moving an Enhanced chamfer
+## Enhanced Native (default)
 
-Enhanced is an external XYZ toolpath. Aspire cannot recalculate it after a move. For a new layout enter additional X and Y offsets under Frame & tools, measured from the left and bottom of the sheet in job units. Production retains its gap and can reflow to fit the remaining width. Tests start directly at the offset. Offsets reset on reopening and do not affect jigs. Check previous cuts and clamps yourself.
+This is an Aspire V-Carve path. Move both rectangles on the Shaker V-Carve layer together with all matching pocket, corner, profile and hardware vectors. Recalculate All and preview. For a test, use the TEST layer. Changing the offset requires regenerating the rectangles. The start depth is zero and the recess depth limits the cut. A 0.100 inch offset creates a 0.200 inch band. Aspire calculates the corner transitions.
 
-To repair a moved layout, move all related vectors together. Recalculate the native paths individually. Select the moved Shaker Pocket rectangles only, then open Frame & tools and choose Rebuild moved chamfer only. Alternatively select only Shaker Chamfer rectangles. Use the original offset, depth, compensation and V-bit. Axis-aligned rectangles from one gadget layer are required. The selection determines XY and layout offsets are ignored. Select every pocket needed in the replacement path, including any unmoved ones that shared the old path.
+The first launch defaults to Native. Subsequent runs remember the selected mode by unit. Existing imported paths remain external. Regenerate them in a fresh job for native recalculation.
+
+## Remnant placement and Enhanced Custom
+
+Enhanced Custom is an external XYZ toolpath. Aspire cannot recalculate it after a move. For a new layout enter additional X and Y offsets under Frame & tools, measured from the left and bottom of the sheet in job units. Production retains its gap and can reflow to fit the remaining width. Tests start directly at the offset. Offsets reset on reopening and do not affect jigs. Check previous cuts and clamps yourself.
+
+To repair a moved layout, move all related vectors together. Recalculate the native paths individually. Select the moved Shaker Pocket rectangles only, then open Frame & tools and choose Enhanced Custom and Rebuild moved Custom only. Alternatively select only Shaker Chamfer rectangles. Use the original offset, depth, compensation and V-bit. Axis-aligned rectangles from one gadget layer are required. The selection determines XY and layout offsets are ignored. Select every pocket needed in the replacement path, including any unmoved ones that shared the old path.
 
 Preview the rebuilt path alongside the recalculated pocket and corner cleanup. Exclude the original Enhanced path from the post. It is never deleted automatically. Rebuild after each move. Standard remains available for native recalculation.
 
@@ -20,9 +26,9 @@ Both styles clear the recess and clean all four corners. Shaker uses the selecte
 
 ## Shaker corners
 
-Frame & tools defaults to Enhanced. Standard retains Aspire profile sharpening and ignores compensation. Enhanced uses a 3D external toolpath. Rebuild after changing stock, origin, vectors, bit or dimensions. Check the preview and posted coordinates before cutting scrap. Each face and depth pass has its own contour. The V-bit pass depth limits each pass. Use a sharp, centered V-bit.
+Frame & tools defaults to Enhanced Native. Standard retains Aspire profile sharpening and ignores compensation. Enhanced Custom uses a 3D external toolpath. Rebuild after changing stock, origin, vectors, bit or dimensions. Check the preview and posted coordinates before cutting scrap. Each face and depth pass has its own contour. The V-bit pass depth limits each pass. Use a sharp, centered V-bit.
 
-Start at zero compensation. Positive values shorten the lift in both X and Y without moving the straight cuts. At the shortened endpoint the tool lifts vertically to the face and returns. Use multiples of 0.001 inch or 0.0254 mm, below the chamfer offset. A larger value leaves more material.
+For Enhanced Custom only, start at zero compensation. Positive values shorten the lift in both X and Y without moving the straight cuts. At the shortened endpoint the tool lifts vertically to the face and returns. Use multiples of 0.001 inch or 0.0254 mm, below the chamfer offset. A larger value leaves more material.
 
 With a 60 degree cutter, 0.100 inch offset and 0.197 inch recess, expect 0.1732 inch straight depth and 0.197 inch maximum corner depth. Deeper recesses are capped where the two approach curves meet. On 0.750 inch bottom-zero stock check Z0.5768, Z0.5530 and Z0.7500 respectively for straight, deepest and surface moves.
 
